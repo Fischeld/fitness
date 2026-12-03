@@ -1,0 +1,91 @@
+{
+  "appName": "Fitness",
+  "version": 1,
+  "week": {
+    "1": {
+      "title": "Oberkörper",
+      "focus": "Brust, Schultern, Rücken, Core",
+      "exercises": [
+        { "id": "liegestuetz", "sets": 3, "target": 12 },
+        { "id": "dips", "sets": 3, "target": 10 },
+        { "id": "superman", "sets": 3, "target": 15 },
+        { "id": "plank", "sets": 3, "target": 45 }
+      ]
+    },
+    "2": {
+      "title": "Ausdauer",
+      "focus": "Grundlagenausdauer",
+      "exercises": [
+        { "id": "lauf", "sets": 1, "target": 30 }
+      ]
+    },
+    "3": {
+      "title": "Beine & Sprungkraft",
+      "focus": "Quadrizeps, Gesäß, Waden, Explosivkraft",
+      "exercises": [
+        { "id": "kniebeuge", "sets": 4, "target": 15 },
+        { "id": "ausfallschritt", "sets": 3, "target": 10 },
+        { "id": "squatjump", "sets": 3, "target": 10 },
+        { "id": "wadenheben", "sets": 3, "target": 20 },
+        { "id": "wandsitzen", "sets": 2, "target": 45 }
+      ]
+    },
+    "4": {
+      "title": "Ruhetag",
+      "rest": true,
+      "focus": "Regeneration – leichtes Dehnen oder Spaziergang"
+    },
+    "5": {
+      "title": "Ganzkörper",
+      "focus": "Kraftausdauer, Core",
+      "exercises": [
+        { "id": "burpees", "sets": 3, "target": 10 },
+        { "id": "mountainclimber", "sets": 3, "target": 30 },
+        { "id": "glutebridge", "sets": 3, "target": 15 },
+        { "id": "liegestuetz", "sets": 3, "target": 10 },
+        { "id": "seitstuetz", "sets": 2, "target": 30 }
+      ]
+    },
+    "6": {
+      "title": "Intervall",
+      "focus": "Herz-Kreislauf, Schnelligkeit",
+      "exercises": [
+        { "id": "hampelmann", "sets": 3, "target": 45 },
+        { "id": "lauf", "sets": 1, "target": 20 }
+      ]
+    },
+    "0": {
+      "title": "Ruhetag",
+      "rest": true,
+      "focus": "Regeneration"
+    }
+  },
+  "exercises": {
+    "liegestuetz": { "name": "Liegestütz", "unit": "Wdh.", "muscles": "M. pectoralis major, M. triceps brachii", "howto": "Hände schulterbreit, Körper bildet eine Linie. Brust kontrolliert bis knapp über den Boden, Ellbogen ca. 45° vom Körper." },
+    "dips": { "name": "Dips am Stuhl", "unit": "Wdh.", "muscles": "M. triceps brachii, vordere Schulter", "howto": "Hände hinter dir auf Stuhlkante, Ellbogen bis ca. 90° beugen, Schultern unten halten." },
+    "superman": { "name": "Superman", "unit": "Wdh.", "muscles": "M. erector spinae, Gesäß", "howto": "Bauchlage, Arme und Beine gleichzeitig leicht anheben, 1 s halten, Blick zum Boden." },
+    "plank": { "name": "Unterarmstütz (Plank)", "unit": "Sek.", "muscles": "M. rectus abdominis, M. transversus abdominis", "howto": "Ellbogen unter den Schultern, Becken neutral, Bauch und Gesäß fest. Kein Hohlkreuz." },
+    "seitstuetz": { "name": "Seitstütz", "unit": "Sek./Seite", "muscles": "Mm. obliqui abdominis, M. gluteus medius", "howto": "Ellbogen unter der Schulter, Körper gerade, Hüfte oben halten. Beide Seiten." },
+    "lauf": { "name": "Lauf", "unit": "Min.", "muscles": "Herz-Kreislauf-System", "howto": "Lockeres Tempo, bei dem du noch in ganzen Sätzen sprechen kannst." },
+    "kniebeuge": { "name": "Kniebeuge", "unit": "Wdh.", "muscles": "M. quadriceps femoris, M. gluteus maximus", "howto": "Füße schulterbreit, Gewicht auf der Ferse, Knie folgen den Fußspitzen, Oberschenkel mindestens parallel zum Boden." },
+    "ausfallschritt": { "name": "Ausfallschritt", "unit": "Wdh./Seite", "muscles": "M. quadriceps femoris, M. gluteus maximus", "howto": "Großer Schritt nach vorn, hinteres Knie Richtung Boden, vorderes Knie über dem Sprunggelenk." },
+    "squatjump": { "name": "Squat Jump", "unit": "Wdh.", "muscles": "Beinstrecker, Explosivkraft", "howto": "Aus der Kniebeuge explosiv nach oben springen, weich über den Vorfuß landen." },
+    "wadenheben": { "name": "Wadenheben", "unit": "Wdh.", "muscles": "M. triceps surae", "howto": "Auf einer Stufe, Fersen tief absenken und ganz nach oben drücken." },
+    "wandsitzen": { "name": "Wandsitzen", "unit": "Sek.", "muscles": "M. quadriceps femoris (isometrisch)", "howto": "Rücken an der Wand, Knie 90°, Knie über den Sprunggelenken." },
+    "burpees": { "name": "Burpees", "unit": "Wdh.", "muscles": "Ganzkörper", "howto": "Hocke, Füße nach hinten in den Stütz, Liegestütz, Füße zurück, Strecksprung." },
+    "mountainclimber": { "name": "Mountain Climber", "unit": "Sek.", "muscles": "Core, Hüftbeuger", "howto": "Liegestützposition, Knie abwechselnd zügig zur Brust, Hüfte tief halten." },
+    "glutebridge": { "name": "Glute Bridge", "unit": "Wdh.", "muscles": "M. gluteus maximus, ischiocrurale Muskulatur", "howto": "Rückenlage, Füße aufgestellt, Becken anheben bis Knie–Hüfte–Schulter eine Linie bilden, oben 1 s halten." },
+    "hampelmann": { "name": "Hampelmann", "unit": "Sek.", "muscles": "Herz-Kreislauf-System", "howto": "Zügiges Tempo, weich auf dem Vorfuß landen." }
+  },
+  "quotes": [
+    "Die beste Einheit ist die, die du machst.",
+    "Disziplin schlägt Motivation.",
+    "Klein anfangen, dranbleiben.",
+    "Jeder Satz zählt.",
+    "Du bereust kein Training – nur das ausgelassene.",
+    "Heute stärker als gestern.",
+    "Konsistenz vor Intensität.",
+    "Ein Haken mehr in der Liste.",
+    "Fang einfach mit dem ersten Satz an."
+  ]
+}
