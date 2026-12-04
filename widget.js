@@ -69,6 +69,7 @@ const C = {
   S: Color.dynamic(new Color("#10b981"), new Color("#34d399")),
   M: Color.dynamic(new Color("#3b82f6"), new Color("#60a5fa")),
   L: Color.dynamic(new Color("#8b5cf6"), new Color("#a78bfa")),
+  XS: Color.dynamic(new Color("#d97706"), new Color("#fbbf24")),
 };
 
 function txt(stack, s, font, color, lines = 1) {
@@ -91,6 +92,7 @@ function badge(stack, letter, color, size) {
 
 function buildWidget(plan, family) {
   const w = new ListWidget();
+  w.url = URLScheme.forRunningScript(); // Tippen öffnet die Heute-Ansicht
   const now = new Date();
   const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1); tomorrow.setHours(0, 5, 0, 0);
   w.refreshAfterDate = tomorrow;
@@ -150,12 +152,55 @@ function buildWidget(plan, family) {
   return w;
 }
 
+// ---------- App (Heute-Ansicht) ----------
+async function runApp(plan) {
+  const table = new UITable();
+  table.showSeparators = true;
+  const now = new Date();
+  const header = (title, subtitle) => {
+    const r = new UITableRow(); r.isHeader = true; r.height = subtitle ? 70 : 44;
+    const c = r.addText(title, subtitle);
+    c.titleFont = Font.boldSystemFont(subtitle ? 30 : 15);
+    if (subtitle) { c.subtitleFont = Font.systemFont(15); c.subtitleColor = Color.gray(); } else c.titleColor = Color.gray();
+    table.addRow(r);
+  };
+  const line = (title, right, color) => {
+    const r = new UITableRow(); r.height = 48;
+    const c = r.addText(title); c.widthWeight = 75; c.titleFont = Font.systemFont(17); if (color) c.titleColor = color;
+    const d = r.addText(right || ""); d.widthWeight = 25; d.rightAligned(); d.titleColor = Color.gray();
+    table.addRow(r);
+  };
+  if (!plan) {
+    header("Fitness", "Plan nicht erreichbar – Internet prüfen.");
+  } else {
+    const s = plan.sizes.S, w = smallFor(plan, now);
+    header(w.title, `${WD[now.getDay()]} · Small · ${s.duration} · ${s.where}`);
+    for (const b of w.blocks) {
+      header(b.name.toUpperCase());
+      for (const x of b.items) {
+        const ex = plan.exercises[x.ex] || { name: x.ex };
+        const amount = x.time ? (x.time >= 60 ? `${Math.round(x.time / 60)} Min` : `${x.time} s`) : `${x.reps}`;
+        line(ex.name, `${x.sets > 1 ? x.sets + " × " : ""}${amount}${x.side ? " /Seite" : ""}`);
+      }
+    }
+    header("ODER");
+    for (const k of ["XS", "M", "L"]) if (plan.sizes[k]) line(plan.sizes[k].label, `${plan.sizes[k].duration} · ${plan.sizes[k].where}`, C[k] || null);
+    header("ERINNERUNG");
+    line(CONFIG.reminders.map(r => `${r.h}:${String(r.m).padStart(2, "0")}`).join(", ") + " Uhr", "täglich");
+    const hint = new UITableRow(); hint.height = 70;
+    const hc = hint.addText("Zum Trainieren die Fitness-App auf dem Home-Bildschirm öffnen.");
+    hc.titleColor = Color.gray(); hc.titleFont = Font.systemFont(14);
+    table.addRow(hint);
+  }
+  await table.present(false);
+}
+
 const plan = await loadPlan();
 if (plan) { try { await scheduleReminders(plan); } catch (e) { console.log("Erinnerungen: " + e); } }
 
 if (config.runsInWidget || config.runsInAccessoryWidget) {
   Script.setWidget(buildWidget(plan, config.widgetFamily));
 } else {
-  await buildWidget(plan, "medium").presentMedium();
+  await runApp(plan);
 }
 Script.complete();
