@@ -7,380 +7,474 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fitness">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#0e1013">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <title>Fitness</title>
 <style>
   :root {
-    --bg: #0f1115; --card: #1a1d24; --card2: #232731; --text: #f2f4f8; --muted: #8b93a5;
-    --accent: #34d399; --accent-dim: rgba(52,211,153,.15); --fire: #fb923c; --miss: #f87171; --line: #2c313c;
-    --r: 18px;
+    --bg: #0e1013; --card: #181b20; --card2: #22262d; --text: #f1f3f6; --muted: #8a919d; --line: #262a31;
+    --S: #34d399; --M: #60a5fa; --L: #a78bfa; --accent: var(--S); --on-accent: #06281b;
   }
   @media (prefers-color-scheme: light) {
-    :root { --bg: #f4f5f8; --card: #ffffff; --card2: #eef0f4; --text: #12141a; --muted: #687083; --line: #dfe2e8; --accent: #10b981; --accent-dim: rgba(16,185,129,.13); }
+    :root { --bg: #f5f6f8; --card: #ffffff; --card2: #eceef2; --text: #111317; --muted: #6b7280; --line: #e3e6ea; --S: #10b981; --M: #3b82f6; --L: #8b5cf6; --on-accent: #ffffff; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
-  body { padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 90px); max-width: 560px; margin: 0 auto; }
-  h1 { font-size: 30px; margin: 4px 0 2px; letter-spacing: -.5px; }
-  h2 { font-size: 19px; margin: 0 0 4px; }
-  .sub { color: var(--muted); font-size: 14px; }
-  .card { background: var(--card); border-radius: var(--r); padding: 16px; margin: 14px 0; }
-  .row { display: flex; align-items: center; gap: 12px; }
-  .grow { flex: 1; min-width: 0; }
-  .quote { font-style: italic; color: var(--muted); margin-top: 6px; }
-  button { font: inherit; border: 0; cursor: pointer; color: inherit; }
-  .btn { background: var(--card2); padding: 11px 14px; border-radius: 12px; font-weight: 600; font-size: 15px; }
-  .btn.primary { background: var(--accent); color: #062b1d; }
-  .btn.ghost { background: transparent; color: var(--muted); padding: 8px 0; }
-  .btn.danger { color: var(--miss); }
-  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  /* Fortschrittsring */
-  .ring { width: 64px; height: 64px; flex: none; }
-  .ring circle { fill: none; stroke-width: 7; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+  body { min-height: 100dvh; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 28px); min-height: 100dvh; display: flex; flex-direction: column; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -.5px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 18px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
+  .icon-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .spacer { flex: 1; }
+  .btn { display: block; width: 100%; padding: 18px; border-radius: 18px; font-weight: 700; font-size: 19px; text-align: center; background: var(--card2); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn + .btn { margin-top: 10px; }
+  .link { display: block; width: 100%; text-align: center; padding: 14px; color: var(--muted); font-weight: 600; font-size: 15px; }
+
+  /* Start */
+  .cards { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
+  .size { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 22px; background: var(--card); text-align: left; width: 100%; transition: transform .1s; }
+  .size:active { transform: scale(.98); }
+  .badge { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-weight: 800; font-size: 22px; color: var(--on-accent); flex: none; }
+  .size b { display: block; font-size: 19px; }
+  .size .grow { flex: 1; min-width: 0; }
+  .size .chev { color: var(--muted); font-size: 22px; }
+  .size.dim { opacity: .55; }
+  .done-card { margin-top: 22px; padding: 18px; border-radius: 22px; background: color-mix(in srgb, var(--S) 14%, transparent); color: var(--S); font-weight: 700; display: flex; gap: 12px; align-items: center; }
+  .done-card span { font-weight: 500; color: var(--text); display: block; font-size: 15px; }
+  .week { margin-top: auto; padding-top: 28px; }
+  .dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin-top: 10px; }
+  .dots small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .dot { width: 36px; height: 36px; margin: 0 auto; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--on-accent); }
+  .dot.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--muted); }
+
+  /* Vorschau */
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 14px; color: var(--on-accent); }
+  .block { padding: 16px 0; border-top: 1px solid var(--line); }
+  .block:first-child { border-top: 0; }
+  .block b { display: block; font-size: 15px; margin-bottom: 2px; }
+
+  /* Fokus-Modus */
+  .progress { flex: 1; height: 6px; border-radius: 3px; background: var(--card2); margin: 0 14px; overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  .focus { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 10px 0 20px; }
+  .label { text-transform: uppercase; letter-spacing: 1.2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .exname { font-size: 34px; font-weight: 800; line-height: 1.12; margin: 10px 0 6px; letter-spacing: -.5px; }
+  .setinfo { font-size: 18px; color: var(--muted); font-weight: 600; }
+  .big { font-size: 88px; font-weight: 800; line-height: 1; margin: 34px 0 6px; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+  .unit { font-size: 18px; color: var(--muted); font-weight: 600; }
+  .cue { margin: 26px auto 0; max-width: 340px; font-size: 17px; color: var(--muted); }
+  .ring { width: 230px; height: 230px; margin: 26px auto 0; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 12; }
   .ring .bg { stroke: var(--card2); }
-  .ring .fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .35s; transform: rotate(-90deg); transform-origin: 50% 50%; }
-  .ring text { fill: var(--text); font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-  /* Übungen */
-  .ex { border-top: 1px solid var(--line); padding: 14px 0 4px; }
-  .ex:first-of-type { border-top: 0; }
-  .ex-name { font-weight: 650; }
-  .info-btn { background: var(--card2); width: 28px; height: 28px; border-radius: 50%; font-size: 14px; color: var(--muted); flex: none; }
-  .howto { display: none; color: var(--muted); font-size: 14px; margin-top: 6px; }
-  .ex.open .howto { display: block; }
-  .sets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-  .set { min-width: 52px; height: 44px; padding: 0 10px; border-radius: 12px; background: var(--card2); font-weight: 650; font-variant-numeric: tabular-nums; transition: transform .1s, background .2s; }
-  .set:active { transform: scale(.93); }
-  .set.done { background: var(--accent); color: #062b1d; }
-  .done-banner { background: var(--accent-dim); color: var(--accent); border-radius: 12px; padding: 12px; font-weight: 650; text-align: center; margin-top: 12px; }
-  /* Statistik */
+  .ring .fg { stroke: var(--accent); stroke-linecap: round; }
+  .ring .t { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+  .next { margin-top: 30px; padding: 16px; border-radius: 18px; background: var(--card); }
+  .row2 { display: flex; gap: 10px; }
+  .row2 .btn { margin: 0; }
+  .row2 .btn:first-child { flex: 0 0 34%; }
+
+  /* Overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 9; }
+  .sheet { width: 100%; max-width: 520px; background: var(--bg); border-radius: 26px 26px 0 0; padding: 24px 20px calc(env(safe-area-inset-bottom) + 20px); }
+  .sheet h2 { margin: 0 0 6px; font-size: 22px; }
+  .sheet p { margin: 0 0 20px; }
+
+  /* Fertig */
+  .check { width: 120px; height: 120px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin: 0 auto 26px; font-size: 60px; font-weight: 800; }
+
+  /* Verlauf */
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .stat { background: var(--card); border-radius: var(--r); padding: 14px 10px; text-align: center; }
-  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
-  .stat span { color: var(--muted); font-size: 12px; }
-  .stat.fire b { color: var(--fire); }
-  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
-  .week .d { font-size: 12px; color: var(--muted); }
-  .dot { width: 34px; height: 34px; margin: 6px auto 0; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 650; background: var(--card2); }
-  .dot.done { background: var(--accent); color: #062b1d; }
-  .dot.rest { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
-  .dot.miss { background: transparent; border: 2px solid var(--miss); color: var(--miss); }
-  .dot.today { outline: 2px solid var(--text); outline-offset: 2px; }
-  .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 4px; }
-  .heat i { aspect-ratio: 1; border-radius: 4px; background: var(--card2); }
-  .heat i.on { background: var(--accent); }
-  .heat i.fut { background: transparent; }
-  .hist { list-style: none; padding: 0; margin: 0; }
-  .hist li { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
-  .hist li:first-child { border-top: 0; }
-  select { font: inherit; background: var(--card2); color: var(--text); border: 0; border-radius: 12px; padding: 11px; width: 100%; margin-top: 10px; }
-  /* Navigation */
-  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); }
-  nav .in { display: flex; width: 100%; max-width: 560px; }
-  nav button { flex: 1; background: none; padding: 6px 0; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  nav button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  nav button.on { color: var(--accent); }
-  .err { color: var(--miss); }
-  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; }
-  .toast.show { opacity: 1; }
+  .stat { background: var(--card); border-radius: 18px; padding: 16px 8px; text-align: center; }
+  .stat b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+  .list { margin-top: 18px; background: var(--card); border-radius: 18px; padding: 4px 16px; }
+  .list .it { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .list .it:first-child { border-top: 0; }
+  .list .badge { width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
+  .section { margin-top: 30px; }
+  .section .btn { font-size: 16px; padding: 14px; font-weight: 600; }
 </style>
 </head>
 <body>
-<main id="view"><p class="sub">Lade Trainingsplan …</p></main>
-
-<nav><div class="in">
-  <button data-tab="heute" class="on"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>Heute</button>
-  <button data-tab="fortschritt"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Fortschritt</button>
-  <button data-tab="uebungen"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Übungen</button>
-  <button data-tab="mehr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Mehr</button>
-</div></nav>
-<div class="toast" id="toast"></div>
+<div class="wrap" id="app"><p class="muted">Lade …</p></div>
+<div id="layer"></div>
 
 <script>
 'use strict';
-const KEY = 'fit.v1';
+/* ================= Daten ================= */
+const KEY = 'fit.v2';
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-const $view = document.getElementById('view');
+const WDS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const SIZES = ['S', 'M', 'L'];
+const $app = document.getElementById('app');
+const $layer = document.getElementById('layer');
 let plan = null;
-let tab = 'heute';
 let data = load();
+let ui = { view: 'home', size: null, wid: null };
+let steps = [];
+let ticker = null;
 
-/* ---------- Speicher ---------- */
 function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && typeof d.log === 'object') return d;
-  } catch (e) {}
-  return { version: 1, log: {} };
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.log)) return d; } catch (e) {}
+  return { version: 2, log: [], session: null };
 }
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); }
-  catch (e) { toast('Speichern fehlgeschlagen'); }
-}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-/* ---------- Hilfsfunktionen ---------- */
+/* ================= Hilfen ================= */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
-const dayOfYear = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+const noon = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return s >= 60 ? `${Math.floor(s / 60)}:${pad(s % 60)}` : String(s); };
+const logsOn = k => data.log.filter(l => l.date === k);
+const color = sz => `var(--${sz})`;
+const setLine = st => [st.side, st.sets > 1 ? `Satz ${st.set} von ${st.sets}` : ''].filter(Boolean).map(esc).join(' · ') || '&nbsp;';
+const icon = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  hist: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+};
 
-function entry(d) { return data.log[dkey(d)]; }
-function dayKeyFor(d) { const e = entry(d); return e && e.day != null ? String(e.day) : String(d.getDay()); }
-function workoutFor(d) { return plan.week[dayKeyFor(d)] || { title: 'Kein Plan', rest: true }; }
-function isDone(d) { const e = entry(d); return !!(e && e.completed); }
-function isPlannedRest(d) { const e = entry(d); return !(e && e.day != null) && !!(plan.week[String(d.getDay())] || {}).rest; }
+/* Variante: Small wechselt täglich automatisch, Medium/Large rotieren nach dem letzten Training */
+function defaultWorkout(sz) {
+  const list = plan.sizes[sz].workouts;
+  if (sz === 'S') return list[dayNum(noon()) % list.length];
+  const last = [...data.log].reverse().find(l => l.size === sz);
+  const i = last ? list.indexOf(last.wid) : -1;
+  return list[(i + 1) % list.length];
+}
 
-function streak() {
-  let n = 0, d = today();
-  if (isDone(d)) n++;
-  for (let i = 1; i < 800; i++) {
-    d = addDays(today(), -i);
-    if (isDone(d)) n++;
-    else if (isPlannedRest(d)) continue;
-    else break;
-  }
+function weekCount() {
+  const t = noon(), mon = addDays(t, -((t.getDay() + 6) % 7));
+  let n = 0;
+  for (let i = 0; i < 7; i++) if (logsOn(dkey(addDays(mon, i))).length) n++;
   return n;
 }
 
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+/* ================= Schritte bauen ================= */
+function buildSteps(wid) {
+  const w = plan.workouts[wid], out = [];
+  w.blocks.forEach(b => b.items.forEach(x => {
+    const ex = plan.exercises[x.ex] || { name: x.ex, cue: '' };
+    for (let s = 1; s <= x.sets; s++) {
+      const base = { type: 'work', block: b.name, name: ex.name, cue: ex.cue, set: s, sets: x.sets, reps: x.reps, time: x.time };
+      if (x.time && x.side) {
+        out.push({ ...base, side: 'Links' });
+        out.push({ type: 'rest', time: 5, switchSide: true });
+        out.push({ ...base, side: 'Rechts', auto: true });
+      } else {
+        out.push({ ...base, perSide: !!x.side });
+      }
+      if (x.rest) out.push({ type: 'rest', time: x.rest });
+    }
+  }));
+  while (out.length && out[out.length - 1].type === 'rest') out.pop();
+  return out;
 }
 
-function ring(pct) {
-  const r = 27, c = 2 * Math.PI * r;
-  return `<svg class="ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="${r}"/>
-    <circle class="fg" cx="32" cy="32" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}"/>
-    <text x="32" y="32">${Math.round(pct * 100)}%</text></svg>`;
+/* ================= Ton & Display ================= */
+let audio = null, lastBeep = null, wakeLock = null;
+function unlockAudio() {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
 }
-
-/* ---------- Ansicht: Heute ---------- */
-function renderHeute() {
-  const d = today(), k = dkey(d), w = workoutFor(d), e = data.log[k] || {};
-  const quote = plan.quotes[dayOfYear(d) % plan.quotes.length];
-  let html = `<div class="sub">${WD[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}.</div>
-    <h1>${esc(w.title)}</h1><div class="quote">„${esc(quote)}“</div>`;
-
-  const options = Object.entries(plan.week)
-    .filter(([, v]) => !v.rest)
-    .map(([key, v]) => `<option value="${key}" ${key === dayKeyFor(d) ? 'selected' : ''}>${esc(v.title)} (${WD_SHORT[key]})</option>`).join('');
-
-  if (w.rest) {
-    html += `<div class="card"><h2>Ruhetag 😌</h2><div class="sub">${esc(w.focus || '')}</div>
-      ${e.completed ? '<div class="done-banner">Zusatztraining erledigt 💪</div>' : ''}
-      <div class="sub" style="margin-top:12px">Trotzdem trainieren?</div>
-      <select id="swap"><option value="">Training wählen …</option>${options}</select></div>`;
-  } else {
-    const ex = w.exercises || [];
-    const sets = e.sets || {};
-    const total = ex.reduce((a, x) => a + x.sets, 0);
-    const done = ex.reduce((a, x, i) => a + (sets[i] || []).filter(Boolean).length, 0);
-    const pct = total ? done / total : 0;
-    html += `<div class="card"><div class="row"><div class="grow"><h2>${esc(w.focus || '')}</h2>
-      <div class="sub">${ex.length} Übungen · ${total} Sätze</div></div>${ring(e.completed ? 1 : pct)}</div>`;
-    ex.forEach((x, i) => {
-      const info = plan.exercises[x.id] || { name: x.id, unit: '' };
-      const s = sets[i] || [];
-      html += `<div class="ex" data-i="${i}"><div class="row"><div class="grow">
-        <div class="ex-name">${esc(info.name)}</div>
-        <div class="sub">${x.sets} × ${x.target} ${esc(info.unit)}</div></div>
-        <button class="info-btn" data-info="${i}" aria-label="Anleitung">i</button></div>
-        <div class="howto">${esc(info.howto || '')}<br><small>${esc(info.muscles || '')}</small></div>
-        <div class="sets">${Array.from({ length: x.sets }, (_, j) =>
-          `<button class="set ${s[j] ? 'done' : ''}" data-ex="${i}" data-set="${j}">${s[j] ? '✓' : x.target}</button>`).join('')}</div></div>`;
-    });
-    if (e.completed) html += `<div class="done-banner">Training erledigt 💪 Streak: ${streak()} 🔥</div>`;
-    html += `<div class="btns">
-      ${e.completed ? '<button class="btn" id="undo">Rückgängig</button>' : '<button class="btn primary" id="all">Alles abhaken</button>'}
-    </div>
-    <select id="swap"><option value="">Anderes Training heute …</option>${options}</select></div>`;
-  }
-  $view.innerHTML = html;
-}
-
-function toggleSet(i, j) {
-  const d = today(), k = dkey(d), w = workoutFor(d);
-  const e = data.log[k] || (data.log[k] = {});
-  e.sets = e.sets || {};
-  const arr = e.sets[i] || (e.sets[i] = []);
-  arr[j] = !arr[j];
-  const allDone = w.exercises.every((x, xi) => {
-    const s = e.sets[xi] || [];
-    for (let n = 0; n < x.sets; n++) if (!s[n]) return false;
-    return true;
-  });
-  const was = !!e.completed;
-  e.completed = allDone;
-  e.completedAt = allDone ? (e.completedAt || new Date().toISOString()) : null;
-  if (navigator.vibrate) navigator.vibrate(10);
-  save(); render();
-  if (allDone && !was) toast(`Stark! Streak: ${streak()} 🔥`);
-}
-
-function completeAll(flag) {
-  const d = today(), k = dkey(d), w = workoutFor(d);
-  const e = data.log[k] || (data.log[k] = {});
-  e.sets = {};
-  if (flag) (w.exercises || []).forEach((x, i) => { e.sets[i] = Array(x.sets).fill(true); });
-  e.completed = flag;
-  e.completedAt = flag ? new Date().toISOString() : null;
-  save(); render();
-  if (flag) toast(`Erledigt! Streak: ${streak()} 🔥`);
-}
-
-function swapWorkout(key) {
-  if (!key) return;
-  const k = dkey(today());
-  data.log[k] = { day: key, sets: {}, completed: false };
-  save(); render();
-}
-
-/* ---------- Ansicht: Fortschritt ---------- */
-function renderFortschritt() {
-  const d = today();
-  const monday = addDays(d, -((d.getDay() + 6) % 7));
-  let weekDone = 0, weekPlanned = 0, weekHtml = '';
-  for (let i = 0; i < 7; i++) {
-    const x = addDays(monday, i);
-    const done = isDone(x), rest = isPlannedRest(x), future = x > d, isToday = dkey(x) === dkey(d);
-    if (!rest) weekPlanned++;
-    if (done) weekDone++;
-    let cls = done ? 'done' : rest ? 'rest' : (!future && !isToday) ? 'miss' : '';
-    if (isToday) cls += ' today';
-    weekHtml += `<div><div class="d">${WD_SHORT[x.getDay()]}</div><div class="dot ${cls}">${done ? '✓' : x.getDate()}</div></div>`;
-  }
-  const all = Object.entries(data.log).filter(([, e]) => e.completed).sort((a, b) => b[0].localeCompare(a[0]));
-
-  // Heatmap: 16 Wochen, Spalten = Wochen (Mo–So)
-  const weeks = 16, start = addDays(monday, -7 * (weeks - 1));
-  let heat = '';
-  for (let i = 0; i < weeks * 7; i++) {
-    const x = addDays(start, i);
-    heat += `<i class="${x > d ? 'fut' : isDone(x) ? 'on' : ''}" title="${dkey(x)}"></i>`;
-  }
-
-  $view.innerHTML = `<h1>Fortschritt</h1>
-    <div class="stats" style="margin-top:14px">
-      <div class="stat fire"><b>${streak()}</b><span>🔥 Streak</span></div>
-      <div class="stat"><b>${weekDone}/${weekPlanned}</b><span>diese Woche</span></div>
-      <div class="stat"><b>${all.length}</b><span>gesamt</span></div>
-    </div>
-    <div class="card"><h2>Diese Woche</h2><div class="week" style="margin-top:8px">${weekHtml}</div></div>
-    <div class="card"><h2>Letzte 16 Wochen</h2><div class="heat" style="margin-top:10px">${heat}</div></div>
-    <div class="card"><h2>Verlauf</h2>${all.length ? `<ul class="hist">${all.slice(0, 30).map(([k, e]) => {
-      const dt = new Date(k + 'T12:00:00'), w = plan.week[e.day != null ? String(e.day) : String(dt.getDay())];
-      return `<li><span>${esc(w ? w.title : 'Training')}</span><span class="sub">${WD_SHORT[dt.getDay()]}, ${dt.getDate()}.${dt.getMonth() + 1}.</span></li>`;
-    }).join('')}</ul>` : '<div class="sub">Noch keine Trainings. Heute ist ein guter Tag dafür.</div>'}</div>`;
-}
-
-/* ---------- Ansicht: Übungen ---------- */
-function renderUebungen() {
-  const weekOrder = ['1', '2', '3', '4', '5', '6', '0'];
-  $view.innerHTML = `<h1>Übungen</h1>
-    <div class="card"><h2>Wochenplan</h2><ul class="hist">${weekOrder.map(k => {
-      const w = plan.week[k] || {};
-      return `<li><span>${WD[k]}</span><span class="sub">${esc(w.title || '–')}</span></li>`;
-    }).join('')}</ul></div>
-    <div class="card">${Object.values(plan.exercises).map((x, i) => `
-      <div class="ex open" style="${i ? '' : 'border-top:0'}"><div class="ex-name">${esc(x.name)}</div>
-      <div class="sub">${esc(x.muscles)}</div><div class="howto">${esc(x.howto)}</div></div>`).join('')}</div>`;
-}
-
-/* ---------- Ansicht: Mehr ---------- */
-function renderMehr() {
-  $view.innerHTML = `<h1>Mehr</h1>
-    <div class="card"><h2>Backup</h2>
-      <div class="sub">Deine Daten liegen nur auf diesem Gerät. Exportiere sie ab und zu als Sicherung.</div>
-      <div class="btns"><button class="btn" id="export">Exportieren</button>
-      <label class="btn" for="importFile">Importieren</label>
-      <input type="file" id="importFile" accept="application/json,.json" hidden></div></div>
-    <div class="card"><h2>Widget & Erinnerungen</h2>
-      <div class="sub">Das Home-Bildschirm-Widget und die tägliche Erinnerung laufen über die App „Scriptable“ (Datei <b>widget.js</b>). Das Widget liest den Plan aus <b>plan.json</b>.</div></div>
-    <div class="card"><h2>Zurücksetzen</h2>
-      <div class="sub">Löscht alle Trainingsdaten auf diesem Gerät.</div>
-      <div class="btns"><button class="btn danger" id="reset">Alle Daten löschen</button></div></div>
-    <div class="sub" style="text-align:center">Plan-Version ${esc(plan.version)}</div>`;
-}
-
-async function exportData() {
-  const json = JSON.stringify(data, null, 2);
-  const name = `fitness-backup-${dkey(today())}.json`;
+function beep(freq = 880, dur = 0.12) {
+  if (!audio) return;
   try {
-    const file = new File([json], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(0.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) {}
+}
+async function keepAwake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+
+/* ================= Session ================= */
+function startSession(wid, sz) {
+  unlockAudio();
+  data.session = { wid, size: sz, idx: 0, endsAt: null, startedAt: Date.now() };
+  steps = buildSteps(wid);
+  save(); ui.view = 'session'; render();
+}
+
+function enterStep(i, base) {
+  const ses = data.session;
+  ses.idx = i; ses.endsAt = null; lastBeep = null;
+  const st = steps[i];
+  if (st.type === 'rest' || st.auto) ses.endsAt = base + st.time * 1000;
+}
+
+function nextStep(base = Date.now()) {
+  const ses = data.session;
+  if (ses.idx + 1 >= steps.length) return finish(true);
+  enterStep(ses.idx + 1, base);
+  save(); render();
+}
+
+function tick() {
+  const ses = data.session;
+  if (!ses || ui.view !== 'session') return;
+  // Aufholen, falls die App im Hintergrund war
+  let guard = 0;
+  while (data.session && ses.endsAt && Date.now() >= ses.endsAt && guard++ < 500) {
+    const end = ses.endsAt;
+    beep(1320, 0.35);
+    if (ses.idx + 1 >= steps.length) return finish(true);
+    enterStep(ses.idx + 1, end);
+    save(); render();
+  }
+  if (!data.session || !ses.endsAt) return;
+  const left = (ses.endsAt - Date.now()) / 1000, st = steps[ses.idx];
+  const sec = Math.ceil(left);
+  if (sec <= 3 && sec >= 1 && lastBeep !== sec) { lastBeep = sec; beep(880, 0.1); }
+  const t = document.getElementById('t'), fg = document.getElementById('fg');
+  if (t) t.textContent = fmt(left);
+  if (fg) fg.style.strokeDashoffset = String(fg.dataset.c * (1 - Math.min(1, Math.max(0, left / st.time))));
+}
+
+function finish(complete) {
+  const ses = data.session;
+  if (!ses) return;
+  const workSteps = steps.filter(s => s.type === 'work').length;
+  const doneSteps = steps.slice(0, complete ? steps.length : ses.idx).filter(s => s.type === 'work').length;
+  const ratio = workSteps ? doneSteps / workSteps : 0;
+  if (complete || ratio >= 0.5) {
+    data.log.push({ date: dkey(noon()), size: ses.size, wid: ses.wid, min: Math.max(1, Math.round((Date.now() - ses.startedAt) / 60000)), partial: !complete || undefined });
+    ui.result = { size: ses.size, wid: ses.wid, partial: !complete };
+    ui.view = 'done';
+  } else {
+    ui.view = 'home';
+  }
+  data.session = null;
+  save(); keepAwake(false); closeLayer(); render();
+}
+
+/* ================= Ansichten ================= */
+function render() {
+  if (!plan) return;
+  if (data.session && ui.view !== 'session') ui.view = 'session';
+  keepAwake(ui.view === 'session');
+  ({ home: vHome, preview: vPreview, session: vSession, done: vDone, history: vHistory })[ui.view]();
+  window.scrollTo(0, 0);
+}
+
+function vHome() {
+  const t = noon(), todays = logsOn(dkey(t));
+  const yesterdayDone = logsOn(dkey(addDays(t, -1))).length > 0;
+  let html = `<div class="top"><div class="muted">${WD[t.getDay()]}, ${t.getDate()}. ${MONTHS[t.getMonth()]}</div>
+    <button class="icon-btn" data-go="history" aria-label="Verlauf">${icon.hist}</button></div>`;
+
+  if (todays.length) {
+    const l = todays[todays.length - 1];
+    html += `<h1>Heute geschafft.</h1>
+      <div class="done-card"><div style="font-size:26px">✓</div><div>${esc(plan.sizes[l.size].label)}<span>${esc(plan.workouts[l.wid]?.title || '')}</span></div></div>
+      <p class="muted small" style="margin:26px 0 0">Noch Lust auf mehr? Optional:</p>`;
+  } else {
+    html += `<h1>Was geht heute?</h1>
+      <p class="muted" style="margin:8px 0 0">${data.log.length && !yesterdayDone ? 'Gestern war Pause. Heute reicht ein Small.' : 'Ein kleines Workout reicht.'}</p>`;
+  }
+
+  html += `<div class="cards">${SIZES.map(sz => {
+    const s = plan.sizes[sz], w = plan.workouts[defaultWorkout(sz)];
+    return `<button class="size ${todays.length ? 'dim' : ''}" data-size="${sz}">
+      <div class="badge" style="background:${color(sz)}">${sz}</div>
+      <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)} · ${esc(s.where)}</span></b>
+      <span class="muted small">${esc(w.title)}</span></div><div class="chev">›</div></button>`;
+  }).join('')}</div>`;
+
+  const mon = addDays(t, -((t.getDay() + 6) % 7));
+  html += `<div class="week"><div class="muted small"><b style="color:var(--text)">${weekCount()}</b> ${weekCount() === 1 ? 'Tag' : 'Tage'} aktiv diese Woche</div><div class="dots">${
+    Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(mon, i), l = logsOn(dkey(d)), last = l[l.length - 1];
+      return `<div><small>${WDS[d.getDay()]}</small><div class="dot ${dkey(d) === dkey(t) ? 'today' : ''}" style="${last ? `background:${color(last.size)}` : ''}">${last ? last.size : ''}</div></div>`;
+    }).join('')}</div></div>`;
+  $app.innerHTML = html;
+}
+
+function vPreview() {
+  const sz = ui.size, s = plan.sizes[sz], w = plan.workouts[ui.wid];
+  const many = s.workouts.length > 1;
+  document.documentElement.style.setProperty('--accent', color(sz));
+  $app.innerHTML = `<div class="top"><button class="icon-btn" data-go="home" aria-label="Zurück">${icon.back}</button></div>
+    <div><span class="pill" style="background:${color(sz)}">${esc(s.label)}</span></div>
+    <h1 style="margin-top:12px">${esc(w.title)}</h1>
+    <p class="muted" style="margin:6px 0 18px">ca. ${w.minutes} Min · ${esc(s.where)}</p>
+    <div>${w.blocks.map(b => `<div class="block"><b>${esc(b.name)}</b>
+      <span class="muted small">${b.items.map(x => esc((plan.exercises[x.ex] || {}).name || x.ex)).join(' · ')}</span></div>`).join('')}</div>
+    <div class="spacer" style="min-height:24px"></div>
+    <button class="btn primary" data-act="start">Los geht's</button>
+    ${many ? '<button class="link" data-act="variant">Andere Variante ↻</button>' : ''}`;
+}
+
+function vSession() {
+  const ses = data.session;
+  if (!steps.length || steps.wid !== ses.wid) { steps = buildSteps(ses.wid); steps.wid = ses.wid; }
+  if (ses.idx >= steps.length) return finish(true);
+  document.documentElement.style.setProperty('--accent', color(ses.size));
+  const st = steps[ses.idx];
+  const workIdx = steps.slice(0, ses.idx + 1).filter(s => s.type === 'work').length;
+  const workTotal = steps.filter(s => s.type === 'work').length;
+  const pct = Math.round((ses.idx / steps.length) * 100);
+  let html = `<div class="top"><button class="icon-btn" data-act="exit" aria-label="Beenden">${icon.close}</button>
+    <div class="progress"><i style="width:${pct}%"></i></div><div class="muted small" style="min-width:44px;text-align:right">${workIdx}/${workTotal}</div></div>`;
+
+  const ring = (secLeft, total) => {
+    const c = 2 * Math.PI * 104;
+    return `<div class="ring"><svg viewBox="0 0 230 230"><circle class="bg" cx="115" cy="115" r="104"/>
+      <circle class="fg" id="fg" data-c="${c}" cx="115" cy="115" r="104" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, Math.max(0, secLeft / total)))}"/></svg>
+      <div class="t" id="t">${fmt(secLeft)}</div></div>`;
+  };
+
+  if (st.type === 'rest') {
+    const nx = steps[ses.idx + 1];
+    const left = (ses.endsAt - Date.now()) / 1000;
+    html += `<div class="focus"><div class="label">${st.switchSide ? 'Seite wechseln' : 'Pause'}</div>${ring(left, st.time)}
+      ${nx ? `<div class="next"><div class="muted small">Als Nächstes</div><b style="font-size:19px">${esc(nx.name)}</b>
+      <div class="muted small">${setLine(nx)}</div></div>` : ''}</div>
+      <div class="row2"><button class="btn" data-act="plus">+15 s</button><button class="btn primary" data-act="skip">Weiter</button></div>`;
+  } else {
+    html += `<div class="focus"><div class="label">${esc(st.block)}</div>
+      <div class="exname">${esc(st.name)}</div>
+      <div class="setinfo">${setLine(st)}</div>`;
+    if (st.time) {
+      const running = !!ses.endsAt;
+      html += running ? ring((ses.endsAt - Date.now()) / 1000, st.time) : `<div class="big">${fmt(st.time)}</div><div class="unit">${st.time >= 60 ? 'Minuten' : 'Sekunden'}</div>`;
+      html += `<div class="cue">${esc(st.cue)}</div></div>
+        <button class="btn primary" data-act="${running ? 'done' : 'go'}">${running ? 'Fertig' : 'Start'}</button>`;
+    } else {
+      html += `<div class="big">${st.reps}</div><div class="unit">Wiederholungen${st.perSide ? ' pro Seite' : ''}</div>
+        <div class="cue">${esc(st.cue)}</div></div>
+        <button class="btn primary" data-act="done">Fertig ✓</button>`;
+    }
+  }
+  $app.innerHTML = html;
+}
+
+function vDone() {
+  const r = ui.result, w = plan.workouts[r.wid];
+  document.documentElement.style.setProperty('--accent', color(r.size));
+  $app.innerHTML = `<div class="focus"><div class="check">✓</div>
+    <h1>${r.partial ? 'Gut gemacht.' : 'Geschafft!'}</h1>
+    <p class="muted" style="margin:10px 0 0">${esc(plan.sizes[r.size].label)} · ${esc(w ? w.title : '')}${r.partial ? '<br>Teilweise zählt auch.' : ''}</p>
+    <p style="margin:26px 0 0"><b>${weekCount()}</b> <span class="muted">${weekCount() === 1 ? 'Tag' : 'Tage'} aktiv diese Woche</span></p></div>
+    <button class="btn primary" data-go="home">Fertig</button>`;
+}
+
+function vHistory() {
+  const t = noon(), monthPrefix = dkey(t).slice(0, 7);
+  const month = new Set(data.log.filter(l => l.date.startsWith(monthPrefix)).map(l => l.date)).size;
+  const rows = [...data.log].reverse().slice(0, 40);
+  $app.innerHTML = `<div class="top"><button class="icon-btn" data-go="home" aria-label="Zurück">${icon.back}</button><b>Verlauf</b><div style="width:44px"></div></div>
+    <div class="stats">
+      <div class="stat"><b>${weekCount()}</b><span class="muted small">Woche</span></div>
+      <div class="stat"><b>${month}</b><span class="muted small">Monat</span></div>
+      <div class="stat"><b>${data.log.length}</b><span class="muted small">Gesamt</span></div></div>
+    ${rows.length ? `<div class="list">${rows.map(l => {
+      const d = new Date(l.date + 'T12:00:00'), w = plan.workouts[l.wid];
+      return `<div class="it"><div class="badge" style="background:${color(l.size)}">${l.size}</div>
+        <div style="flex:1;min-width:0"><div>${esc(w ? w.title : 'Workout')}${l.partial ? ' <span class="muted small">(teilweise)</span>' : ''}</div>
+        <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}. · ${l.min} Min</div></div></div>`;
+    }).join('')}</div>` : '<p class="muted" style="margin-top:24px">Noch keine Workouts. Das erste ist das wichtigste.</p>'}
+    <div class="section"><div class="muted small" style="margin-bottom:8px">Daten (nur auf diesem Gerät gespeichert)</div>
+      <button class="btn" data-act="export">Backup exportieren</button>
+      <label class="btn" for="imp" style="margin-top:10px">Backup importieren</label>
+      <input type="file" id="imp" accept="application/json,.json" hidden>
+      <button class="link" data-act="reset">Alle Daten löschen</button></div>`;
+}
+
+/* ================= Overlay ================= */
+function sheet(html) { $layer.innerHTML = `<div class="overlay" data-act="close-layer"><div class="sheet">${html}</div></div>`; }
+function closeLayer() { $layer.innerHTML = ''; }
+
+function askExit() {
+  const ses = data.session;
+  const workTotal = steps.filter(s => s.type === 'work').length;
+  const done = steps.slice(0, ses.idx).filter(s => s.type === 'work').length;
+  const ratio = workTotal ? done / workTotal : 0;
+  sheet(`<h2>Workout beenden?</h2>
+    <p class="muted">${ratio >= 0.5 ? `Du hast ${Math.round(ratio * 100)} % geschafft. Das zählt.` : `Du bist bei ${Math.round(ratio * 100)} %. Ab 50 % zählt es.`}</p>
+    <button class="btn primary" data-act="close-layer">Weitermachen</button>
+    <button class="btn" data-act="quit">Beenden</button>`);
+}
+
+/* ================= Backup ================= */
+async function exportData() {
+  const json = JSON.stringify({ ...data, session: null }, null, 2), name = `fitness-backup-${dkey(noon())}.json`;
+  try {
+    const f = new File([json], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-  a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; a.click();
 }
-
 function importData(file) {
   const r = new FileReader();
   r.onload = () => {
-    try {
-      const d = JSON.parse(r.result);
-      if (!d || typeof d.log !== 'object') throw new Error();
-      data = d; save(); toast('Backup importiert'); render();
-    } catch (e) { toast('Ungültige Datei'); }
+    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null }; save(); render(); }
+    catch (e) { sheet('<h2>Ungültige Datei</h2><p class="muted">Das ist kein Backup dieser App.</p><button class="btn primary" data-act="close-layer">OK</button>'); }
   };
   r.readAsText(file);
 }
 
-/* ---------- Steuerung ---------- */
-function render() {
-  if (!plan) return;
-  ({ heute: renderHeute, fortschritt: renderFortschritt, uebungen: renderUebungen, mehr: renderMehr })[tab]();
-}
-
-document.querySelector('nav').addEventListener('click', ev => {
-  const b = ev.target.closest('button[data-tab]');
-  if (!b) return;
-  tab = b.dataset.tab;
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  render(); window.scrollTo(0, 0);
+/* ================= Eingaben ================= */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-go],[data-size],[data-act]');
+  if (!el) return;
+  if (el.dataset.act === 'close-layer' && el.classList.contains('overlay') && ev.target !== el) return;
+  const ses = data.session;
+  if (el.dataset.go) { ui.view = el.dataset.go; document.documentElement.style.removeProperty('--accent'); render(); return; }
+  if (el.dataset.size) { ui.size = el.dataset.size; ui.wid = defaultWorkout(ui.size); ui.view = 'preview'; render(); return; }
+  switch (el.dataset.act) {
+    case 'start': startSession(ui.wid, ui.size); break;
+    case 'variant': { const l = plan.sizes[ui.size].workouts; ui.wid = l[(l.indexOf(ui.wid) + 1) % l.length]; render(); break; }
+    case 'go': unlockAudio(); ses.endsAt = Date.now() + steps[ses.idx].time * 1000; lastBeep = null; save(); render(); break;
+    case 'done': unlockAudio(); nextStep(); break;
+    case 'skip': nextStep(); break;
+    case 'plus': ses.endsAt += 15000; save(); tick(); break;
+    case 'exit': askExit(); break;
+    case 'quit': finish(false); break;
+    case 'close-layer': closeLayer(); break;
+    case 'export': exportData(); break;
+    case 'reset': sheet(`<h2>Alle Daten löschen?</h2><p class="muted">Dein Verlauf wird von diesem Gerät entfernt.</p>
+      <button class="btn primary" data-act="close-layer">Abbrechen</button><button class="btn" data-act="reset-yes">Löschen</button>`); break;
+    case 'reset-yes': data = { version: 2, log: [], session: null }; save(); closeLayer(); ui.view = 'home'; render(); break;
+  }
 });
-
-$view.addEventListener('click', ev => {
-  const t = ev.target.closest('button');
-  if (!t) return;
-  if (t.dataset.set != null) toggleSet(+t.dataset.ex, +t.dataset.set);
-  else if (t.dataset.info != null) t.closest('.ex').classList.toggle('open');
-  else if (t.id === 'all') completeAll(true);
-  else if (t.id === 'undo') completeAll(false);
-  else if (t.id === 'export') exportData();
-  else if (t.id === 'reset' && confirm('Wirklich alle Trainingsdaten löschen?')) { data = { version: 1, log: {} }; save(); render(); toast('Gelöscht'); }
-});
-$view.addEventListener('change', ev => {
-  if (ev.target.id === 'swap') swapWorkout(ev.target.value);
-  if (ev.target.id === 'importFile' && ev.target.files[0]) importData(ev.target.files[0]);
-});
-
-// Tageswechsel: beim Zurückkehren in die App neu zeichnen
-let lastDay = dkey(today());
+document.addEventListener('change', ev => { if (ev.target.id === 'imp' && ev.target.files[0]) importData(ev.target.files[0]); });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && dkey(today()) !== lastDay) { lastDay = dkey(today()); render(); }
+  if (document.hidden) return;
+  if (ui.view === 'session') { keepAwake(true); tick(); } else render();
 });
 
+/* ================= Start ================= */
 async function init() {
   try {
     const res = await fetch('plan.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status);
     plan = await res.json();
+    if (data.session && !plan.workouts[data.session.wid]) data.session = null;
     render();
+    ticker = setInterval(tick, 250);
   } catch (e) {
-    $view.innerHTML = '<h1>Fitness</h1><p class="err">Trainingsplan konnte nicht geladen werden. Prüfe deine Verbindung und öffne die App erneut.</p>';
+    $app.innerHTML = '<h1>Fitness</h1><p class="muted">Der Plan konnte nicht geladen werden. Prüfe die Verbindung und öffne die App erneut.</p>';
   }
 }
 init();
-
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

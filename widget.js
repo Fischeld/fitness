@@ -1,17 +1,10 @@
-// Fitness-Widget für die iPhone-App „Scriptable“
-// Zeigt das heutige Training aus plan.json und plant tägliche Erinnerungen.
-// Unterstützt: Home-Bildschirm (klein, mittel, groß) und Sperrbildschirm.
+// Fitness-Widget für Scriptable (wird vom Loader automatisch von GitHub geladen)
+// Zeigt das heutige Small-Workout und plant eine tägliche Erinnerung.
 
-// ===================== EINSTELLUNGEN =====================
 const CONFIG = {
-  // Adresse deiner Web-App auf GitHub Pages (mit / am Ende)
   appUrl: "https://fischeld.github.io/fitness/",
-  // Erinnerungszeiten (24-h-Format). Mehrere möglich, z. B. [{ h: 7, m: 30 }, { h: 18, m: 0 }]
-  reminders: [{ h: 17, m: 30 }],
-  // Auch an Ruhetagen erinnern?
-  remindOnRestDays: false,
+  reminders: [{ h: 17, m: 30 }], // Erinnerungszeiten, z. B. [{ h: 7, m: 30 }, { h: 18, m: 0 }]
 };
-// ==========================================================
 
 const WD = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 const fm = FileManager.local();
@@ -22,51 +15,45 @@ async function loadPlan() {
     const req = new Request(CONFIG.appUrl + "plan.json?t=" + Date.now());
     req.timeoutInterval = 10;
     const plan = await req.loadJSON();
-    if (!plan || !plan.week) throw new Error("Ungültiger Plan");
+    if (!plan || !plan.sizes) throw new Error("Ungültiger Plan");
     fm.writeString(cachePath, JSON.stringify(plan));
     return plan;
   } catch (e) {
-    if (fm.fileExists(cachePath)) return JSON.parse(fm.readString(cachePath));
+    if (fm.fileExists(cachePath)) {
+      const p = JSON.parse(fm.readString(cachePath));
+      if (p && p.sizes) return p;
+    }
     return null;
   }
 }
 
-function workoutFor(plan, date) {
-  return plan.week[String(date.getDay())] || { title: "Kein Plan", rest: true };
+// Gleiche Logik wie in der App: Small wechselt täglich
+function dayNum(d) {
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+}
+function smallFor(plan, d) {
+  const list = plan.sizes.S.workouts;
+  return plan.workouts[list[dayNum(d) % list.length]];
 }
 
-function dayOfYear(d) {
-  return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-}
-
-function summary(w) {
-  if (w.rest) return w.focus || "Regeneration";
-  const ex = w.exercises || [];
-  const sets = ex.reduce((a, x) => a + x.sets, 0);
-  return `${ex.length} Übungen · ${sets} Sätze`;
-}
-
-// ---------- Erinnerungen ----------
 async function scheduleReminders(plan) {
   const PREFIX = "fitness-reminder-";
   const pending = await Notification.allPending();
   const old = pending.map(n => n.identifier).filter(id => id && id.startsWith(PREFIX));
   if (old.length) await Notification.removePending(old);
-
   const now = new Date();
   for (let i = 0; i < 7; i++) {
     const day = new Date(now);
     day.setDate(now.getDate() + i);
-    const w = workoutFor(plan, day);
-    if (w.rest && !CONFIG.remindOnRestDays) continue;
+    const w = smallFor(plan, day);
     for (const r of CONFIG.reminders) {
       const t = new Date(day);
       t.setHours(r.h, r.m, 0, 0);
       if (t <= now) continue;
       const n = new Notification();
-      n.identifier = `${PREFIX}${t.toISOString()}`;
-      n.title = w.rest ? "Ruhetag 😌" : `Zeit fürs Training: ${w.title} 💪`;
-      n.body = w.rest ? (w.focus || "Regeneration") : summary(w);
+      n.identifier = PREFIX + t.toISOString();
+      n.title = "Zeit für ein kleines Workout 💪";
+      n.body = `Small: ${w.title} · ${plan.sizes.S.duration}`;
       n.sound = "default";
       n.setTriggerDate(t);
       await n.schedule();
@@ -74,22 +61,32 @@ async function scheduleReminders(plan) {
   }
 }
 
-// ---------- Widget-Aufbau ----------
 const C = {
-  bgTop: Color.dynamic(new Color("#ffffff"), new Color("#1a1d24")),
-  bgBottom: Color.dynamic(new Color("#eef0f4"), new Color("#0f1115")),
-  text: Color.dynamic(new Color("#12141a"), new Color("#f2f4f8")),
-  muted: Color.dynamic(new Color("#687083"), new Color("#8b93a5")),
-  accent: Color.dynamic(new Color("#10b981"), new Color("#34d399")),
+  bgTop: Color.dynamic(new Color("#ffffff"), new Color("#1a1d22")),
+  bgBottom: Color.dynamic(new Color("#eef0f4"), new Color("#0e1013")),
+  text: Color.dynamic(new Color("#111317"), new Color("#f1f3f6")),
+  muted: Color.dynamic(new Color("#6b7280"), new Color("#8a919d")),
+  S: Color.dynamic(new Color("#10b981"), new Color("#34d399")),
+  M: Color.dynamic(new Color("#3b82f6"), new Color("#60a5fa")),
+  L: Color.dynamic(new Color("#8b5cf6"), new Color("#a78bfa")),
 };
 
-function addText(stack, str, font, color, lines = 1) {
-  const t = stack.addText(str);
-  t.font = font;
-  t.textColor = color;
-  t.lineLimit = lines;
-  t.minimumScaleFactor = 0.7;
+function txt(stack, s, font, color, lines = 1) {
+  const t = stack.addText(s);
+  t.font = font; t.textColor = color; t.lineLimit = lines; t.minimumScaleFactor = 0.7;
   return t;
+}
+
+function badge(stack, letter, color, size) {
+  const b = stack.addStack();
+  b.size = new Size(size, size);
+  b.cornerRadius = size * 0.3;
+  b.backgroundColor = color;
+  b.centerAlignContent();
+  const t = b.addText(letter);
+  t.font = Font.heavySystemFont(size * 0.45);
+  t.textColor = new Color("#06281b");
+  return b;
 }
 
 function buildWidget(plan, family) {
@@ -97,84 +94,68 @@ function buildWidget(plan, family) {
   const now = new Date();
   const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1); tomorrow.setHours(0, 5, 0, 0);
   w.refreshAfterDate = tomorrow;
+  if (!plan) { w.addText("Plan nicht erreichbar."); return w; }
 
-  if (!plan) {
-    w.addText("Plan nicht erreichbar – prüfe appUrl in den Einstellungen.");
-    return w;
-  }
-  const today = workoutFor(plan, now);
-  const next = workoutFor(plan, new Date(now.getTime() + 864e5));
+  const s = plan.sizes.S, today = smallFor(plan, now);
 
-  // Sperrbildschirm
-  if (family === "accessoryInline") {
-    w.addText(today.rest ? "😌 Ruhetag" : `💪 ${today.title}`);
-    return w;
-  }
+  if (family === "accessoryInline") { w.addText(`💪 Small: ${today.title}`); return w; }
   if (family === "accessoryCircular") {
     w.addAccessoryWidgetBackground = true;
-    const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-    const t1 = s.addText(today.rest ? "😌" : "💪"); t1.font = Font.systemFont(18); t1.centerAlignText();
-    const n = today.rest ? "Ruhe" : String((today.exercises || []).length) + " Üb.";
-    const t2 = s.addText(n); t2.font = Font.boldSystemFont(11); t2.centerAlignText();
+    const t = w.addText("S"); t.font = Font.heavySystemFont(22); t.centerAlignText();
+    const u = w.addText(s.duration); u.font = Font.systemFont(9); u.centerAlignText();
     return w;
   }
   if (family === "accessoryRectangular") {
-    addText(w, "HEUTE", Font.semiboldSystemFont(11), Color.white());
-    addText(w, today.title, Font.boldSystemFont(15), Color.white());
-    addText(w, summary(today), Font.systemFont(12), Color.white());
+    txt(w, "HEUTE · SMALL", Font.semiboldSystemFont(11), Color.white());
+    txt(w, today.title, Font.boldSystemFont(15), Color.white(), 2);
+    txt(w, `${s.duration} · ${s.where}`, Font.systemFont(12), Color.white());
     return w;
   }
 
-  // Home-Bildschirm
   const g = new LinearGradient();
-  g.colors = [C.bgTop, C.bgBottom];
-  g.locations = [0, 1];
+  g.colors = [C.bgTop, C.bgBottom]; g.locations = [0, 1];
   w.backgroundGradient = g;
-  w.setPadding(14, 14, 14, 14);
+  w.setPadding(16, 16, 16, 16);
 
-  addText(w, `${WD[now.getDay()].toUpperCase()} · HEUTE`, Font.semiboldSystemFont(11), C.accent);
-  w.addSpacer(4);
-  addText(w, today.rest ? "Ruhetag 😌" : today.title, Font.boldSystemFont(family === "small" ? 20 : 22), C.text, 2);
-  w.addSpacer(2);
-  addText(w, summary(today), Font.systemFont(13), C.muted, 2);
-
-  if (family !== "small" && !today.rest) {
-    w.addSpacer(8);
-    const max = family === "large" ? 8 : 3;
-    (today.exercises || []).slice(0, max).forEach(x => {
-      const info = plan.exercises[x.id] || { name: x.id, unit: "" };
-      const row = w.addStack();
-      row.centerAlignContent();
-      addText(row, "• " + info.name, Font.mediumSystemFont(13), C.text);
-      row.addSpacer();
-      addText(row, `${x.sets}×${x.target}`, Font.semiboldMonospacedSystemFont(12), C.muted);
-      w.addSpacer(2);
-    });
-    const rest = (today.exercises || []).length - max;
-    if (rest > 0) addText(w, `+ ${rest} weitere`, Font.systemFont(12), C.muted);
+  if (family === "small") {
+    badge(w, "S", C.S, 34);
+    w.addSpacer(10);
+    txt(w, today.title, Font.boldSystemFont(17), C.text, 2);
+    w.addSpacer(2);
+    txt(w, `${s.duration} · ${s.where}`, Font.systemFont(12), C.muted);
+    w.addSpacer();
+    return w;
   }
 
+  // Mittel und groß
+  const head = w.addStack();
+  head.centerAlignContent();
+  badge(head, "S", C.S, 44);
+  head.addSpacer(12);
+  const col = head.addStack(); col.layoutVertically();
+  txt(col, `${WD[now.getDay()].toUpperCase()} · HEUTE`, Font.semiboldSystemFont(11), C.S);
+  txt(col, today.title, Font.boldSystemFont(19), C.text);
+  txt(col, `${s.duration} · ${s.where}`, Font.systemFont(13), C.muted);
   w.addSpacer();
-  if (family === "small") {
-    addText(w, `Morgen: ${next.rest ? "Ruhetag" : next.title}`, Font.systemFont(11), C.muted);
-  } else {
-    const quote = plan.quotes[dayOfYear(now) % plan.quotes.length];
-    addText(w, `„${quote}“`, Font.italicSystemFont(12), C.muted, 2);
-    if (family === "large") addText(w, `Morgen: ${next.rest ? "Ruhetag" : next.title}`, Font.systemFont(12), C.muted);
+  const alt = w.addStack();
+  alt.centerAlignContent();
+  txt(alt, "oder", Font.systemFont(12), C.muted);
+  alt.addSpacer(8);
+  for (const k of ["M", "L"]) {
+    badge(alt, k, C[k], 20);
+    alt.addSpacer(5);
+    txt(alt, `${plan.sizes[k].label} ${plan.sizes[k].duration}`, Font.mediumSystemFont(12), C.muted);
+    alt.addSpacer(12);
   }
   return w;
 }
 
-// ---------- Start ----------
 const plan = await loadPlan();
-if (plan) {
-  try { await scheduleReminders(plan); } catch (e) { console.log("Erinnerungen: " + e); }
-}
+if (plan) { try { await scheduleReminders(plan); } catch (e) { console.log("Erinnerungen: " + e); } }
 
 if (config.runsInWidget || config.runsInAccessoryWidget) {
   Script.setWidget(buildWidget(plan, config.widgetFamily));
 } else {
-  // In der App ausgeführt: Vorschau zeigen
   await buildWidget(plan, "medium").presentMedium();
 }
 Script.complete();
