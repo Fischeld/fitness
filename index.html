@@ -15,10 +15,10 @@
 <style>
   :root {
     --bg: #0e1013; --card: #181b20; --card2: #22262d; --text: #f1f3f6; --muted: #8a919d; --line: #262a31;
-    --S: #34d399; --M: #60a5fa; --L: #a78bfa; --accent: var(--S); --on-accent: #06281b;
+    --S: #34d399; --M: #60a5fa; --L: #a78bfa; --XS: #fbbf24; --O: #fb923c; --accent: var(--S); --on-accent: #06281b;
   }
   @media (prefers-color-scheme: light) {
-    :root { --bg: #f5f6f8; --card: #ffffff; --card2: #eceef2; --text: #111317; --muted: #6b7280; --line: #e3e6ea; --S: #10b981; --M: #3b82f6; --L: #8b5cf6; --on-accent: #ffffff; }
+    :root { --bg: #f5f6f8; --card: #ffffff; --card2: #eceef2; --text: #111317; --muted: #6b7280; --line: #e3e6ea; --S: #10b981; --M: #3b82f6; --L: #8b5cf6; --XS: #d97706; --O: #ea580c; --on-accent: #ffffff; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
@@ -46,6 +46,14 @@
   .size .grow { flex: 1; min-width: 0; }
   .size .chev { color: var(--muted); font-size: 22px; }
   .size.dim { opacity: .55; }
+  .extras { display: flex; gap: 10px; margin-top: 12px; }
+  .chip { flex: 1; padding: 14px 10px; border-radius: 16px; background: transparent; border: 1.5px dashed var(--line); color: var(--muted); font-weight: 600; font-size: 15px; text-align: center; }
+  .chip:active { background: var(--card); }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .acts .btn { margin: 0; padding: 20px 10px; }
+  .acts .btn span { display: block; font-size: 30px; margin-bottom: 4px; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 12px 14px 12px 18px; border-radius: 16px; font-weight: 600; font-size: 15px; display: flex; gap: 14px; align-items: center; z-index: 20; white-space: nowrap; }
+  .toast button { color: var(--accent); font-weight: 800; padding: 4px 6px; }
   .done-card { margin-top: 22px; padding: 18px; border-radius: 22px; background: color-mix(in srgb, var(--S) 14%, transparent); color: var(--S); font-weight: 700; display: flex; gap: 12px; align-items: center; }
   .done-card span { font-weight: 500; color: var(--text); display: block; font-size: 15px; }
   .week { margin-top: auto; padding-top: 28px; }
@@ -105,6 +113,7 @@
 <body>
 <div class="wrap" id="app"><p class="muted">Lade …</p></div>
 <div id="layer"></div>
+<div id="toastbox"></div>
 
 <script>
 'use strict';
@@ -123,8 +132,8 @@ let steps = [];
 let ticker = null;
 
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.log)) return d; } catch (e) {}
-  return { version: 2, log: [], session: null };
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.log)) { d.settings = d.settings || { voice: true }; return d; } } catch (e) {}
+  return { version: 2, log: [], session: null, settings: { voice: true } };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -144,12 +153,19 @@ const icon = {
   back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>',
   hist: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  voiceOn: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  voiceOff: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
 };
+const ACTIVITIES = [['Volleyball', '🏐'], ['Laufen', '🏃'], ['Radfahren', '🚴'], ['Sonstiges', '✦']];
+const isOther = l => l.size === 'O';
+const entryLabel = l => isOther(l) ? l.act : (plan.sizes[l.size] || {}).label || l.size;
+const entryTitle = l => isOther(l) ? 'Eingetragen' : (plan.workouts[l.wid] || {}).title || '';
+const entryMark = l => isOther(l) ? l.emoji : l.size;
 
 /* Variante: Small wechselt täglich automatisch, Medium/Large rotieren nach dem letzten Training */
 function defaultWorkout(sz) {
   const list = plan.sizes[sz].workouts;
-  if (sz === 'S') return list[dayNum(noon()) % list.length];
+  if (sz === 'S' || sz === 'XS') return list[dayNum(noon()) % list.length];
   const last = [...data.log].reverse().find(l => l.size === sz);
   const i = last ? list.indexOf(last.wid) : -1;
   return list[(i + 1) % list.length];
@@ -204,10 +220,35 @@ async function keepAwake(on) {
   } catch (e) {}
 }
 
+/* ================= Sprachansage ================= */
+let spokenIdx = null;
+function say(text) {
+  if (!data.settings || !data.settings.voice || !window.speechSynthesis) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE';
+    const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('de'));
+    if (v) u.voice = v;
+    synth.speak(u);
+  } catch (e) {}
+}
+const speakTime = s => s >= 60 ? `${Math.round(s / 60)} ${s >= 120 ? 'Minuten' : 'Minute'}` : `${s} Sekunden`;
+function announce(st, nx) {
+  if (st.type === 'rest') return say(st.switchSide ? 'Seite wechseln.' : nx ? `Pause. Als Nächstes: ${nx.name}.` : 'Pause.');
+  if (st.auto) return say(`${st.side}.`);
+  const set = st.sets > 1 ? ` Satz ${st.set} von ${st.sets}.` : '';
+  if (st.time) return say(`${st.name}.${st.side ? ' ' + st.side + '.' : ''} ${speakTime(st.time)}.${set}`);
+  say(`${st.name}. ${st.reps} Wiederholungen${st.perSide ? ' pro Seite' : ''}.${set}`);
+}
+
 /* ================= Session ================= */
 function startSession(wid, sz) {
   unlockAudio();
   data.session = { wid, size: sz, idx: 0, endsAt: null, startedAt: Date.now() };
+  spokenIdx = null;
+  document.getElementById('toastbox').innerHTML = '';
   steps = buildSteps(wid);
   save(); ui.view = 'session'; render();
 }
@@ -282,7 +323,7 @@ function vHome() {
   if (todays.length) {
     const l = todays[todays.length - 1];
     html += `<h1>Heute geschafft.</h1>
-      <div class="done-card"><div style="font-size:26px">✓</div><div>${esc(plan.sizes[l.size].label)}<span>${esc(plan.workouts[l.wid]?.title || '')}</span></div></div>
+      <div class="done-card"><div style="font-size:26px">✓</div><div>${esc(entryLabel(l))}<span>${esc(entryTitle(l))}</span></div></div>
       <p class="muted small" style="margin:26px 0 0">Noch Lust auf mehr? Optional:</p>`;
   } else {
     html += `<h1>Was geht heute?</h1>
@@ -295,13 +336,14 @@ function vHome() {
       <div class="badge" style="background:${color(sz)}">${sz}</div>
       <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)} · ${esc(s.where)}</span></b>
       <span class="muted small">${esc(w.title)}</span></div><div class="chev">›</div></button>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+    <div class="extras"><button class="chip" data-act="mini">⚡ Nur 5 Min</button><button class="chip" data-act="other">+ Anderes Training</button></div>`;
 
   const mon = addDays(t, -((t.getDay() + 6) % 7));
   html += `<div class="week"><div class="muted small"><b style="color:var(--text)">${weekCount()}</b> ${weekCount() === 1 ? 'Tag' : 'Tage'} aktiv diese Woche</div><div class="dots">${
     Array.from({ length: 7 }, (_, i) => {
       const d = addDays(mon, i), l = logsOn(dkey(d)), last = l[l.length - 1];
-      return `<div><small>${WDS[d.getDay()]}</small><div class="dot ${dkey(d) === dkey(t) ? 'today' : ''}" style="${last ? `background:${color(last.size)}` : ''}">${last ? last.size : ''}</div></div>`;
+      return `<div><small>${WDS[d.getDay()]}</small><div class="dot ${dkey(d) === dkey(t) ? 'today' : ''}" style="${last ? `background:${color(last.size)}` : ''}">${last ? esc(entryMark(last)) : ''}</div></div>`;
     }).join('')}</div></div>`;
   $app.innerHTML = html;
 }
@@ -331,7 +373,9 @@ function vSession() {
   const workTotal = steps.filter(s => s.type === 'work').length;
   const pct = Math.round((ses.idx / steps.length) * 100);
   let html = `<div class="top"><button class="icon-btn" data-act="exit" aria-label="Beenden">${icon.close}</button>
-    <div class="progress"><i style="width:${pct}%"></i></div><div class="muted small" style="min-width:44px;text-align:right">${workIdx}/${workTotal}</div></div>`;
+    <div class="progress"><i style="width:${pct}%"></i></div><div class="muted small" style="margin-right:12px">${workIdx}/${workTotal}</div>
+    <button class="icon-btn" data-act="voice" aria-label="Sprachansage">${data.settings.voice ? icon.voiceOn : icon.voiceOff}</button></div>`;
+  if (spokenIdx !== ses.idx) { spokenIdx = ses.idx; announce(st, steps[ses.idx + 1]); }
 
   const ring = (secLeft, total) => {
     const c = 2 * Math.PI * 104;
@@ -368,6 +412,7 @@ function vSession() {
 function vDone() {
   const r = ui.result, w = plan.workouts[r.wid];
   document.documentElement.style.setProperty('--accent', color(r.size));
+  if (!r.spoken) { r.spoken = true; say(r.partial ? 'Gut gemacht.' : 'Geschafft! Stark.'); }
   $app.innerHTML = `<div class="focus"><div class="check">✓</div>
     <h1>${r.partial ? 'Gut gemacht.' : 'Geschafft!'}</h1>
     <p class="muted" style="margin:10px 0 0">${esc(plan.sizes[r.size].label)} · ${esc(w ? w.title : '')}${r.partial ? '<br>Teilweise zählt auch.' : ''}</p>
@@ -385,10 +430,10 @@ function vHistory() {
       <div class="stat"><b>${month}</b><span class="muted small">Monat</span></div>
       <div class="stat"><b>${data.log.length}</b><span class="muted small">Gesamt</span></div></div>
     ${rows.length ? `<div class="list">${rows.map(l => {
-      const d = new Date(l.date + 'T12:00:00'), w = plan.workouts[l.wid];
-      return `<div class="it"><div class="badge" style="background:${color(l.size)}">${l.size}</div>
-        <div style="flex:1;min-width:0"><div>${esc(w ? w.title : 'Workout')}${l.partial ? ' <span class="muted small">(teilweise)</span>' : ''}</div>
-        <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}. · ${l.min} Min</div></div></div>`;
+      const d = new Date(l.date + 'T12:00:00');
+      return `<div class="it"><div class="badge" style="background:${color(l.size)}">${esc(entryMark(l))}</div>
+        <div style="flex:1;min-width:0"><div>${esc(isOther(l) ? l.act : entryTitle(l) || 'Workout')}${l.partial ? ' <span class="muted small">(teilweise)</span>' : ''}</div>
+        <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}.${isOther(l) ? '' : ` · ${esc(entryLabel(l))} · ${l.min} Min`}</div></div></div>`;
     }).join('')}</div>` : '<p class="muted" style="margin-top:24px">Noch keine Workouts. Das erste ist das wichtigste.</p>'}
     <div class="section"><div class="muted small" style="margin-bottom:8px">Daten (nur auf diesem Gerät gespeichert)</div>
       <button class="btn" data-act="export">Backup exportieren</button>
@@ -412,6 +457,19 @@ function askExit() {
     <button class="btn" data-act="quit">Beenden</button>`);
 }
 
+let toastTimer = null, undoFn = null;
+function toast(text, undo) {
+  undoFn = undo || null;
+  document.getElementById('toastbox').innerHTML = `<div class="toast"><span>${esc(text)}</span>${undo ? '<button data-act="undo">Rückgängig</button>' : ''}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { document.getElementById('toastbox').innerHTML = ''; undoFn = null; }, 5000);
+}
+function askOther() {
+  sheet(`<h2>Was hast du gemacht?</h2><p class="muted">Zählt als aktiver Tag.</p>
+    <div class="acts">${ACTIVITIES.map(([n, e]) => `<button class="btn" data-act="log-other" data-name="${n}" data-emoji="${e}"><span>${e}</span>${n}</button>`).join('')}</div>
+    <button class="link" data-act="close-layer">Abbrechen</button>`);
+}
+
 /* ================= Backup ================= */
 async function exportData() {
   const json = JSON.stringify({ ...data, session: null }, null, 2), name = `fitness-backup-${dkey(noon())}.json`;
@@ -425,7 +483,7 @@ async function exportData() {
 function importData(file) {
   const r = new FileReader();
   r.onload = () => {
-    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null }; save(); render(); }
+    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null, settings: data.settings }; save(); render(); }
     catch (e) { sheet('<h2>Ungültige Datei</h2><p class="muted">Das ist kein Backup dieser App.</p><button class="btn primary" data-act="close-layer">OK</button>'); }
   };
   r.readAsText(file);
@@ -450,9 +508,19 @@ document.addEventListener('click', ev => {
     case 'quit': finish(false); break;
     case 'close-layer': closeLayer(); break;
     case 'export': exportData(); break;
+    case 'voice': data.settings.voice = !data.settings.voice; save(); if (!data.settings.voice && window.speechSynthesis) speechSynthesis.cancel(); else { spokenIdx = null; } render(); break;
+    case 'mini': { const w = defaultWorkout('XS'); startSession(w, 'XS'); break; }
+    case 'other': askOther(); break;
+    case 'log-other': {
+      const entry = { date: dkey(noon()), size: 'O', act: el.dataset.name, emoji: el.dataset.emoji };
+      data.log.push(entry); save(); closeLayer(); render();
+      toast(`${entry.act} eingetragen`, () => { data.log = data.log.filter(x => x !== entry); save(); render(); });
+      break;
+    }
+    case 'undo': if (undoFn) { const f = undoFn; undoFn = null; f(); } document.getElementById('toastbox').innerHTML = ''; break;
     case 'reset': sheet(`<h2>Alle Daten löschen?</h2><p class="muted">Dein Verlauf wird von diesem Gerät entfernt.</p>
       <button class="btn primary" data-act="close-layer">Abbrechen</button><button class="btn" data-act="reset-yes">Löschen</button>`); break;
-    case 'reset-yes': data = { version: 2, log: [], session: null }; save(); closeLayer(); ui.view = 'home'; render(); break;
+    case 'reset-yes': data = { version: 2, log: [], session: null, settings: data.settings }; save(); closeLayer(); ui.view = 'home'; render(); break;
   }
 });
 document.addEventListener('change', ev => { if (ev.target.id === 'imp' && ev.target.files[0]) importData(ev.target.files[0]); });
