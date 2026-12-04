@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline-fähig.
 // Strategie "Network first": online immer die neueste Version, offline aus dem Cache.
-const CACHE = 'fitness-v2';
+const CACHE = 'fitness-v3';
 const FILES = ['./', 'index.html', 'plan.json', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
