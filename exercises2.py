@@ -487,3 +487,33 @@ ex("weightedpull", "Klimmzug mit Zusatzgewicht", "Gewicht am Gürtel, saubere Wi
    ["Gewicht am Dip-Gürtel oder Kurzhantel zwischen den Füßen.", "Schulterblätter runter, Brust zur Stange.", "Langsam ganz ablassen."],
    "Nur wenn 8 saubere Klimmzüge gehen. Sonst Latzug.",
    like("klimmzug"))
+
+# ================= Leise Alternativen (Nachbarn unten) =================
+ex("amarch", "A-Marsch", "Knie hoch, aktiv aufsetzen, ohne Hüpfen.",
+   ["Aufrecht stehen, auf dem Vorfuß.", "Ein Knie auf Hüfthöhe ziehen, Fuß aktiv unter der Hüfte aufsetzen.", "Zügig abwechseln, Arme schwingen gegengleich mit."],
+   "Leise Variante von Skippings: ein Fuß bleibt immer am Boden.",
+   A(P(l1=(85, 0), l2=(0, 0), a1=(-35, 60), a2=(40, 110)), P(l1=(0, 0), l2=(85, 0), a1=(40, 110), a2=(-35, 60)), per=1.3))
+ex("kneedrive", "Knieheber-Antritt", "Aus dem Ausfallschritt explosiv das Knie hochreißen.",
+   ["Ausfallschritt rückwärts, hinteres Knie knapp über dem Boden.", "Explosiv über das vordere Bein hochdrücken und das hintere Knie nach vorn-oben reißen.", "Kurz auf einem Bein stabil stehen, dann zurück. Seite wechseln."],
+   "Trainiert den ersten Schritt wie ein Sprint, aber ohne Sprung und leise.",
+   A(P(x=96, b=180, l1=(85, -2), l2=(-25, -88), a1=(-35, 60), a2=(40, 110)), P(l1=(0, 0), l2=(85, 0), a1=(40, 110), a2=(-35, 60)), per=1.6))
+ex("squattoe", "Explosive Kniebeuge auf die Zehen", "Tief runter, explosiv hoch bis auf die Zehen, nicht abheben.",
+   ["Tief in die Kniebeuge, Arme hinten.", "So schnell wie möglich hochdrücken, Arme nach oben schwingen.", "Oben auf die Zehenspitzen, ohne abzuspringen. Kontrolliert zurück."],
+   "Gleiche Bewegung wie ein Sprung, nur ohne Landung: leise und schont die Schienbeine.",
+   A(P(x=92, b=148, l1=(85, -22), l2=(85, -22), a1=(-40, -30), a2=(-40, -30)), P(l1=(0, 0), l2=(0, 0), a1=(170, 175), a2=(170, 175), ft=-35), per=1.4))
+ex("stepburpee", "Burpee ohne Sprung", "Füße nacheinander nach hinten und vorn setzen.",
+   ["Aus dem Stand in die Hocke, Hände auf den Boden.", "Füße nacheinander nach hinten in den Stütz setzen.", "Füße nacheinander zurück zu den Händen und aufrichten, Arme hoch."],
+   "Leise Burpee-Variante. Zügig, aber ohne Springen.",
+   A(P(**STAND | dict(a1=(170, 175), a2=(170, 175))), P(**PLANK | dict(a1=(0, 0), a2=(0, 0))), per=2.2))
+ex("shouldertap", "Plank Schulter-Tippen", "Im Stütz abwechselnd die Gegenschulter antippen.",
+   ["Hoher Stütz, Füße etwas breiter als hüftbreit.", "Eine Hand tippt die gegenüberliegende Schulter an.", "Hüfte bleibt ruhig, Seiten abwechseln."],
+   "Leise Alternative zu Plank Jacks: Core und Schultern.",
+   like("plank"))
+ex("explpush", "Explosiver Liegestütz (leise)", "Langsam runter, so schnell wie möglich hoch, Hände bleiben am Boden.",
+   ["Liegestützposition, Körper gerade.", "Kontrolliert absenken.", "Maximal schnell hochdrücken, ohne dass die Hände abheben."],
+   "Schnellkraft für den Schlagarm, ohne Aufprall.",
+   like("liegestuetz", per=1.4))
+ex("skaterstep", "Skater-Schritt ohne Sprung", "Seitlich weit raus, tief, ohne Abheben.",
+   ["Auf einem Bein leicht in die Knie gehen.", "Mit einem weiten Schritt seitlich auf das andere Bein verlagern, tief bleiben.", "Hinteres Bein schräg hinter das Standbein setzen, zügig zur anderen Seite."],
+   "Leise Variante von Skater Jumps: Seitwärtsbewegung für die Abwehr.",
+   like("curtsy"))

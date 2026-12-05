@@ -18,4 +18,5 @@ Die App startet immer im Auswahlmenü.
 `build_plan.py` erzeugt `plan.json` (Übungen in `exercises.py` und `exercises2.py`).
 Größen: Mini (5 Min), Small (20 Min, Mixed oder Kettlebell `k-*`), Medium (Gym oder Zuhause), Large (Gym). Jedes Workout hat Kategorie, Fokus und „Wofür gut“.
 Ein Eintrag: `it("kniebeuge", 3, reps=12, rest=30, kb=it("kbgoblet", 3, reps=10))` – `kb` kommt ab `KB_FROM` (Kettlebells, 26.12.2026) automatisch als Zusatz direkt danach dazu, nichts wird ersetzt.
+Zuhause höchstens 2 laute Sprung-/Laufübungen pro Workout (`LOUD` in `build_plan.py`, Runden zählen mit); Hampelmann und Mountain Climber gelten als leise.
 Alles läuft auf Zeit: Wiederholungen bekommen ein Zeitfenster (3 s pro Wiederholung + 5 s, mindestens 20 s).

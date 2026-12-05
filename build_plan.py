@@ -56,10 +56,10 @@ W_ = {}
 # =====================================================================
 W_["s-sprung"] = W("Explosivkraft", "Sprung",
   "Höher springen bei Angriff und Block: schnelle Kraft aus Beinen und Hüfte, dazu sichere Landungen.",
-  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("pogo", 2, time=20, rest=15)),
+  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("squattoe", 2, reps=8, rest=15)),
   B("Sprungkraft", it("squatjump", 3, reps=6, rest=40, kb=it("kbswing", 3, reps=10, rest=35)), it("blockjump", 3, reps=5, rest=40),
-    it("splitjump", 2, reps=8, rest=40), it("trxpistol", 2, reps=5, side=True, rest=30), it("dropstick", 2, reps=5, rest=30)),
-  B("Sehnen & Prävention", it("singlepogo", 2, time=15, side=True, rest=20), it("tibraise", 2, reps=15, rest=15, kb=it("kbcalf", 2, reps=10, side=True, rest=15)),
+    it("kneedrive", 2, reps=5, side=True, rest=25), it("trxpistol", 2, reps=5, side=True, rest=30), it("stepdown", 2, reps=5, side=True, rest=15)),
+  B("Sehnen & Prävention", it("calfraise", 2, reps=10, side=True, rest=15), it("tibraise", 2, reps=15, rest=15, kb=it("kbcalf", 2, reps=10, side=True, rest=15)),
     it("calfstretch", time=30, side=True, rest=0)),
 )
 W_["s-schulter"] = W("Explosivkraft", "Schulter & Schlagarm",
@@ -71,9 +71,9 @@ W_["s-schulter"] = W("Explosivkraft", "Schulter & Schlagarm",
 )
 W_["s-speed"] = W("Explosivkraft", "Schnelligkeit & Antritt",
   "Schneller erster Schritt, schnelle Füße und Richtungswechsel für Abwehr und Annahme.",
-  B("Aufwärmen", it("highknees", time=45, rest=15), it("askip", time=30, rest=15), it("worldsgreatest", reps=3, side=True, rest=10)),
-  B("Antritt", it("quickfeet", 4, time=15, rest=25), it("wallsprint", 3, time=15, rest=30), it("shuffle", 3, time=20, rest=30),
-    it("skater", 3, time=20, rest=30), it("lateralhop", 3, time=15, rest=30)),
+  B("Aufwärmen", it("hampelmann", time=45, rest=10), it("amarch", time=30, rest=15), it("worldsgreatest", reps=3, side=True, rest=10)),
+  B("Antritt", it("quickfeet", 4, time=15, rest=25), it("kneedrive", 3, reps=5, side=True, rest=30), it("shuffle", 3, time=20, rest=30),
+    it("skaterstep", 3, time=20, rest=30), it("monsterwalk", 2, time=30, rest=20)),
   B("Hüftkraft", it("glutebridge", 2, reps=15, rest=20, kb=it("kbswing", 2, reps=15, rest=30)),
     it("sidelunge", 2, reps=6, side=True, rest=20, kb=it("kbcossack", 2, reps=5, side=True, rest=20)), it("balance", time=30, side=True, rest=0)),
 )
@@ -135,9 +135,9 @@ W_["s-beine"] = W("Looks", "Beine & Po",
 )
 W_["s-cardio"] = W("Kondition", "Fettverbrennung",
   "Kalorien verbrennen und Ausdauer für lange Ballwechsel: Intervalle mit kurzen Pausen.",
-  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("highknees", time=30, rest=10), it("worldsgreatest", reps=3, side=True, rest=15)),
-  B("Zirkel (3 Runden)", it("burpees", time=30, rest=15), it("mountainclimber", time=30, rest=15), it("skater", time=30, rest=15),
-    it("squatjump", time=30, rest=15, kb=it("kbswing", time=30, rest=15)), it("plankjack", time=30, rest=15),
+  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("amarch", time=30, rest=10), it("worldsgreatest", reps=3, side=True, rest=15)),
+  B("Zirkel (3 Runden)", it("stepburpee", time=30, rest=15), it("mountainclimber", time=30, rest=15), it("skaterstep", time=30, rest=15),
+    it("squattoe", time=30, rest=15, kb=it("kbswing", time=30, rest=15)), it("shouldertap", time=30, rest=15),
     it("bearcrawl", time=30, rest=40, kb=it("kbgoblet", time=30, rest=40)), rounds=3),
   B("Abschluss", it("calfstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)),
 )
@@ -218,10 +218,10 @@ W_["x-knie"] = W("BodyHealth", "Knie & Schienbein kurz",
 W_["mh-explosiv"] = W("Explosivkraft", "Sprung & Schlag",
   "Die lange Variante für Volleyball-Power: Sprünge, Schlagarm und Kraft für Absprung und Landung.",
   B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=4, side=True, rest=10), it("scappull", 2, reps=6, rest=15),
-    it("pogo", 2, time=20, rest=20)),
-  B("Sprünge", it("approachjump", 4, reps=4, rest=60), it("blockjump", 3, reps=5, rest=45), it("splitjump", 3, reps=6, rest=45),
-    it("tuckjump", 2, reps=5, rest=45, kb=it("kbswing", 4, reps=15, rest=45))),
-  B("Schlagkraft", it("plyopush", 3, reps=6, rest=45), it("klimmzugexp", 4, reps=3, rest=60), it("bandthrow", 3, reps=10, side=True, rest=30),
+    it("calfraise", reps=10, side=True, rest=10)),
+  B("Sprünge (leise landen)", it("approachjump", 4, reps=4, rest=60), it("blockjump", 3, reps=5, rest=45), it("kneedrive", 2, reps=5, side=True, rest=30),
+    it("squattoe", 2, reps=6, rest=30, kb=it("kbswing", 4, reps=15, rest=45))),
+  B("Schlagkraft", it("explpush", 3, reps=8, rest=40), it("klimmzugexp", 4, reps=3, rest=60), it("bandthrow", 3, reps=10, side=True, rest=30),
     it("trxpowerrow", 3, reps=8, rest=40, kb=it("kbclean", 3, reps=5, side=True, rest=45))),
   B("Kraft & Prävention", it("trxpistol", 3, reps=6, side=True, rest=40), it("nordic", 3, reps=4, rest=60), it("bander", 2, reps=12, side=True, rest=20),
     it("tibraise", 2, reps=20, rest=15), it("calfstretch", time=30, side=True, rest=0)),
@@ -342,6 +342,13 @@ LEGACY = {"S1": "Beine & Sprungkraft", "S2": "Oberkörper & Haltung", "S3": "Kon
 
 
 # ---------- Kettlebell-Zusätze begrenzen, damit Small bei ca. 20 Min bleibt ----------
+# Sprung- und Laufübungen sind laut (Nachbarn unten): zuhause höchstens 2 pro Workout (Runden zählen mit).
+# Hampelmann und Mountain Climber gelten als leise genug.
+LOUD = {"pogo", "singlepogo", "squatjump", "tuckjump", "splitjump", "blockjump", "approachjump", "dropstick", "lateralhop",
+        "skater", "lateralbound", "broadjump", "boxjump", "trxjump", "plyopush", "highknees", "askip", "quickfeet", "wallsprint",
+        "shuffle", "burpees", "plankjack", "sprint", "jumpsquatdb", "depthjump", "medslam"}
+MAX_LOUD_HOME = 2
+
 KB_LIMIT = {"x": (1, 1), "s": (1, 2), "mh": (2, 3)}  # (max. Zusatz-Übungen, max. Sätze)
 for k, w in W_.items():
     lim = KB_LIMIT.get(k.split("-")[0])
@@ -391,6 +398,9 @@ for k, w in W_.items():
     for b in w["blocks"]:
         for x in b["items"]:
             if x["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['ex']}")
+    if w["where"] != "Gym":
+        loud = [x["ex"] for b in w["blocks"] for x in b["items"] for _ in range(b.get("rounds", 1)) if x["ex"] in LOUD]
+        if len(loud) > MAX_LOUD_HOME: errors.append(f"{k}: zu viele laute Sprung-/Laufübungen {loud}")
     w["minutes"] = math.floor(total_seconds(w, False) / 60 + 0.5)
     if has_kb: w["minutesKB"] = math.floor(total_seconds(w, True) / 60 + 0.5)
     elif w["where"] != "Gym" and not k.startswith("k-"): errors.append(f"{k}: keine Kettlebell-Übung")
