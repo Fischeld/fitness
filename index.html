@@ -195,7 +195,7 @@
   .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .donut .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
   .donut .c b { font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .legend { display: flex; justify-content: center; gap: 16px; font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 14px; color: var(--muted); margin-bottom: 18px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
   .rows .r { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
   .rows .r:first-child { border-top: 0; }
@@ -227,7 +227,7 @@ const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
 let plan = null;
 let data = load();
-let ui = { tab: 'train', view: 'home', size: null, wid: null, weekOff: 0, period: 'week' };
+let ui = { tab: 'train', view: 'home', size: null, wid: null, weekOff: 0, period: 'week', prPeriod: 'month' };
 let steps = [];
 
 function load() {
@@ -277,6 +277,7 @@ const icon = {
   train: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>',
   week: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   stats: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
+  progress: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',
   voiceOn: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
@@ -395,30 +396,71 @@ async function keepAwake(on) {
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) {}
 }
-function say(text) {
-  if (!data.settings.voice || !window.speechSynthesis) return;
+/* Sprachansagen: vorab mit Piper (gratis, ohne Konto) erzeugte Audio-Schnipsel in voice.mp3 + voice.json.
+   Fehlt ein Schnipsel (z. B. neue Übung), spricht die Systemstimme des Geräts. */
+const voice = { map: null, buf: null, loading: null, src: [] };
+async function loadVoice() {
+  if (voice.loading) return voice.loading;
+  voice.loading = (async () => {
+    try {
+      const r = await fetch('voice.json'); if (!r.ok) return;
+      voice.map = await r.json();
+      const a = await (await fetch('voice.mp3')).arrayBuffer();
+      unlockAudio(); if (audio) voice.buf = await audio.decodeAudioData(a);
+    } catch (e) { voice.map = null; voice.buf = null; }
+  })();
+  return voice.loading;
+}
+function stopVoice() {
+  voice.src.forEach(x => { try { x.stop(); } catch (e) {} }); voice.src = [];
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function say(parts) {
+  if (!data.settings.voice) return;
+  parts = [].concat(parts).filter(Boolean);
+  stopVoice();
+  if (voice.buf && audio && parts.every(x => voice.map[x])) {
+    let t = audio.currentTime + 0.05;
+    for (const x of parts) {
+      const [off, dur] = voice.map[x], src = audio.createBufferSource();
+      src.buffer = voice.buf; src.connect(audio.destination); src.start(t, off, dur);
+      voice.src.push(src); t += dur + 0.12;
+    }
+    return;
+  }
+  if (!window.speechSynthesis) return;
   try {
-    const synth = window.speechSynthesis; synth.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE';
-    const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('de')); if (v) u.voice = v;
-    synth.speak(u);
+    const u = new SpeechSynthesisUtterance(parts.join(' ')); u.lang = 'de-DE';
+    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('de')); if (v) u.voice = v;
+    speechSynthesis.speak(u);
   } catch (e) {}
 }
 const speakTime = s => s >= 60 ? `${Math.round(s / 60)} ${s >= 120 ? 'Minuten' : 'Minute'}` : `${s} Sekunden`;
-function announce(st, nx) {
+function announceParts(st, nx) {
   if (st.type === 'rest') {
-    if (st.prep) return say(nx ? `Gleich geht's los. Als Erstes: ${nx.name}.` : 'Gleich geht es los.');
-    return say(st.switchSide ? 'Seite wechseln.' : nx ? `Pause. Als Nächstes: ${nx.name}.` : 'Pause.');
+    if (st.prep) return nx ? ['Gleich geht’s los. Als Erstes:', nx.name] : ['Gleich geht es los.'];
+    return st.switchSide ? ['Seite wechseln.'] : nx ? ['Pause. Als Nächstes:', nx.name] : ['Pause.'];
   }
-  if (st.auto) return say(`${st.side}.`);
-  const set = st.sets > 1 ? ` Satz ${st.set} von ${st.sets}.` : '';
-  if (st.timed) return say(`${st.name}.${st.side ? ' ' + st.side + '.' : ''} ${speakTime(st.time)}.${set}`);
-  say(`${st.name}. ${st.reps} Wiederholungen${st.perSide ? ' pro Seite' : ''}.${set}`);
+  if (st.auto) return [`${st.side}.`];
+  const set = st.sets > 1 ? `Satz ${st.set} von ${st.sets}.` : null;
+  if (st.timed) return [st.name, st.side ? `${st.side}.` : null, `${speakTime(st.time)}.`, set];
+  return [st.name, `${st.reps} Wiederholungen${st.perSide ? ' pro Seite' : ''}.`, set];
+}
+function announce(st, nx) { say(announceParts(st, nx)); }
+const DONE_LINES = ['Gut gemacht.', 'Geschafft! Stark.'];
+/* Alle Sätze, die die App sagen kann (für die Erzeugung von voice.mp3) */
+function voiceLines() {
+  const set = new Set(DONE_LINES);
+  for (const wid of Object.keys(plan.workouts)) for (const kb of [false, true]) {
+    const st = buildSteps(wid, kb);
+    st.forEach((x, i) => announceParts(x, st.slice(i + 1).find(y => y.type === 'work')).filter(Boolean).forEach(y => set.add(y)));
+  }
+  return [...set];
 }
 
 /* ================= Session ================= */
 function startSession(wid, sz) {
-  unlockAudio();
+  unlockAudio(); if (data.settings.voice) loadVoice();
   const kb = hasKB();
   steps = buildSteps(wid, kb); steps.wid = wid; steps.kb = kb;
   const now = Date.now();
@@ -489,10 +531,10 @@ function render() {
   if (data.session) ui.view = 'session';
   keepAwake(ui.view === 'session');
   const tabbed = ui.view === 'home';
-  if (tabbed) ({ train: vHome, week: vWeek, stats: vStats })[ui.tab]();
+  if (tabbed) ({ train: vHome, week: vWeek, stats: vStats, progress: vProgress })[ui.tab]();
   else ({ preview: vPreview, session: vSession, done: vDone })[ui.view]();
   $app.classList.toggle('has-tabs', tabbed);
-  document.getElementById('tabbox').innerHTML = tabbed ? `<nav class="tabs"><div class="in">${[['train', 'Training'], ['week', 'Woche'], ['stats', 'Aktivität']]
+  document.getElementById('tabbox').innerHTML = tabbed ? `<nav class="tabs"><div class="in">${[['train', 'Training'], ['week', 'Woche'], ['stats', 'Aktivität'], ['progress', 'Fortschritt']]
     .map(([k, n]) => `<button data-tab="${k}" class="${ui.tab === k ? 'on' : ''}">${icon[k]}${n}</button>`).join('')}</div></nav>` : '';
   mountSketches($app);
 }
@@ -585,7 +627,7 @@ function vSession() {
 function vDone() {
   const r = ui.result, w = plan.workouts[r.wid], a = activity('week');
   document.documentElement.style.setProperty('--accent', color(r.size));
-  if (!r.spoken) { r.spoken = true; say(r.partial ? 'Gut gemacht.' : 'Geschafft! Stark.'); }
+  if (!r.spoken) { r.spoken = true; say(DONE_LINES[r.partial ? 0 : 1]); }
   $app.innerHTML = `<div class="focus"><div class="check">✓</div><h1>${r.partial ? 'Gut gemacht.' : 'Geschafft!'}</h1>
     <p class="muted" style="margin:10px 0 0">${esc(plan.sizes[r.size].label)} · ${esc(w ? w.title : '')}${r.partial ? '<br>Teilweise zählt auch.' : ''}</p>
     <p style="margin:24px 0 0"><b>${a.sportDone + a.trainDone} von ${a.target}</b> <span class="muted">Einheiten diese Woche</span></p></div>
@@ -639,6 +681,53 @@ function vStats() {
       <button class="btn" data-act="export">Backup exportieren</button>
       <label class="btn" for="imp" style="margin-top:10px">Backup importieren</label><input type="file" id="imp" accept="application/json,.json" hidden>
       <button class="link" data-act="reset">Alle Daten löschen</button></div>`;
+}
+
+/* ================= Fortschritt: Monat / Jahr ================= */
+const GROUPS = [
+  { k: 'looks', name: 'Looks', emoji: '✨', color: '#f472b6' },
+  { k: 'health', name: 'Health', emoji: '🌿', color: '#2dd4bf' },
+  { k: 'func', name: 'Funktionalität', emoji: '⚡', color: '#fb923c' },
+];
+function groupOf(l) {
+  const w = plan.workouts[l.wid]; if (!w) return null;
+  if (w.cat === 'Looks' || l.wid === 'l-looks') return 'looks';
+  if (w.cat === 'BodyHealth') return 'health';
+  return 'func'; // Explosivkraft, Kondition, Maximalkraft, Athletik
+}
+function progress(period) {
+  const t = noon();
+  const a = period === 'year' ? new Date(t.getFullYear(), 0, 1, 12) : new Date(t.getFullYear(), t.getMonth(), 1, 12);
+  const b = period === 'year' ? new Date(t.getFullYear(), 11, 31, 12) : new Date(t.getFullYear(), t.getMonth() + 1, 0, 12);
+  const ka = dkey(a), kb = dkey(b), days = Math.round((b - a) / 864e5) + 1;
+  const wpw = (plan.goals || {}).workoutsPerWeek || 3;
+  const max = Math.round(wpw * days / 7); // maximal möglich: jedes geplante Workout in dieser Kategorie
+  const list = data.log.filter(l => !isOther(l) && l.date >= ka && l.date <= kb);
+  const g = GROUPS.map(x => ({ ...x, n: 0, min: 0 }));
+  for (const l of list) { const x = g.find(y => y.k === groupOf(l)); if (x) { x.n++; x.min += l.min || 0; } }
+  return { g, max, wpw, n: g.reduce((s, x) => s + x.n, 0), min: g.reduce((s, x) => s + x.min, 0) };
+}
+function vProgress() {
+  const p = progress(ui.prPeriod), year = noon().getFullYear();
+  const pct = x => p.max ? Math.min(100, Math.round(x.n / p.max * 100)) : 0;
+  const share = x => p.min ? Math.round(x.min / p.min * 100) : 0;
+  const C = 2 * Math.PI * 80; let off = 0;
+  const seg = x => { if (!x.min) return ''; const len = C * x.min / p.min; const s = `<circle cx="100" cy="100" r="80" fill="none" stroke="${x.color}" stroke-width="26" stroke-dasharray="${Math.max(0, len - 3)} ${C}" stroke-dashoffset="${-off}"/>`; off += len; return s; };
+  const hrs = p.min >= 60 ? `${Math.floor(p.min / 60)}:${String(p.min % 60).padStart(2, '0')}` : `${p.min}`;
+  $app.innerHTML = `<div class="top"><h1>Fortschritt</h1></div>
+    <div class="seg" style="margin-top:0"><button data-act="prperiod" data-p="month" class="${ui.prPeriod === 'month' ? 'on' : ''}">${MONTHS[noon().getMonth()]}</button><button data-act="prperiod" data-p="year" class="${ui.prPeriod === 'year' ? 'on' : ''}">${year}</button></div>
+    <div class="section"><h3>Trainiert von maximal möglich</h3>
+      <div class="card rows">${p.g.map(x => `<div class="r"><div class="e" style="background:${x.color}">${x.emoji}</div><div class="grow">
+        <div style="display:flex;justify-content:space-between"><span>${x.name}</span><span class="num">${pct(x)} %</span></div>
+        <div class="bar"><i style="width:${pct(x)}%;background:${x.color}"></i></div>
+        <div class="muted small">${x.n} von ${p.max} Workouts</div></div></div>`).join('')}</div>
+      <p class="muted small" style="margin-top:8px">100 % = jedes geplante Workout (${p.wpw} pro Woche) in dieser Kategorie.</p></div>
+    <div class="section"><h3>Im Vergleich</h3>
+      ${p.min ? `<div class="donut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="var(--card2)" stroke-width="26"/>${p.g.map(seg).join('')}</svg>
+        <div class="c"><b>${hrs}</b><span class="muted small">${p.min >= 60 ? 'Stunden' : 'Minuten'}</span></div></div>
+        <div class="legend">${p.g.map(x => `<span><i style="background:${x.color}"></i>${x.name} ${share(x)} %</span>`).join('')}</div>`
+      : `<p class="muted">Noch keine Workouts ${ui.prPeriod === 'year' ? 'in diesem Jahr' : 'in diesem Monat'}.</p>`}
+      <p class="muted small">Anteil an der Trainingszeit. Spielsport zählt hier nicht mit.</p></div>`;
 }
 
 /* ================= Overlays ================= */
@@ -712,7 +801,7 @@ document.addEventListener('click', ev => {
     case 'plus': if (ses.pausedAt) break; ses.endsAt += 15000; save(); tick(); break;
     case 'exit': askExit(); break;
     case 'quit': finish(false); break;
-    case 'voice': data.settings.voice = !data.settings.voice; save(); if (!data.settings.voice && window.speechSynthesis) speechSynthesis.cancel(); else spokenIdx = null; render(); break;
+    case 'voice': data.settings.voice = !data.settings.voice; save(); if (!data.settings.voice) stopVoice(); else { spokenIdx = null; loadVoice(); } render(); break;
     case 'mini': startSession(defaultWorkout('XS'), 'XS'); break;
     case 'other': askOther(); break;
     case 'log-other': {
@@ -729,6 +818,7 @@ document.addEventListener('click', ev => {
     }
     case 'wk': ui.weekOff = Math.min(0, ui.weekOff + Number(el.dataset.d)); render(); break;
     case 'period': ui.period = el.dataset.p; render(); break;
+    case 'prperiod': ui.prPeriod = el.dataset.p; render(); break;
     case 'undo': if (undoFn) { const f = undoFn; undoFn = null; f(); } document.getElementById('toastbox').innerHTML = ''; break;
     case 'close-layer': closeLayer(); break;
     case 'export': exportData(); break;

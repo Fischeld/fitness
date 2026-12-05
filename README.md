@@ -20,3 +20,10 @@ Größen: Mini (5 Min), Small (20 Min, Mixed oder Kettlebell `k-*`), Medium (Gym
 Ein Eintrag: `it("kniebeuge", 3, reps=12, rest=30, kb=it("kbgoblet", 3, reps=10))` – `kb` kommt ab `KB_FROM` (Kettlebells, 26.12.2026) automatisch als Zusatz direkt danach dazu, nichts wird ersetzt.
 Zuhause höchstens 2 laute Sprung-/Laufübungen pro Workout (`LOUD` in `build_plan.py`, Runden zählen mit); Hampelmann und Mountain Climber gelten als leise.
 Alles läuft auf Zeit: Wiederholungen bekommen ein Zeitfenster (3 s pro Wiederholung + 5 s, mindestens 20 s).
+
+## Fortschritt
+Tab „Fortschritt“: Monat oder Jahr. Balken = Workouts pro Gruppe von maximal möglich (Ziel pro Woche × Wochen). Gruppen: Looks (Looks, Large Looks), Health (BodyHealth), Funktionalität (Explosivkraft, Kondition, Maximalkraft, Athletik). Diagramm = Anteil an der Trainingszeit.
+
+## Sprachansagen
+Die App spielt Schnipsel aus `voice.mp3` (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Erzeugt mit Piper TTS (gratis, ohne Konto), Stimme de_DE-thorsten. Alle nötigen Sätze liefert `voiceLines()` in der App. Fehlt ein Satz, spricht die Systemstimme.
+

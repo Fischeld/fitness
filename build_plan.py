@@ -57,7 +57,7 @@ W_ = {}
 W_["s-sprung"] = W("Explosivkraft", "Sprung",
   "Höher springen bei Angriff und Block: schnelle Kraft aus Beinen und Hüfte, dazu sichere Landungen.",
   B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("squattoe", 2, reps=8, rest=15)),
-  B("Sprungkraft", it("squatjump", 3, reps=6, rest=40, kb=it("kbswing", 3, reps=10, rest=35)), it("blockjump", 3, reps=5, rest=40),
+  B("Plyometrie", it("depthjump", 3, reps=5, rest=45, kb=it("kbswing", 3, reps=10, rest=35)), it("tuckjump", 3, reps=6, rest=45),
     it("kneedrive", 2, reps=5, side=True, rest=25), it("trxpistol", 2, reps=5, side=True, rest=30), it("stepdown", 2, reps=5, side=True, rest=15)),
   B("Sehnen & Prävention", it("calfraise", 2, reps=10, side=True, rest=15), it("tibraise", 2, reps=15, rest=15, kb=it("kbcalf", 2, reps=10, side=True, rest=15)),
     it("calfstretch", time=30, side=True, rest=0)),
@@ -219,7 +219,7 @@ W_["mh-explosiv"] = W("Explosivkraft", "Sprung & Schlag",
   "Die lange Variante für Volleyball-Power: Sprünge, Schlagarm und Kraft für Absprung und Landung.",
   B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=4, side=True, rest=10), it("scappull", 2, reps=6, rest=15),
     it("calfraise", reps=10, side=True, rest=10)),
-  B("Sprünge (leise landen)", it("approachjump", 4, reps=4, rest=60), it("blockjump", 3, reps=5, rest=45), it("kneedrive", 2, reps=5, side=True, rest=30),
+  B("Plyometrie", it("depthjump", 4, reps=4, rest=60), it("tuckjump", 3, reps=6, rest=45), it("kneedrive", 2, reps=5, side=True, rest=30),
     it("squattoe", 2, reps=6, rest=30, kb=it("kbswing", 4, reps=15, rest=45))),
   B("Schlagkraft", it("explpush", 3, reps=8, rest=40), it("klimmzugexp", 4, reps=3, rest=60), it("bandthrow", 3, reps=10, side=True, rest=30),
     it("trxpowerrow", 3, reps=8, rest=40, kb=it("kbclean", 3, reps=5, side=True, rest=45))),
@@ -260,9 +260,9 @@ W_["mh-beine"] = W("Looks", "Beine, Po & Core",
 # MEDIUM GYM: trainiert, was zuhause nicht geht (schwere Lasten, Geräte, Box, Medizinball, Sprint)
 # =====================================================================
 W_["m-sprung"] = W("Explosivkraft", "Sprung (Gym)",
-  "Was zuhause fehlt: schwere Kniebeugen, Box- und Niedersprünge und Sprünge mit Zusatzlast für maximale Sprunghöhe.",
+  "Was zuhause fehlt: schwere Kniebeugen und echte Plyometrie mit Niedersprüngen, Hürdensprüngen und Box Jumps für maximale Sprunghöhe.",
   B("Aufwärmen", it("cardio", time=300, rest=30), it("worldsgreatest", reps=4, side=True, rest=10), it("pogo", 2, time=20, rest=20)),
-  B("Sprünge", it("boxjump", 4, reps=4, rest=75), it("depthjump", 3, reps=4, rest=90), it("jumpsquatdb", 3, reps=5, rest=75)),
+  B("Plyometrie", it("depthjump", 4, reps=4, rest=90), it("hurdlehop", 4, reps=5, rest=75), it("boxjump", 3, reps=4, rest=75)),
   B("Schwere Kraft", it("backsquat", 4, reps=5, rest=120), it("hipthrust", 3, reps=8, rest=90), it("seatedcalf", 3, reps=12, rest=45),
     it("tibweighted", 2, reps=15, rest=30)),
 )
@@ -298,7 +298,7 @@ W_["m-ruecken"] = W("Looks", "Rücken & Schultern (Gym)",
 W_["m-sprint"] = W("Kondition", "Sprint & Antritt (Gym)",
   "Sprints, Schlitten und Intervalle: Schnelligkeit und Fettverbrennung mit Geräten, die zuhause fehlen.",
   B("Aufwärmen", it("cardio", time=300, rest=30), it("askip", 2, time=20, rest=20), it("worldsgreatest", reps=3, side=True, rest=10)),
-  B("Schnelligkeit", it("sprint", 6, time=15, rest=60), it("sledpush", 5, time=15, rest=75)),
+  B("Schnelligkeit", it("sprint", 6, time=15, rest=60), it("bounding", 3, time=15, rest=60), it("sledpush", 4, time=15, rest=75)),
   B("Intervalle", it("airbike", 6, time=20, rest=40), it("rowsprint", 3, time=60, rest=60)),
   B("Bauch", it("abwheel", 3, reps=8, rest=40), it("cablecrunch", 3, reps=12, rest=0)),
 )
@@ -346,7 +346,7 @@ LEGACY = {"S1": "Beine & Sprungkraft", "S2": "Oberkörper & Haltung", "S3": "Kon
 # Hampelmann und Mountain Climber gelten als leise genug.
 LOUD = {"pogo", "singlepogo", "squatjump", "tuckjump", "splitjump", "blockjump", "approachjump", "dropstick", "lateralhop",
         "skater", "lateralbound", "broadjump", "boxjump", "trxjump", "plyopush", "highknees", "askip", "quickfeet", "wallsprint",
-        "shuffle", "burpees", "plankjack", "sprint", "jumpsquatdb", "depthjump", "medslam"}
+        "shuffle", "burpees", "plankjack", "sprint", "jumpsquatdb", "depthjump", "medslam", "hurdlehop", "bounding"}
 MAX_LOUD_HOME = 2
 
 KB_LIMIT = {"x": (1, 1), "s": (1, 2), "mh": (2, 3)}  # (max. Zusatz-Übungen, max. Sätze)

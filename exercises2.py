@@ -13,9 +13,9 @@ SUP = dict(x=110, b=-88, l1=(140, 12), l2=(140, 12), a1=(85, 90), a2=(85, 90))  
 KNEEL = dict(l1=(0, -90), l2=(0, -90))  # Kniestand
 
 # ================= Explosivkraft Sprung (Zuhause) =================
-ex("tuckjump", "Hocksprung", "Hoch springen, Knie zur Brust, weich landen.",
-   ["Hüftbreit stehen, kurz in die Knie gehen.", "Explosiv hochspringen und die Knie Richtung Brust ziehen.", "Weich auf dem Vorfuß landen und sofort stabil stehen."],
-   "Lieber weniger Wiederholungen, dafür jede maximal hoch. Bei Schienbeinschmerzen durch Squat Jumps ersetzen.",
+ex("tuckjump", "Reaktive Hocksprünge", "Knie zur Brust, landen und sofort wieder hoch.",
+   ["Hüftbreit stehen, Arme bereit.", "Explosiv hochspringen und die Knie Richtung Brust ziehen.", "Auf dem Vorfuß landen und ohne Pause direkt in den nächsten Sprung."],
+   "Kurzer, federnder Bodenkontakt, Fersen bleiben oben. Bei Schienbeinschmerzen Satz abbrechen.",
    A(P(x=94, b=150, l1=(80, -20), l2=(80, -20), a1=(-40, -30), a2=(-40, -30)), P(b=176, l1=(118, 8), l2=(118, 8), a1=(75, 110), a2=(75, 110), lift=20), per=1.0))
 ex("splitjump", "Ausfallschritt-Sprung", "Im Sprung die Beine wechseln, tief landen.",
    ["Ausfallschritt-Position, beide Knie gebeugt.", "Explosiv hochspringen und in der Luft die Beine wechseln.", "Weich im Ausfallschritt landen, vorderes Knie über dem Fuß."],
@@ -375,9 +375,9 @@ ex("jumpsquatdb", "Sprungkniebeuge mit Kurzhanteln", "Leichte Hanteln, maximal h
    ["Leichte Kurzhanteln seitlich halten.", "Kurz in die halbe Kniebeuge, explosiv hochspringen.", "Weich landen und neu ansetzen."],
    "Leicht wählen (10–20 % Körpergewicht). Sprungkraft mit Zusatzlast.",
    A(P(x=94, b=150, l1=(80, -20), l2=(80, -20), a1=(10, 10), a2=(10, 10)), P(l1=(0, 0), l2=(0, 0), a1=(0, 0), a2=(0, 0), lift=16, ft=-35), p=["db"], per=1.2))
-ex("depthjump", "Niedersprung (Depth Jump)", "Von der Box fallen lassen, sofort hoch springen.",
-   ["Auf eine niedrige Box (30–40 cm) stellen.", "Nach vorn herunterfallen lassen und beidbeinig landen.", "Ohne Pause sofort so hoch wie möglich springen."],
-   "Kurzer Bodenkontakt. Nur wenige Wiederholungen, volle Erholung. Schnellkraft wie beim Angriff.",
+ex("depthjump", "Niedersprung (Depth Jump)", "Von der Stufe fallen lassen, sofort hoch springen.",
+   ["Auf eine niedrige Box oder stabile Stufe (30–40 cm) stellen.", "Nach vorn herunterfallen lassen und beidbeinig landen.", "Ohne Pause sofort so hoch wie möglich springen."],
+   "Echtes Plyometrie-Training: so kurzer Bodenkontakt wie möglich, wie von einer heißen Herdplatte. Wenige Wiederholungen, volle Pause.",
    A(P(x=60, l1=(2, -2), l2=(2, -2), a1=(10, 20), a2=(10, 20), lift=28), P(x=130, l1=(0, 0), l2=(0, 0), a1=(172, 176), a2=(172, 176), lift=22, ft=-35), p=[{"r": [36, 100, 46, 28]}], per=1.6))
 ex("hipthrust", "Hip Thrust mit Langhantel", "Schultern auf der Bank, Stange auf der Hüfte.",
    ["Schulterblätter an die Bank, Langhantel gepolstert auf der Hüfte.", "Becken hochdrücken, bis der Oberkörper waagrecht ist.", "Oben 1 Sekunde halten, kontrolliert senken."],
@@ -517,3 +517,13 @@ ex("skaterstep", "Skater-Schritt ohne Sprung", "Seitlich weit raus, tief, ohne A
    ["Auf einem Bein leicht in die Knie gehen.", "Mit einem weiten Schritt seitlich auf das andere Bein verlagern, tief bleiben.", "Hinteres Bein schräg hinter das Standbein setzen, zügig zur anderen Seite."],
    "Leise Variante von Skater Jumps: Seitwärtsbewegung für die Abwehr.",
    like("curtsy"))
+
+# ================= Echte Plyometrie (Gym) =================
+ex("hurdlehop", "Hürdensprünge", "Beidbeinig über eine Reihe Hürden, ohne Zwischenhüpfer.",
+   ["4–6 niedrige Hürden (30–50 cm) mit etwa 1 m Abstand aufstellen.", "Beidbeinig über die erste Hürde springen.", "Kurz auf dem Vorfuß landen und sofort über die nächste springen."],
+   "Bodenkontakt so kurz wie möglich. Erst niedrige Hürden, dann höher.",
+   like("tuckjump", per=0.9))
+ex("bounding", "Sprunglauf (Bounding)", "Weite, kraftvolle Sprungschritte von Bein zu Bein.",
+   ["Locker anlaufen.", "Mit jedem Schritt kraftvoll nach vorn-oben abspringen, Knie hoch.", "Auf dem anderen Bein landen und sofort weiter, 20–30 m."],
+   "Nur auf Hallenboden oder Rasen. Qualität vor Tempo.",
+   like("skater"))
