@@ -202,6 +202,10 @@
   .rows .e { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; flex: none; background: var(--card2); font-weight: 800; color: var(--on-accent); }
   .bar { height: 6px; border-radius: 3px; background: var(--card2); margin-top: 6px; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 3px; }
+  .bar.stack { display: flex; height: 10px; border-radius: 5px; background: none; gap: 2px; }
+  .bar.stack i { border-radius: 2px; }
+  .pchips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .pchip { padding: 6px 12px; border-radius: 999px; background: var(--card); font-size: 14px; }
   .num { font-weight: 800; font-variant-numeric: tabular-nums; }
   .section { margin-top: 26px; }
   .section .btn { font-size: 16px; padding: 14px; font-weight: 600; }
@@ -705,7 +709,16 @@ function progress(period) {
   const list = data.log.filter(l => !isOther(l) && l.date >= ka && l.date <= kb);
   const g = GROUPS.map(x => ({ ...x, n: 0, min: 0 }));
   for (const l of list) { const x = g.find(y => y.k === groupOf(l)); if (x) { x.n++; x.min += l.min || 0; } }
-  return { g, max, wpw, n: g.reduce((s, x) => s + x.n, 0), min: g.reduce((s, x) => s + x.min, 0) };
+  // Körperbereiche × Trainingsart (Kategorie), Minuten gleichmäßig auf die Bereiche eines Workouts verteilt
+  const areas = (plan.areas || []).map(name => ({ name, min: 0, by: {} }));
+  const where = { Zuhause: 0, Kettlebell: 0, Gym: 0 };
+  for (const l of list) {
+    const w = plan.workouts[l.wid]; if (!w) continue;
+    const ar = w.areas || [], m = (l.min || 0) / Math.max(1, ar.length);
+    for (const a of ar) { const x = areas.find(y => y.name === a); if (x) { x.min += m; x.by[w.cat] = (x.by[w.cat] || 0) + m; } }
+    where[l.wid.startsWith('k-') ? 'Kettlebell' : w.where === 'Gym' ? 'Gym' : 'Zuhause']++;
+  }
+  return { g, max, wpw, areas, where, n: g.reduce((s, x) => s + x.n, 0), min: g.reduce((s, x) => s + x.min, 0) };
 }
 function vProgress() {
   const p = progress(ui.prPeriod), year = noon().getFullYear();
@@ -727,7 +740,22 @@ function vProgress() {
         <div class="c"><b>${hrs}</b><span class="muted small">${p.min >= 60 ? 'Stunden' : 'Minuten'}</span></div></div>
         <div class="legend">${p.g.map(x => `<span><i style="background:${x.color}"></i>${x.name} ${share(x)} %</span>`).join('')}</div>`
       : `<p class="muted">Noch keine Workouts ${ui.prPeriod === 'year' ? 'in diesem Jahr' : 'in diesem Monat'}.</p>`}
-      <p class="muted small">Anteil an der Trainingszeit. Spielsport zählt hier nicht mit.</p></div>`;
+      <p class="muted small">Anteil an der Trainingszeit. Spielsport zählt hier nicht mit.</p></div>
+    ${p.min ? areaSection(p) : ''}`;
+}
+
+function areaSection(p) {
+  const fmt = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} Std ${m % 60} Min` : `${m} Min`; };
+  const top = Math.max(...p.areas.map(a => a.min), 1);
+  const cats = Object.keys(plan.cats).filter(c => p.areas.some(a => a.by[c]));
+  const rows = [...p.areas].sort((a, b) => b.min - a.min).map(a => `<div class="r"><div class="grow">
+      <div style="display:flex;justify-content:space-between"><span>${esc(a.name)}</span><span class="num muted">${a.min ? fmt(a.min) : '–'}</span></div>
+      <div class="bar stack" style="width:${Math.max(2, a.min / top * 100)}%">${cats.map(c => a.by[c] ? `<i style="width:${a.by[c] / a.min * 100}%;background:${plan.cats[c].color}"></i>` : '').join('')}</div></div></div>`).join('');
+  const total = c => p.areas.reduce((s, a) => s + (a.by[c] || 0), 0);
+  return `<div class="section"><h3>Bereiche & Trainingsart</h3>
+    <div class="card rows">${rows}</div>
+    <div class="legend" style="margin-top:12px">${cats.map(c => `<span><i style="background:${plan.cats[c].color}"></i>${esc(c)} ${fmt(total(c))}</span>`).join('')}</div>
+    <div class="pchips">${Object.entries(p.where).filter(([, n]) => n).map(([k, n]) => `<span class="pchip">${k === 'Gym' ? '🏋️' : k === 'Kettlebell' ? '🔔' : '🏠'} ${k} · ${n}×</span>`).join('')}</div></div>`;
 }
 
 /* ================= Overlays ================= */
