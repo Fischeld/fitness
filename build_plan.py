@@ -143,6 +143,52 @@ W_["s-cardio"] = W("Kondition", "Fettverbrennung",
 )
 
 # =====================================================================
+# SMALL KETTLEBELL: 20 Min, nur Kettlebell (+ Körpergewicht zum Aufwärmen)
+# =====================================================================
+W_["k-power"] = W("Explosivkraft", "Hüfte & Sprung (KB)",
+  "Explosive Hüftstreckung wie beim Absprung: Swings und Cleans machen Sprung und Angriff kräftiger.",
+  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("kbdeadlift", reps=10, rest=20)),
+  B("Explosiv", it("kbswing", 3, reps=12, rest=40), it("kbclean", 3, reps=5, side=True, rest=40), it("kbgoblet", 3, reps=8, rest=40),
+    it("kbslrdl", 2, reps=6, side=True, rest=30)),
+  B("Abschluss", it("kbsuitcase", 2, time=30, side=True, rest=20), it("calfstretch", time=30, side=True, rest=0)),
+)
+W_["k-schulter"] = W("BodyHealth", "Schulter & Haltung (KB)",
+  "Stabile, gesunde Schultern gegen Impingement und Geiernacken: Rotatorenmanschette und Schulterblatt stärken, ohne Drücken über Kopf.",
+  B("Aufwärmen", it("armkreisen", time=45, rest=10), it("chintuck", reps=10, rest=10), it("kbhalo", 2, reps=6, rest=20)),
+  B("Schulterstabilität", it("kbtgu", 3, reps=2, side=True, rest=40), it("scappush", 3, reps=10, rest=30),
+    it("kbsuitcase", 2, time=30, side=True, rest=20), it("kbrow", 2, reps=10, side=True, rest=30), it("kbpullover", 2, reps=10, rest=20)),
+  B("Dehnen", it("pecstretch", time=30, side=True, rest=5), it("crossbody", time=30, side=True, rest=0)),
+)
+W_["k-huefte"] = W("BodyHealth", "Hüfte/Pelvis & Rücken (KB)",
+  "Starker unterer Rücken, bewegliche Hüfte, weniger Hohlkreuz: Kreuzheben, Cossack Squats und einseitiges Tragen.",
+  B("Mobilisieren", it("catcow", reps=8, rest=10), it("hip9090", time=45, rest=10), it("birddog", reps=5, side=True, rest=10)),
+  B("Kraft & Stabilität", it("kbdeadlift", 3, reps=10, rest=30), it("kbswing", 2, reps=12, rest=30), it("kbcossack", 2, reps=5, side=True, rest=30), it("kbslrdl", 2, reps=6, side=True, rest=30),
+    it("kbsuitcase", 2, time=30, side=True, rest=20), it("copenhagen", 2, time=20, side=True, rest=20)),
+  B("Entspannen", it("hipflexor", time=30, side=True, rest=10), it("childpose", time=40, rest=0)),
+)
+W_["k-oberkoerper"] = W("Looks", "Oberkörper (KB)",
+  "Brust, Rücken und Arme mit der Kettlebell aufbauen, schulterschonend vom Boden aus gedrückt.",
+  B("Aufwärmen", it("armkreisen", time=45, rest=10), it("liegestuetz", reps=8, rest=15), it("kbhalo", reps=6, rest=15)),
+  B("Muskelaufbau", it("kbfloorpress", 3, reps=10, rest=30), it("kbrow", 3, reps=10, side=True, rest=30), it("kbcurl", 3, reps=8, side=True, rest=20),
+    it("kbpullover", 2, reps=10, rest=20), it("diamondpush", 2, reps=8, rest=20)),
+  B("Abschluss", it("pecstretch", time=30, side=True, rest=0)),
+)
+W_["k-beine"] = W("Looks", "Beine & Po (KB)",
+  "Kräftige Beine und Po mit Kettlebell, dazu mehr Kraft für den Absprung.",
+  B("Aufwärmen", it("hampelmann", time=45, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("kniebeuge", reps=12, rest=15)),
+  B("Muskelaufbau", it("kbgoblet", 3, reps=12, rest=30), it("kblunge", 3, reps=8, side=True, rest=30), it("kbswing", 3, reps=15, rest=30),
+    it("kbstepup", 2, reps=8, side=True, rest=20), it("kbcalf", 2, reps=10, side=True, rest=15)),
+  B("Abschluss", it("hipflexor", time=30, side=True, rest=0)),
+)
+W_["k-zirkel"] = W("Kondition", "Kettlebell-Zirkel",
+  "Fettverbrennung und Ausdauer: schneller Ganzkörper-Zirkel mit der Kettlebell.",
+  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("kbdeadlift", reps=10, rest=20)),
+  B("Zirkel (3 Runden)", it("kbswing", time=30, rest=15), it("kbgoblet", time=30, rest=15), it("kbrussian", time=30, rest=15),
+    it("kblunge", time=30, rest=15), it("mountainclimber", time=30, rest=15), it("kbdeadlift", time=30, rest=40), rounds=3),
+  B("Abschluss", it("calfstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)),
+)
+
+# =====================================================================
 # MINI: 5 Min, überall
 # =====================================================================
 W_["x-haltung"] = W("BodyHealth", "Haltung kurz",
@@ -284,7 +330,8 @@ W_["l-looks"] = W("Komplett", "Kraft & Looks",
 
 SIZES = {
     "XS": {"label": "Mini", "duration": "5 Min", "where": "Überall", "workouts": [k for k in W_ if k.startswith("x-")]},
-    "S": {"label": "Small", "duration": "20 Min", "where": "Zuhause", "workouts": [k for k in W_ if k.startswith("s-")]},
+    "S": {"label": "Small", "duration": "20 Min", "where": "Zuhause", "workouts": [k for k in W_ if k.startswith("s-")],
+          "kb": [k for k in W_ if k.startswith("k-")]},
     "M": {"label": "Medium", "duration": "45–60 Min", "where": "Gym oder Zuhause",
           "workouts": [k for k in W_ if k.startswith("m-")], "home": [k for k in W_ if k.startswith("mh-")]},
     "L": {"label": "Large", "duration": "2 Std", "where": "Gym", "workouts": [k for k in W_ if k.startswith("l-")]},
@@ -339,14 +386,14 @@ def total_seconds(w, kb):
 
 errors = []
 for k, w in W_.items():
-    w["where"] = {"x": "Überall", "s": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
+    w["where"] = {"x": "Überall", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
     has_kb = any(x.get("kbOnly") for b in w["blocks"] for x in b["items"])
     for b in w["blocks"]:
         for x in b["items"]:
             if x["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['ex']}")
     w["minutes"] = math.floor(total_seconds(w, False) / 60 + 0.5)
     if has_kb: w["minutesKB"] = math.floor(total_seconds(w, True) / 60 + 0.5)
-    elif w["where"] != "Gym": errors.append(f"{k}: keine Kettlebell-Übung")
+    elif w["where"] != "Gym" and not k.startswith("k-"): errors.append(f"{k}: keine Kettlebell-Übung")
     print(f"{k:18} {w['title']:45} {w['minutes']:4} Min" + (f"  (KB {w['minutesKB']})" if has_kb else ""))
 if errors:
     print("\n".join(errors)); sys.exit(1)

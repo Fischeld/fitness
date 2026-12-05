@@ -1,10 +1,10 @@
 // Fitness-Widget für Scriptable (wird vom Loader automatisch von GitHub geladen)
-// Zeigt nur, welches Workout heute ansteht. Tippen öffnet die Fitness-App direkt bei diesem Workout.
+// Zeigt nur, welches Workout heute ansteht (Mixed, ab Kettlebell-Datum auch die KB-Variante).
+// Tippen öffnet Scriptable mit der Übungsliste. iOS lässt Scriptable die Web-App nicht direkt öffnen.
 
 const CONFIG = {
   appUrl: "https://fischeld.github.io/fitness/",
-  // "webapp" öffnet die Web-App vom Home-Bildschirm, "safari" öffnet die Seite in Safari (eigene Daten!)
-  open: "webapp",
+  shortcut: "", // optional: Name eines Kurzbefehls, der die Web-App öffnet (z. B. "Fitness öffnen")
   reminders: [{ h: 17, m: 30 }], // tägliche Erinnerung, z. B. [{ h: 7, m: 30 }, { h: 18, m: 0 }]
 };
 
@@ -31,11 +31,12 @@ async function loadPlan() {
 
 // Gleiche Logik wie in der App: Small wechselt täglich
 const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-const smallFor = (plan, d) => { const l = plan.sizes.S.workouts; return l[dayNum(d) % l.length]; };
-const appLink = wid => {
-  const url = CONFIG.appUrl + "?w=" + encodeURIComponent(wid);
-  return CONFIG.open === "webapp" ? url.replace(/^https:\/\//, "webapp://") : url;
-};
+const pick = (list, d) => list[dayNum(d) % list.length];
+const smallFor = (plan, d) => pick(plan.sizes.S.workouts, d);
+const kbFor = (plan, d) => plan.sizes.S.kb && plan.equipment && plan.equipment.kb && dkey(d) >= plan.equipment.kb.from ? pick(plan.sizes.S.kb, d) : null;
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const tapUrl = () => CONFIG.shortcut ? "shortcuts://run-shortcut?name=" + encodeURIComponent(CONFIG.shortcut) : URLScheme.forRunningScript();
 
 // Aufräumen: Mitteilungen und Zustand der alten Timer-Version entfernen
 async function cleanupOld() {
@@ -64,7 +65,6 @@ async function scheduleReminders(plan) {
       n.identifier = PREFIX + t.toISOString();
       n.title = "Starte dein 20-Min-Workout 💪";
       n.body = w.title;
-      n.openURL = appLink(wid);
       n.sound = "default";
       n.setTriggerDate(t);
       await n.schedule();
@@ -92,7 +92,8 @@ function buildWidget(plan, family) {
   const wid = smallFor(plan, new Date()), wo = plan.workouts[wid];
   const cat = (plan.cats || {})[wo.cat] || { color: "#34d399", emoji: "💪" };
   const col = new Color(cat.color);
-  w.url = appLink(wid);
+  w.url = tapUrl();
+  const kbw = plan.workouts[kbFor(plan, new Date())];
 
   if (family === "accessoryInline") { w.addText(`Starte dein 20-Min-Workout: ${wo.focus}`); return w; }
   if (family === "accessoryCircular") {
@@ -119,7 +120,8 @@ function buildWidget(plan, family) {
   txt(col2, `${cat.emoji} ${wo.cat}`, Font.boldSystemFont(family === "small" ? 13 : 15), col);
   txt(col2, wo.focus, Font.boldSystemFont(family === "small" ? 18 : 22), C.text, 2);
   w.addSpacer();
-  if (family !== "small") txt(w, wo.goal, Font.systemFont(12), C.muted, family === "large" ? 4 : 2);
+  if (kbw) txt(w, `oder Kettlebell: ${(((plan.cats || {})[kbw.cat]) || {}).emoji || ""} ${kbw.title}`, Font.mediumSystemFont(family === "small" ? 10 : 12), C.muted, 1);
+  else if (family !== "small") txt(w, wo.goal, Font.systemFont(12), C.muted, family === "large" ? 4 : 2);
   return w;
 }
 
@@ -130,7 +132,34 @@ if (plan) { try { await scheduleReminders(plan); } catch (e) { console.log("Erin
 if (config.runsInWidget || config.runsInAccessoryWidget) {
   Script.setWidget(buildWidget(plan, config.widgetFamily));
 } else if (plan) {
-  // In Scriptable gestartet: direkt die App beim heutigen Workout öffnen
-  Safari.open(appLink(smallFor(plan, new Date())));
+  // In Scriptable gestartet: heutige Workouts als Übersicht
+  const table = new UITable(); table.showSeparators = true;
+  const now = new Date();
+  const amount = x => `${x.sets > 1 ? x.sets + " × " : ""}${x.reps ? x.reps + " Wdh." : x.time >= 60 ? Math.round(x.time / 60) + " Min" : x.time + " s"}${x.side ? " pro Seite" : ""}`;
+  const kbOn = !!kbFor(plan, now);
+  for (const [label, wid] of [["MIXED", smallFor(plan, now)], ["KETTLEBELL", kbFor(plan, now)]]) {
+    if (!wid) continue;
+    const wo = plan.workouts[wid];
+    const h = new UITableRow(); h.isHeader = true; h.height = 80;
+    const c = h.addText(wo.title, `${label} · ca. ${kbOn && wo.minutesKB ? wo.minutesKB : wo.minutes} Min · ${wo.goal}`);
+    c.titleFont = Font.boldSystemFont(22); c.subtitleColor = Color.gray(); c.subtitleFont = Font.systemFont(13);
+    table.addRow(h);
+    for (const b of wo.blocks) {
+      const bh = new UITableRow(); bh.isHeader = true; bh.height = 34;
+      const bc = bh.addText(b.name.toUpperCase()); bc.titleColor = Color.gray(); bc.titleFont = Font.semiboldSystemFont(12);
+      table.addRow(bh);
+      for (const x of b.items) {
+        if (x.kbOnly && !kbOn) continue;
+        const r = new UITableRow(); r.height = 44;
+        const n = r.addText(((plan.exercises[x.ex] || {}).name || x.ex) + (x.kbOnly ? "  (KB)" : "")); n.widthWeight = 65;
+        const a = r.addText(amount(x)); a.widthWeight = 35; a.rightAligned(); a.titleColor = Color.gray();
+        table.addRow(r);
+      }
+    }
+  }
+  const hint = new UITableRow(); hint.height = 60;
+  const hc = hint.addText("Zum Trainieren die Fitness-App auf dem Home-Bildschirm öffnen."); hc.titleColor = Color.gray(); hc.titleFont = Font.systemFont(14);
+  table.addRow(hint);
+  await table.present(false);
 }
 Script.complete();

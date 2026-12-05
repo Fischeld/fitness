@@ -233,9 +233,9 @@ let steps = [];
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && Array.isArray(d.log)) { d.settings = Object.assign({ voice: true, mWhere: 'home' }, d.settings); return d; }
+    if (d && Array.isArray(d.log)) { d.settings = Object.assign({ voice: true, mWhere: 'home', sWhere: 'mixed' }, d.settings); return d; }
   } catch (e) {}
-  return { version: 2, log: [], session: null, settings: { voice: true, mWhere: 'home' } };
+  return { version: 2, log: [], session: null, settings: { voice: true, mWhere: 'home', sWhere: 'mixed' } };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -283,12 +283,18 @@ const icon = {
   voiceOff: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
 };
 
-function workoutList(sz, where) {
+/* Auswahl wie bei Medium (Zuhause/Gym) jetzt auch bei Small (Mixed/Kettlebell) */
+const MODES = { M: [['home', '🏠 Zuhause'], ['gym', '🏋️ Gym']], S: [['mixed', '🔀 Mixed'], ['kb', '🔔 Kettlebell']] };
+const whereOf = sz => sz === 'M' ? data.settings.mWhere : sz === 'S' ? data.settings.sWhere : null;
+const whereLabel = sz => { const m = (MODES[sz] || []).find(x => x[0] === whereOf(sz)); return m ? m[1].replace(/^\S+\s/, '') : ''; };
+function workoutList(sz, where = whereOf(sz)) {
   const s = plan.sizes[sz];
-  return sz === 'M' && where === 'home' && s.home ? s.home : s.workouts;
+  if (sz === 'M' && where === 'home' && s.home) return s.home;
+  if (sz === 'S' && where === 'kb' && s.kb) return s.kb;
+  return s.workouts;
 }
 /* Small/Mini wechseln täglich, Medium/Large rotieren nach dem letzten Training */
-function defaultWorkout(sz, where) {
+function defaultWorkout(sz, where = whereOf(sz)) {
   const list = workoutList(sz, where);
   if (sz === 'S' || sz === 'XS') return list[dayNum(noon()) % list.length];
   const last = [...data.log].reverse().find(l => list.includes(l.wid));
@@ -511,8 +517,8 @@ function vHome() {
   }
   html += `<div class="cards">${SIZES.map(sz => {
     const s = plan.sizes[sz];
-    const dw = plan.workouts[sz === 'M' ? defaultWorkout('M', data.settings.mWhere) : defaultWorkout(sz)];
-    const sub = `${catOf(dw).emoji} ${esc(dw.title)}${sz === 'M' ? ` · ${data.settings.mWhere === 'home' ? 'Zuhause' : 'Gym'}` : ''}`;
+    const dw = plan.workouts[defaultWorkout(sz)];
+    const sub = `${catOf(dw).emoji} ${esc(dw.title)}${MODES[sz] ? ` · ${whereLabel(sz)}` : ''}`;
     return `<button class="size ${workouts.length ? 'dim' : ''}" data-size="${sz}"><div class="badge" style="background:${color(sz)}">${sz}</div>
       <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)}</span></b><span class="muted small">${sub}</span></div><div class="chev">›</div></button>`;
   }).join('')}</div>
@@ -526,7 +532,8 @@ function vPreview() {
   const n = blocks.reduce((a, b) => a + b.items.length, 0);
   document.documentElement.style.setProperty('--accent', color(sz));
   $app.innerHTML = `<div class="top"><button class="icon-btn" data-go="home" aria-label="Zurück">${icon.back}</button><span class="pill" style="background:${color(sz)}">${esc(s.label)} · ${esc(s.duration)}</span><div style="width:44px"></div></div>
-    ${sz === 'M' && s.home ? `<div class="seg"><button data-act="where" data-where="home" class="${data.settings.mWhere === 'home' ? 'on' : ''}">🏠 Zuhause</button><button data-act="where" data-where="gym" class="${data.settings.mWhere !== 'home' ? 'on' : ''}">🏋️ Gym</button></div>` : ''}
+    ${MODES[sz] ? `<div class="seg">${MODES[sz].map(([k, n]) => `<button data-act="where" data-where="${k}" class="${whereOf(sz) === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+    ${sz === 'S' && whereOf('S') === 'kb' && !kb ? `<p class="note">🔔 Für diese Workouts brauchst du die Kettlebells (ab ${kbDateText()}).</p>` : ''}
     <span class="catpill" style="background:color-mix(in srgb, ${cat.color} 18%, transparent);color:${cat.color}">${cat.emoji} ${esc(w.cat)}</span>
     <h1 style="margin-top:8px">${esc(w.title)}</h1>
     <p class="muted" style="margin:4px 0 0">ca. ${minutesOf(w)} Min · ${esc(w.where)} · ${n} Übungen</p>
@@ -644,8 +651,8 @@ function showInfo(id) {
     ${ex.tip ? `<div class="tip"><b>Darauf achten:</b> ${esc(ex.tip)}</div>` : ''}<button class="btn primary" data-act="close-layer">Verstanden</button>`);
 }
 function chooseWorkout() {
-  const list = workoutList(ui.size, data.settings.mWhere), s = plan.sizes[ui.size];
-  sheet(`<h2>Workout wählen</h2><p class="muted">${esc(s.label)} · ${esc(s.duration)}${ui.size === 'M' ? ` · ${data.settings.mWhere === 'home' ? 'Zuhause' : 'Gym'}` : ''}</p>
+  const list = workoutList(ui.size), s = plan.sizes[ui.size];
+  sheet(`<h2>Workout wählen</h2><p class="muted">${esc(s.label)} · ${esc(s.duration)}${MODES[ui.size] ? ` · ${whereLabel(ui.size)}` : ''}</p>
     ${list.map(id => { const w = plan.workouts[id], c = catOf(w); return `<button class="pick ${id === ui.wid ? 'on' : ''}" data-pick="${esc(id)}"><span class="dot" style="background:${c.color}"></span><div class="grow"><b>${esc(w.title)}</b><span class="muted small">${esc(w.goal)}</span></div></button>`; }).join('')}
     <button class="link" data-act="close-layer">Abbrechen</button>`);
 }
@@ -694,12 +701,12 @@ document.addEventListener('click', ev => {
   if (el.dataset.info) { showInfo(el.dataset.info); return; }
   if (el.dataset.tab) { ui.tab = el.dataset.tab; ui.view = 'home'; render(); window.scrollTo(0, 0); return; }
   if (el.dataset.go) { ui.view = el.dataset.go; document.documentElement.style.removeProperty('--accent'); render(); window.scrollTo(0, 0); return; }
-  if (el.dataset.size) { ui.size = el.dataset.size; ui.wid = defaultWorkout(ui.size, data.settings.mWhere); ui.view = 'preview'; render(); window.scrollTo(0, 0); return; }
+  if (el.dataset.size) { ui.size = el.dataset.size; ui.wid = defaultWorkout(ui.size); ui.view = 'preview'; render(); window.scrollTo(0, 0); return; }
   switch (el.dataset.act) {
     case 'start': startSession(ui.wid, ui.size); break;
     case 'choose': chooseWorkout(); break;
     case 'pause': togglePause(); break;
-    case 'where': data.settings.mWhere = el.dataset.where; save(); ui.wid = defaultWorkout('M', data.settings.mWhere); render(); break;
+    case 'where': data.settings[ui.size === 'S' ? 'sWhere' : 'mWhere'] = el.dataset.where; save(); ui.wid = defaultWorkout(ui.size); render(); break;
     case 'done': unlockAudio(); nextStep(); break;
     case 'skip': unlockAudio(); if (ses.pausedAt) togglePause(); nextStep(); break;
     case 'plus': if (ses.pausedAt) break; ses.endsAt += 15000; save(); tick(); break;
@@ -737,17 +744,6 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= Start ================= */
-/* Beim Öffnen (App-Icon oder Widget) direkt zum heutigen Small-Workout, solange heute noch nichts gemacht wurde.
-   ?w=<id> (Link aus dem Widget) öffnet genau dieses Workout. */
-function openTodayOnStart() {
-  if (data.session) return;
-  const q = new URLSearchParams(location.search), w = q.get('w');
-  if (q.has('w')) history.replaceState(null, '', location.pathname);
-  const doneToday = logsOn(dkey(noon())).some(l => !isOther(l));
-  if (w && plan.workouts[w]) { ui.size = w.startsWith('x-') ? 'XS' : w.startsWith('l-') ? 'L' : w.startsWith('s-') ? 'S' : 'M'; ui.wid = w; ui.view = 'preview'; return; }
-  if (!doneToday) { ui.size = 'S'; ui.wid = defaultWorkout('S'); ui.view = 'preview'; }
-}
-
 async function init() {
   try {
     const res = await fetch('plan.json', { cache: 'no-cache' });
@@ -755,7 +751,6 @@ async function init() {
     plan = await res.json();
     plan.sports = plan.sports || {};
     if (data.session && !plan.workouts[data.session.wid]) data.session = null;
-    openTodayOnStart();
     render();
     setInterval(tick, 250);
   } catch (e) {
