@@ -34,6 +34,7 @@
     return J;
   }
 
+  const kbell = w => `<path class="sk-kbh" d="M${(w[0] - 3.5).toFixed(1)} ${(w[1] + 3.5).toFixed(1)} Q${w[0].toFixed(1)} ${(w[1] - 3.5).toFixed(1)} ${(w[0] + 3.5).toFixed(1)} ${(w[1] + 3.5).toFixed(1)}"/><circle class="sk-kb" cx="${w[0].toFixed(1)}" cy="${(w[1] + 8).toFixed(1)}" r="6"/>`;
   const ln = (a, b, cls) => `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
   const poly = (pts, cls) => `<polyline class="${cls}" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`;
 
@@ -53,6 +54,15 @@
       else if (p.r) s += `<rect class="sk-prop-f" x="${p.r[0]}" y="${p.r[1]}" width="${p.r[2]}" height="${p.r[3]}" rx="3"/>`;
       else if (p.c) s += `<circle class="sk-prop" cx="${p.c[0]}" cy="${p.c[1]}" r="${p.c[2]}"/>`;
       else if (p.l) s += `<line class="sk-prop" x1="${p.l[0]}" y1="${p.l[1]}" x2="${p.l[2]}" y2="${p.l[3]}"/>`;
+      else if (p === 'kb' || p === 'kb2') s += kbell(J.w1) + (p === 'kb2' ? kbell(J.w2) : '');
+      else if (p === 'mb') s += `<circle class="sk-mb" cx="${((J.w1[0] + J.w2[0]) / 2).toFixed(1)}" cy="${((J.w1[1] + J.w2[1]) / 2 - 3).toFixed(1)}" r="7.5"/>`;
+      else if (p === 'plate') s += `<circle class="sk-plate" cx="${J.w1[0].toFixed(1)}" cy="${J.w1[1].toFixed(1)}" r="10"/>`;
+      else if (p === 'bbneck') s += `<circle class="sk-plate" cx="${(J.neck[0] - 3).toFixed(1)}" cy="${(J.neck[1] + 1).toFixed(1)}" r="10"/>`;
+      else if (p === 'bbhip') s += `<circle class="sk-plate" cx="${J.hip[0].toFixed(1)}" cy="${(J.hip[1] - 9).toFixed(1)}" r="10"/>`;
+      else if (p === 'wheel') s += `<circle class="sk-prop" cx="${J.w1[0].toFixed(1)}" cy="${(J.w1[1] + 3).toFixed(1)}" r="6"/>`;
+      else if (p === 'cab2') s += `<line class="sk-prop" x1="12" y1="6" x2="12" y2="${L.G}"/><line class="sk-prop" x1="188" y1="6" x2="188" y2="${L.G}"/>` + ln([188, 30], J.w1, 'sk-band') + ln([12, 30], J.w2, 'sk-band');
+      else if (p.kband) s += `<circle class="sk-prop-f" cx="${p.kband[0]}" cy="${p.kband[1]}" r="3"/>` + ln(p.kband, J.k1, 'sk-band');
+      else if (p.trxb != null) s += ln([p.trxb, 0], J.t2, 'sk-strap') + `<circle class="sk-prop-f" cx="${p.trxb}" cy="2" r="3"/>`;
       else if (p.land) { const e = [J.w1[0] + (J.w1[0] - p.land[0]) * 0.15, J.w1[1] + (J.w1[1] - p.land[1]) * 0.15]; s += ln(p.land, e, 'sk-prop'); }
     }
     const far = J.front ? 'sk-near' : 'sk-far';
