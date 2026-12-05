@@ -261,7 +261,7 @@ const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 36
 const catOf = w => (plan.cats || {})[w.cat] || { color: 'var(--muted)', emoji: '•' };
 const kbFrom = () => plan.equipment && plan.equipment.kb ? plan.equipment.kb.from : null;
 const hasKB = (d = noon()) => !!kbFrom() && dkey(d) >= kbFrom();
-const hasKbItems = w => w.blocks.some(b => b.items.some(x => x.kb));
+const hasKbItems = w => w.blocks.some(b => b.items.some(x => x.kbOnly));
 const kbDateText = () => { const d = new Date(kbFrom() + 'T12:00:00'); return `${d.getDate()}. ${MON_S[d.getMonth()]}`; };
 const minutesOf = w => hasKB() && w.minutesKB ? w.minutesKB : w.minutes;
 const stepAmount = st => st.reps && !st.timed ? `${st.reps} Wdh.${st.perSide ? ' pro Seite' : ''}` : st.time >= 60 ? `${Math.round(st.time / 60)} Min` : `${st.time} s`;
@@ -335,9 +335,9 @@ function workDur(x) {
   const n = x.reps * (x.side ? 2 : 1);
   return Math.max(t.min, Math.ceil((n * t.perRep + t.setup) / 5) * 5);
 }
-/* Ab dem Kettlebell-Datum werden Übungen mit "kb" automatisch ersetzt */
+/* Kettlebell-Übungen (kbOnly) kommen ab dem Kettlebell-Datum zusätzlich dazu, nichts wird ersetzt */
 function blocksOf(w, kb) {
-  return w.blocks.map(b => ({ ...b, items: b.items.map(x => kb && x.kb ? { ...x.kb, isKB: true } : x) }));
+  return w.blocks.map(b => ({ ...b, items: b.items.filter(x => kb || !x.kbOnly).map(x => x.kbOnly ? { ...x, isKB: true } : x) }));
 }
 function buildSteps(wid, kb) {
   const w = plan.workouts[wid], t = TIMING(), out = [], groups = [];
@@ -531,7 +531,7 @@ function vPreview() {
     <h1 style="margin-top:8px">${esc(w.title)}</h1>
     <p class="muted" style="margin:4px 0 0">ca. ${minutesOf(w)} Min · ${esc(w.where)} · ${n} Übungen</p>
     <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div>
-    ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} kommen hier automatisch Kettlebell-Übungen dazu.</p>` : ''}
+    ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} kommen hier automatisch Kettlebell-Übungen als Zusatz dazu.</p>` : ''}
     ${blocks.map(b => `<section class="blk"><h3>${esc(b.name)}</h3>${b.items.map(x => {
       const ex = plan.exercises[x.ex] || { name: x.ex };
       return `<button class="exrow" data-info="${esc(x.ex)}">${sk(x.ex)}<div class="grow"><b>${esc(ex.name)}${x.isKB ? '<span class="kbtag">KB</span>' : ''}</b><span class="muted small">${amount(x)}</span></div><span class="i">?</span></button>`;
@@ -656,9 +656,7 @@ function askExit() {
     <button class="btn primary" data-act="close-layer">Weitermachen</button><button class="btn" data-act="quit">Beenden</button>`);
 }
 function askOther() {
-  const ws = plan.workouts[defaultWorkout('S')];
   sheet(`<h2>Was hast du gemacht?</h2><p class="muted">Zählt für heute.</p>
-    <button class="btn" data-act="log-widget" style="margin-bottom:10px">⏱ Widget-Workout<span class="muted small" style="display:block;font-weight:500">${esc(ws.title)}</span></button>
     <div class="acts">${ACTIVITIES.map(([n, e]) => `<button class="btn" data-act="log-other" data-name="${n}" data-emoji="${e}"><span>${e}</span>${n}</button>`).join('')}</div>
     <button class="link" data-act="close-layer">Abbrechen</button>`);
 }
@@ -710,12 +708,6 @@ document.addEventListener('click', ev => {
     case 'voice': data.settings.voice = !data.settings.voice; save(); if (!data.settings.voice && window.speechSynthesis) speechSynthesis.cancel(); else spokenIdx = null; render(); break;
     case 'mini': startSession(defaultWorkout('XS'), 'XS'); break;
     case 'other': askOther(); break;
-    case 'log-widget': {
-      const wid = defaultWorkout('S'), entry = { date: dkey(noon()), size: 'S', wid, min: minutesOf(plan.workouts[wid]), widget: true };
-      data.log.push(entry); save(); closeLayer(); render();
-      toast('Widget-Workout eingetragen', () => { data.log = data.log.filter(x => x !== entry); save(); render(); });
-      break;
-    }
     case 'log-other': {
       const entry = { date: dkey(noon()), size: 'O', act: el.dataset.name, emoji: el.dataset.emoji };
       data.log.push(entry); save(); closeLayer(); render();
@@ -745,6 +737,17 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= Start ================= */
+/* Beim Öffnen (App-Icon oder Widget) direkt zum heutigen Small-Workout, solange heute noch nichts gemacht wurde.
+   ?w=<id> (Link aus dem Widget) öffnet genau dieses Workout. */
+function openTodayOnStart() {
+  if (data.session) return;
+  const q = new URLSearchParams(location.search), w = q.get('w');
+  if (q.has('w')) history.replaceState(null, '', location.pathname);
+  const doneToday = logsOn(dkey(noon())).some(l => !isOther(l));
+  if (w && plan.workouts[w]) { ui.size = w.startsWith('x-') ? 'XS' : w.startsWith('l-') ? 'L' : w.startsWith('s-') ? 'S' : 'M'; ui.wid = w; ui.view = 'preview'; return; }
+  if (!doneToday) { ui.size = 'S'; ui.wid = defaultWorkout('S'); ui.view = 'preview'; }
+}
+
 async function init() {
   try {
     const res = await fetch('plan.json', { cache: 'no-cache' });
@@ -752,6 +755,7 @@ async function init() {
     plan = await res.json();
     plan.sports = plan.sports || {};
     if (data.session && !plan.workouts[data.session.wid]) data.session = null;
+    openTodayOnStart();
     render();
     setInterval(tick, 250);
   } catch (e) {

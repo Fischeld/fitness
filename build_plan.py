@@ -1,7 +1,7 @@
 """Baut plan.json aus den Übungen (exercises.py, exercises2.py) und den Workouts unten.
 
 Ein Eintrag: it("kniebeuge", sets, reps=12 | time=30, rest=Pause, side=True (pro Seite), kb=it(...))
-kb = Ersatz-Übung, die ab dem Kettlebell-Datum automatisch statt dieser Übung kommt.
+kb = Zusatz-Übung, die ab dem Kettlebell-Datum automatisch direkt nach dieser Übung dazukommt (nichts wird ersetzt).
 Blöcke mit "rounds": n laufen als Zirkel n-mal durch.
 """
 import json, math, sys
@@ -25,7 +25,13 @@ def it(ex, sets=1, reps=None, time=None, rest=20, side=False, kb=None, dur=None)
 
 
 def B(name, *items, rounds=1):
-    b = {"name": name, "items": list(items)}
+    # Kettlebell-Übungen sind ein Zusatz: sie kommen ab KB_FROM direkt NACH der Übung dazu, nichts wird entfernt
+    flat = []
+    for x in items:
+        kb = x.pop("kb", None)
+        flat.append(x)
+        if kb: flat.append({**kb, "kbOnly": True})
+    b = {"name": name, "items": flat}
     if rounds > 1: b["rounds"] = rounds
     return b
 
@@ -288,6 +294,22 @@ LEGACY = {"S1": "Beine & Sprungkraft", "S2": "Oberkörper & Haltung", "S3": "Kon
           "L1": "Komplette Einheit"}
 
 
+# ---------- Kettlebell-Zusätze begrenzen, damit Small bei ca. 20 Min bleibt ----------
+KB_LIMIT = {"x": (1, 1), "s": (1, 2), "mh": (2, 3)}  # (max. Zusatz-Übungen, max. Sätze)
+for k, w in W_.items():
+    lim = KB_LIMIT.get(k.split("-")[0])
+    if not lim: continue
+    n = 0
+    for b in w["blocks"]:
+        keep = []
+        for x in b["items"]:
+            if x.get("kbOnly"):
+                if n >= lim[0]: continue
+                n += 1; x["sets"] = min(x["sets"], lim[1])
+            keep.append(x)
+        b["items"] = keep
+
+
 # ---------- Zeitmodell (identisch in index.html und widget.js) ----------
 def work_dur(x):
     if x.get("dur"): return x["dur"]
@@ -297,11 +319,7 @@ def work_dur(x):
 
 
 def resolve(w, kb):
-    out = []
-    for b in w["blocks"]:
-        items = [(x["kb"] if kb and x.get("kb") else x) for x in b["items"]]
-        out.append({**b, "items": items})
-    return out
+    return [{**b, "items": [x for x in b["items"] if kb or not x.get("kbOnly")]} for b in w["blocks"]]
 
 
 def total_seconds(w, kb):
@@ -322,11 +340,10 @@ def total_seconds(w, kb):
 errors = []
 for k, w in W_.items():
     w["where"] = {"x": "Überall", "s": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
-    has_kb = any(x.get("kb") for b in w["blocks"] for x in b["items"])
+    has_kb = any(x.get("kbOnly") for b in w["blocks"] for x in b["items"])
     for b in w["blocks"]:
         for x in b["items"]:
-            for y in [x] + ([x["kb"]] if x.get("kb") else []):
-                if y["ex"] not in E: errors.append(f"{k}: unbekannte Übung {y['ex']}")
+            if x["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['ex']}")
     w["minutes"] = math.floor(total_seconds(w, False) / 60 + 0.5)
     if has_kb: w["minutesKB"] = math.floor(total_seconds(w, True) / 60 + 0.5)
     elif w["where"] != "Gym": errors.append(f"{k}: keine Kettlebell-Übung")
@@ -334,7 +351,7 @@ for k, w in W_.items():
 if errors:
     print("\n".join(errors)); sys.exit(1)
 
-used = {y["ex"] for w in W_.values() for b in w["blocks"] for x in b["items"] for y in [x] + ([x["kb"]] if x.get("kb") else [])}
+used = {x["ex"] for w in W_.values() for b in w["blocks"] for x in b["items"]}
 plan = {
     "version": 3,
     "sizes": SIZES,
