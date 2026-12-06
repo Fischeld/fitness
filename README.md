@@ -25,5 +25,5 @@ Alles läuft auf Zeit: Wiederholungen bekommen ein Zeitfenster (3 s pro Wiederho
 Tab „Fortschritt“: Monat oder Jahr. Balken = Workouts pro Gruppe von maximal möglich (Ziel pro Woche × Wochen). Gruppen: Looks (Looks, Large Looks), Health (BodyHealth), Funktionalität (Explosivkraft, Kondition, Maximalkraft, Athletik). Diagramm = Anteil an der Trainingszeit.
 
 ## Sprachansagen
-Die App spielt Schnipsel aus `voice.mp3` (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Erzeugt mit Piper TTS (gratis, ohne Konto), Stimme de_DE-thorsten. Alle nötigen Sätze liefert `voiceLines()` in der App. Fehlt ein Satz, spricht die Systemstimme.
+Die App spielt Schnipsel aus `voice.ogg` (Opus, 32 kbit/s) (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Erzeugt mit Piper TTS (gratis, ohne Konto), Stimme de_DE-thorsten. Alle nötigen Sätze liefert `voiceLines()` in der App. Fehlt ein Satz, spricht die Systemstimme.
 
