@@ -400,7 +400,7 @@ async function keepAwake(on) {
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) {}
 }
-/* Sprachansagen: vorab mit Piper (gratis, ohne Konto) erzeugte Audio-Schnipsel in voice.ogg (Opus) + voice.json.
+/* Sprachansagen: vorab mit Piper (gratis, ohne Konto) erzeugte Audio-Schnipsel in voice.wav (läuft auf jedem Gerät) + voice.json.
    Fehlt ein Schnipsel (z. B. neue Übung), spricht die Systemstimme des Geräts. */
 const voice = { map: null, buf: null, loading: null, src: [] };
 async function loadVoice() {
@@ -409,7 +409,7 @@ async function loadVoice() {
     try {
       const r = await fetch('voice.json'); if (!r.ok) return;
       voice.map = await r.json();
-      const a = await (await fetch('voice.ogg')).arrayBuffer();
+      const a = await (await fetch('voice.wav')).arrayBuffer();
       unlockAudio(); if (audio) voice.buf = await audio.decodeAudioData(a);
     } catch (e) { voice.map = null; voice.buf = null; }
   })();
@@ -452,7 +452,7 @@ function announceParts(st, nx) {
 }
 function announce(st, nx) { say(announceParts(st, nx)); }
 const DONE_LINES = ['Gut gemacht.', 'Geschafft! Stark.'];
-/* Alle Sätze, die die App sagen kann (für die Erzeugung von voice.ogg) */
+/* Alle Sätze, die die App sagen kann (für die Erzeugung von voice.wav) */
 function voiceLines() {
   const set = new Set(DONE_LINES);
   for (const wid of Object.keys(plan.workouts)) for (const kb of [false, true]) {

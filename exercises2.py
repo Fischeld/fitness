@@ -527,3 +527,38 @@ ex("bounding", "Sprunglauf (Bounding)", "Weite, kraftvolle Sprungschritte von Be
    ["Locker anlaufen.", "Mit jedem Schritt kraftvoll nach vorn-oben abspringen, Knie hoch.", "Auf dem anderen Bein landen und sofort weiter, 20–30 m."],
    "Nur auf Hallenboden oder Rasen. Qualität vor Tempo.",
    like("skater"))
+
+# ================= Fußgesundheit: Fußgewölbe & Großzehe (barfuß) =================
+SIT = like("seatedcalf", p=[])
+ex("shortfoot", "Short Foot", "Fußgewölbe hochziehen, Zehen bleiben lang.",
+   ["Barfuß hinsetzen, Fuß flach am Boden.", "Großzehenballen Richtung Ferse ziehen, ohne die Zehen einzukrallen. Das Gewölbe hebt sich.", "5 Sekunden halten, lösen. Das ist 1 Wiederholung."],
+   "Zehen bleiben entspannt und lang am Boden, Ballen und Ferse bleiben unten. Klein anfangen, die Bewegung ist winzig.",
+   SIT)
+ex("toeyoga", "Zehen-Yoga", "Großzehe hoch, die anderen unten – dann umgekehrt.",
+   ["Barfuß sitzen oder stehen, Fuß flach.", "Nur die Großzehe heben, die anderen vier Zehen drücken in den Boden.", "Wechseln: Großzehe in den Boden drücken, die anderen vier heben. Das ist 1 Wiederholung."],
+   "Am Anfang mit der Hand helfen, die anderen Zehen festzuhalten. Fuß nicht nach außen kippen.",
+   SIT)
+ex("bigtoepress", "Großzehe in den Boden drücken", "Großzehe fest runter, 5 Sekunden halten.",
+   ["Barfuß stehen, Gewicht gleichmäßig auf beiden Füßen.", "Die Großzehe kräftig in den Boden drücken, die anderen Zehen bleiben locker.", "5 Sekunden halten, lösen. Das ist 1 Wiederholung."],
+   "Das Gewölbe soll sich dabei leicht heben. Nicht die Zehe einkrallen, sondern flach drücken.",
+   like("balance"))
+ex("toespread", "Zehen spreizen", "Alle Zehen auseinander, kurz halten.",
+   ["Barfuß sitzen, Fuß flach am Boden.", "Zehen anheben, so weit wie möglich auseinanderspreizen.", "Gespreizt wieder ablegen, 3 Sekunden halten, lösen."],
+   "Vor allem die Großzehe nach innen weg von den anderen bewegen. Hilft gegen eingeengte Zehen durch Schuhe.",
+   SIT)
+ex("towelcurl", "Handtuch greifen", "Mit den Zehen das Handtuch zu dir ziehen.",
+   ["Sitzen, ein Handtuch flach vor den Fuß legen.", "Mit den Zehen das Handtuch greifen und Stück für Stück zu dir ziehen.", "Ferse bleibt dabei am Boden."],
+   "Wird es leicht, ein Buch oder eine Wasserflasche ans Handtuchende legen.",
+   SIT)
+ex("archcalf", "Wadenheben über die Großzehe", "Hoch über den Großzehenballen, Gewölbe halten.",
+   ["Barfuß stehen, Fersen zusammen, einen kleinen Ball oder ein zusammengerolltes Handtuch zwischen die Fersen klemmen.", "Langsam auf die Zehen hochdrücken. Das Gewicht geht über den Großzehenballen, nicht über die Außenkante.", "Oben 2 Sekunden halten, in 3 Sekunden absenken."],
+   "Ball nicht fallen lassen, Fersen bleiben zusammen. Kräftigt den hinteren Schienbeinmuskel, der das Gewölbe trägt.",
+   like("calfraise", p=[]))
+ex("shortfootbalance", "Einbeinstand mit Short Foot", "Auf einem Bein stehen, Gewölbe aktiv halten.",
+   ["Barfuß auf ein Bein stellen, Knie leicht gebeugt.", "Short Foot machen: Gewölbe hochziehen, Großzehe drückt in den Boden.", "Gewölbe die ganze Zeit halten. Schwerer: Augen schließen."],
+   "Knie zeigt über die zweite Zehe und knickt nicht nach innen.",
+   like("balance"))
+ex("toestretch", "Zehen-Dehnung im Kniestand", "Auf den aufgestellten Zehen sitzen.",
+   ["Hinknien, Zehen aufstellen, sodass die Fußsohle gedehnt wird.", "Langsam mit dem Gesäß Richtung Fersen sitzen.", "Ruhig atmen, bei Bedarf mit den Händen am Boden abstützen."],
+   "Dehnt Fußsohle und Großzehengrundgelenk. Nur so weit, wie es angenehm zieht.",
+   like("calfstretch", p=[]))
