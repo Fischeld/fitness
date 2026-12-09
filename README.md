@@ -27,3 +27,5 @@ Tab „Fortschritt“: Monat oder Jahr. Balken = Workouts pro Gruppe von maximal
 ## Sprachansagen
 Die App spielt Schnipsel aus `voice.wav` (16 kHz, funktioniert auch auf iPhone/iPad) (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Erzeugt mit Piper TTS (gratis, ohne Konto), Stimme de_DE-kerstin (weiblich). Alle nötigen Sätze liefert `voiceLines()` in der App. Fehlt ein Satz, spricht die Systemstimme.
 
+
+- **Übungen anpassen:** In der Vorschau oder im laufenden Workout „✎ Übungen anpassen“ → ⇄ tauschen oder ✕ löschen. Die Zeit wird neu berechnet. Änderungen bleiben pro Workout gespeichert (nur lokal), „↺ Original“ setzt zurück.

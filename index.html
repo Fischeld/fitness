@@ -150,6 +150,14 @@
   .exrow.now { box-shadow: inset 0 0 0 2px var(--work); }
   .exrow.done { opacity: .45; }
   .exrow.done .i { background: var(--rest); color: #06281b; }
+  .exrow.edit { padding-right: 8px; }
+  .ebtn { width: 40px; height: 40px; border-radius: 12px; background: var(--card2); color: var(--text); font-size: 18px; font-weight: 700; flex: none; display: grid; place-items: center; touch-action: manipulation; }
+  .ebtn.del { color: #ef4444; }
+  .editbar { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .chip2 { padding: 9px 14px; border-radius: 999px; background: var(--card); font-weight: 650; font-size: 14px; color: var(--text); white-space: nowrap; }
+  .chip2.on { background: var(--accent, var(--text)); color: var(--on-accent); }
+  .swtag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: var(--card2); color: var(--muted); margin-left: 6px; vertical-align: 2px; }
+  .search { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; margin-bottom: 12px; }
   .kbtag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: #fb923c; color: #2b1200; margin-left: 6px; vertical-align: 2px; }
   /* Kategorie & Auswahl */
   .catpill { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; padding: 5px 12px; border-radius: 99px; font-weight: 700; font-size: 14px; margin-top: 16px; }
@@ -231,15 +239,15 @@ const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
 let plan = null;
 let data = load();
-let ui = { tab: 'train', view: 'home', size: null, wid: null, weekOff: 0, period: 'week', prPeriod: 'month' };
+let ui = { tab: 'train', view: 'home', size: null, wid: null, weekOff: 0, period: 'week', prPeriod: 'month', edit: false };
 let steps = [];
 
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && Array.isArray(d.log)) { d.settings = Object.assign({ voice: true, mWhere: 'home', sWhere: 'mixed' }, d.settings); return d; }
+    if (d && Array.isArray(d.log)) { d.settings = Object.assign({ voice: true, mWhere: 'home', sWhere: 'mixed' }, d.settings); d.mods = d.mods || {}; return d; }
   } catch (e) {}
-  return { version: 2, log: [], session: null, settings: { voice: true, mWhere: 'home', sWhere: 'mixed' } };
+  return { version: 2, log: [], session: null, mods: {}, settings: { voice: true, mWhere: 'home', sWhere: 'mixed' } };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -347,26 +355,33 @@ function workDur(x) {
   return Math.max(t.min, Math.ceil((n * t.perRep + t.setup) / 5) * 5);
 }
 /* Kettlebell-Übungen (kbOnly) kommen ab dem Kettlebell-Datum zusätzlich dazu, nichts wird ersetzt */
-function blocksOf(w, kb) {
-  return w.blocks.map(b => ({ ...b, items: b.items.filter(x => kb || !x.kbOnly).map(x => x.kbOnly ? { ...x, isKB: true } : x) }));
+/* Eigene Anpassungen (getauscht/gelöscht) pro Workout: data.mods[wid] = { 'Block.Übung': neue Übung | null } */
+const modsOf = wid => (wid && data.mods && data.mods[wid]) || {};
+function blocksOf(w, kb, wid) {
+  const m = modsOf(wid);
+  return w.blocks.map((b, bi) => ({ ...b, items: b.items.map((x, ii) => {
+    const key = bi + '.' + ii;
+    if (key in m) return m[key] ? { ...m[key], key, kbOnly: x.kbOnly, swapped: true } : null;
+    return { ...x, key };
+  }).filter(x => x && (kb || !x.kbOnly)).map(x => x.kbOnly || x.kbEx ? { ...x, isKB: true } : x) })).filter(b => b.items.length);
 }
-function buildSteps(wid, kb) {
+function buildSteps(wid, kb, raw) {
   const w = plan.workouts[wid], t = TIMING(), out = [], groups = [];
   out.push({ type: 'rest', time: t.prep, prep: true });
-  blocksOf(w, kb).forEach(b => {
+  blocksOf(w, kb, raw ? null : wid).forEach(b => {
     const R = b.rounds || 1;
     for (let r = 1; r <= R; r++) b.items.forEach(x => {
       const ex = plan.exercises[x.ex] || { name: x.ex, cue: '' };
       const g = groups.length;
-      groups.push({ ex: x.ex, name: ex.name, amount: amount(x), block: b.name, round: r, rounds: R, isKB: !!x.isKB, first: out.length });
+      groups.push({ ex: x.ex, key: x.key, name: ex.name, amount: amount(x), block: b.name, round: r, rounds: R, isKB: !!x.isKB, swapped: !!x.swapped, first: out.length });
       for (let s = 1; s <= x.sets; s++) {
-        const base = { type: 'work', g, ex: x.ex, block: b.name, name: ex.name, cue: ex.cue, set: s, sets: x.sets, reps: x.reps, round: r, rounds: R };
+        const base = { type: 'work', g, key: x.key, ex: x.ex, block: b.name, name: ex.name, cue: ex.cue, set: s, sets: x.sets, reps: x.reps, round: r, rounds: R };
         if (x.time && x.side) {
           out.push({ ...base, side: 'Links', time: x.time, timed: true });
-          out.push({ type: 'rest', time: t.switch, switchSide: true, g });
+          out.push({ type: 'rest', time: t.switch, switchSide: true, g, key: x.key, round: r, set: s });
           out.push({ ...base, side: 'Rechts', time: x.time, timed: true, auto: true });
         } else out.push({ ...base, time: workDur(x), timed: !!x.time, perSide: !!x.side });
-        if (x.rest) out.push({ type: 'rest', time: x.rest, g });
+        if (x.rest) out.push({ type: 'rest', time: x.rest, g, key: x.key, round: r, set: s });
       }
       groups[g].last = out.length - 1;
     });
@@ -376,10 +391,12 @@ function buildSteps(wid, kb) {
   out.total = out.reduce((a, st) => a + st.time, 0);
   return out;
 }
+const modSig = wid => JSON.stringify(modsOf(wid));
 function ensureSteps() {
   const ses = data.session;
-  if (!steps.length || steps.wid !== ses.wid || steps.kb !== !!ses.kb) { steps = buildSteps(ses.wid, !!ses.kb); steps.wid = ses.wid; steps.kb = !!ses.kb; }
+  if (!steps.length || steps.wid !== ses.wid || steps.kb !== !!ses.kb || steps.sig !== modSig(ses.wid)) { steps = buildSteps(ses.wid, !!ses.kb); steps.wid = ses.wid; steps.kb = !!ses.kb; steps.sig = modSig(ses.wid); }
 }
+const workMinutes = (wid, kb, raw) => Math.max(1, Math.floor(buildSteps(wid, kb, raw).total / 60 + 0.5));
 const nextWork = i => { for (let j = i + 1; j < steps.length; j++) if (steps[j].type === 'work') return steps[j]; return null; };
 
 /* ================= Ton, Sprache, Display ================= */
@@ -456,7 +473,7 @@ const DONE_LINES = ['Gut gemacht.', 'Geschafft! Stark.'];
 function voiceLines() {
   const set = new Set(DONE_LINES);
   for (const wid of Object.keys(plan.workouts)) for (const kb of [false, true]) {
-    const st = buildSteps(wid, kb);
+    const st = buildSteps(wid, kb, true);
     st.forEach((x, i) => announceParts(x, st.slice(i + 1).find(y => y.type === 'work')).filter(Boolean).forEach(y => set.add(y)));
   }
   return [...set];
@@ -466,7 +483,7 @@ function voiceLines() {
 function startSession(wid, sz) {
   unlockAudio(); if (data.settings.voice) loadVoice();
   const kb = hasKB();
-  steps = buildSteps(wid, kb); steps.wid = wid; steps.kb = kb;
+  steps = buildSteps(wid, kb); steps.wid = wid; steps.kb = kb; steps.sig = modSig(wid);
   const now = Date.now();
   data.session = { wid, size: sz, kb, idx: 0, startedAt: now, endsAt: now + steps[0].time * 1000, pausedAt: null };
   spokenIdx = null;
@@ -525,7 +542,7 @@ function finish(complete) {
     ui.result = { size: ses.size, wid: ses.wid, partial: !complete };
     ui.view = 'done';
   } else ui.view = 'home';
-  data.session = null;
+  data.session = null; ui.edit = false;
   save(); keepAwake(false); closeLayer(); render();
 }
 
@@ -572,23 +589,99 @@ function vHome() {
   $app.innerHTML = html;
 }
 
+/* ================= Übungen tauschen / löschen ================= */
+const curWid = () => data.session ? data.session.wid : ui.wid;
+function exRow(id, amt, key, cls, isKB, swapped, edit) {
+  const ex = plan.exercises[id] || { name: id };
+  const title = `<b>${esc(ex.name)}${isKB ? '<span class="kbtag">KB</span>' : ''}${swapped ? '<span class="swtag">getauscht</span>' : ''}</b><span class="muted small">${amt}</span>`;
+  if (edit) return `<div class="exrow edit ${cls}">${sk(id)}<div class="grow">${title}</div><button class="ebtn" data-act="swap" data-key="${key}" aria-label="Tauschen">⇄</button><button class="ebtn del" data-act="del" data-key="${key}" aria-label="Löschen">✕</button></div>`;
+  return `<button class="exrow ${cls}" data-info="${esc(id)}">${sk(id)}<div class="grow">${title}</div><span class="i">${cls === 'done' ? '✓' : '?'}</span></button>`;
+}
+function editBar(changed) {
+  return `<div class="editbar">${ui.edit ? '<span class="muted small grow">⇄ tauschen · ✕ löschen. Die Zeit passt sich an.</span><button class="chip2 on" data-act="edit">Fertig</button>'
+    : `<span class="grow">${changed ? '<button class="chip2" data-act="reset-mods">↺ Original</button>' : ''}</span><button class="chip2" data-act="edit">✎ Übungen anpassen</button>`}</div>`;
+}
+/* Wo kommt jede Übung im Plan vor (für Tausch-Vorschläge) */
+let apps = null;
+function appearances() {
+  if (apps) return apps;
+  apps = [];
+  const kbList = (plan.sizes.S && plan.sizes.S.kb) || [];
+  for (const [wid, v] of Object.entries(plan.workouts)) v.blocks.forEach(b => b.items.forEach(x => {
+    if (plan.exercises[x.ex]) apps.push({ ex: x.ex, item: x, wid, v, block: b.name, kb: !!x.kbOnly || kbList.includes(wid) });
+  }));
+  return apps;
+}
+function swapOptions(wid, key) {
+  const w = plan.workouts[wid], kb = data.session ? !!data.session.kb : hasKB();
+  const [bi, ii] = key.split('.').map(Number), blk = w.blocks[bi];
+  const used = new Set(blocksOf(w, true, wid).flatMap(b => b.items.map(x => x.ex)));
+  const best = {};
+  for (const a of appearances()) {
+    if (used.has(a.ex) || (a.kb && !kb)) continue;
+    if (w.where !== 'Gym' && a.v.where === 'Gym') continue;
+    const sc = (a.block === blk.name ? 3 : 0) + ((a.v.areas || []).some(x => (w.areas || []).includes(x)) ? 2 : 0) + (a.v.cat === w.cat ? 1 : 0) + (a.v.where === w.where ? 1 : 0);
+    if (!best[a.ex] || sc > best[a.ex].sc) best[a.ex] = { ...a, sc };
+  }
+  return Object.values(best).sort((a, b) => b.sc - a.sc || plan.exercises[a.ex].name.localeCompare(plan.exercises[b.ex].name, 'de'));
+}
+function swapSheet(key, all, q = '') {
+  const wid = curWid(), w = plan.workouts[wid], [bi, ii] = key.split('.').map(Number);
+  const cur = blocksOf(w, true, wid).flatMap(b => b.items).find(x => x.key === key) || w.blocks[bi].items[ii];
+  let list = swapOptions(wid, key);
+  if (q) list = list.filter(a => plan.exercises[a.ex].name.toLowerCase().includes(q.toLowerCase()));
+  else if (!all) list = list.slice(0, 8);
+  const rows = list.map(a => `<button class="exrow" data-act="swap-to" data-key="${key}" data-ex="${esc(a.ex)}" data-src="${esc(a.wid)}">${sk(a.ex)}<div class="grow"><b>${esc(plan.exercises[a.ex].name)}${a.kb ? '<span class="kbtag">KB</span>' : ''}</b><span class="muted small">${amount(a.item)}</span></div></button>`).join('') || '<p class="muted">Nichts gefunden.</p>';
+  if (q !== '' || all) { const box = document.getElementById('swlist'); if (box && document.getElementById('swq')) { box.innerHTML = rows; mountSketches(box); return; } }
+  sheet(`<h2>Übung tauschen</h2><p class="muted">Statt <b>${esc((plan.exercises[cur.ex] || {}).name || cur.ex)}</b> · ${amount(cur)}</p>
+    ${all ? `<input id="swq" class="search" type="search" placeholder="Übung suchen …" data-key="${key}" autocomplete="off">` : '<h3 style="margin-top:0">Passt gut</h3>'}
+    <div id="swlist">${rows}</div>
+    ${all ? '' : `<button class="btn" data-act="swap-all" data-key="${key}">Alle Übungen zeigen</button>`}
+    <button class="link" data-act="close-layer">Abbrechen</button>`);
+}
+/* Nach einer Änderung während des Workouts: an der passenden Stelle weitermachen */
+function applyMod(wid, key, val) {
+  const ses = data.session && data.session.wid === wid ? data.session : null;
+  let old = null;
+  if (ses) { ensureSteps(); old = { steps, st: steps[ses.idx] }; }
+  data.mods[wid] = { ...modsOf(wid), [key]: val };
+  const o = plan.workouts[wid].blocks, [bi, ii] = key.split('.').map(Number);
+  if (val && val.ex === o[bi].items[ii].ex) delete data.mods[wid][key];
+  if (!Object.keys(data.mods[wid]).length) delete data.mods[wid];
+  if (ses) remap(ses, old);
+  save();
+}
+function remap(ses, old) {
+  ensureSteps();
+  const st = old.st, now = ses.pausedAt || Date.now();
+  const same = x => x.type === st.type && x.key === st.key && x.round === st.round && x.set === st.set && (x.side || '') === (st.side || '') && !!x.switchSide === !!st.switchSide && !!x.prep === !!st.prep && (x.type !== 'work' || x.ex === st.ex);
+  let i = steps.findIndex(same);
+  if (i >= 0) { ses.idx = i; return; }
+  i = -1;
+  for (let g = st.g; g < old.steps.groups.length && i < 0; g++) {
+    const og = old.steps.groups[g], ng = steps.groups.find(x => x.key === og.key && x.round === og.round);
+    if (ng) i = ng.first;
+  }
+  if (i < 0) { ses.idx = steps.length; return; }
+  ses.idx = i; ses.endsAt = now + steps[i].time * 1000; lastBeep = null; spokenIdx = null;
+}
+
 function vPreview() {
   const sz = ui.size, s = plan.sizes[sz], w = plan.workouts[ui.wid], kb = hasKB(), cat = catOf(w);
-  const blocks = blocksOf(w, kb);
+  const blocks = blocksOf(w, kb, ui.wid);
   const n = blocks.reduce((a, b) => a + b.items.length, 0);
+  const changed = Object.keys(modsOf(ui.wid)).length > 0, mins = workMinutes(ui.wid, kb), orig = workMinutes(ui.wid, kb, true);
   document.documentElement.style.setProperty('--accent', color(sz));
   $app.innerHTML = `<div class="top"><button class="icon-btn" data-go="home" aria-label="Zurück">${icon.back}</button><span class="pill" style="background:${color(sz)}">${esc(s.label)} · ${esc(s.duration)}</span><div style="width:44px"></div></div>
     ${MODES[sz] ? `<div class="seg">${MODES[sz].map(([k, n]) => `<button data-act="where" data-where="${k}" class="${whereOf(sz) === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     ${sz === 'S' && whereOf('S') === 'kb' && !kb ? `<p class="note">🔔 Für diese Workouts brauchst du die Kettlebells (ab ${kbDateText()}).</p>` : ''}
     <span class="catpill" style="background:color-mix(in srgb, ${cat.color} 18%, transparent);color:${cat.color}">${cat.emoji} ${esc(w.cat)}</span>
     <h1 style="margin-top:8px">${esc(w.title)}</h1>
-    <p class="muted" style="margin:4px 0 0">ca. ${minutesOf(w)} Min · ${esc(w.where)} · ${n} Übungen</p>
+    <p class="muted" style="margin:4px 0 0">ca. ${mins} Min${changed && mins !== orig ? ` <s>${orig}</s>` : ''} · ${esc(w.where)} · ${n} Übungen</p>
     <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div>
     ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} kommen hier automatisch Kettlebell-Übungen als Zusatz dazu.</p>` : ''}
-    ${blocks.map(b => `<section class="blk"><h3>${esc(b.name)}</h3>${b.items.map(x => {
-      const ex = plan.exercises[x.ex] || { name: x.ex };
-      return `<button class="exrow" data-info="${esc(x.ex)}">${sk(x.ex)}<div class="grow"><b>${esc(ex.name)}${x.isKB ? '<span class="kbtag">KB</span>' : ''}</b><span class="muted small">${amount(x)}</span></div><span class="i">?</span></button>`;
-    }).join('')}</section>`).join('')}
+    ${editBar(changed)}
+    ${blocks.map(b => `<section class="blk"><h3>${esc(b.name)}</h3>${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
     <button class="link" data-act="choose">Anderes Workout wählen</button>
     <div class="sticky"><button class="btn primary" data-act="start">Los geht's</button></div>`;
 }
@@ -618,11 +711,11 @@ function vSession() {
       <div class="amt">${stepAmount(show)}</div><div class="muted small">${setLine(show)}</div><div class="cue2">${esc(show.cue)} <b>So geht's ›</b></div></div></button>`;
   html += `<div class="sesbtns"><button class="btn" data-act="plus">+15 s</button><button class="btn primary ${mode}" data-act="skip">Weiter ›</button></div>`;
   let lastHead = '';
-  html += `<section class="plist"><h3 style="margin-top:0">Alle Übungen</h3>${steps.groups.map((g, i) => {
+  html += `<section class="plist"><h3 style="margin-top:0">Alle Übungen</h3>${editBar(Object.keys(modsOf(ses.wid)).length > 0)}${steps.groups.map((g, i) => {
     const head = g.block + (g.rounds > 1 ? ` · Runde ${g.round} von ${g.rounds}` : '');
     const h = head !== lastHead ? `<h3>${esc(head)}</h3>` : ''; lastHead = head;
     const cls = i === curG ? 'now' : g.last < ses.idx ? 'done' : '';
-    return `${h}<button class="exrow ${cls}" data-info="${esc(g.ex)}">${sk(g.ex)}<div class="grow"><b>${esc(g.name)}${g.isKB ? '<span class="kbtag">KB</span>' : ''}</b><span class="muted small">${g.amount}</span></div><span class="i">${cls === 'done' ? '✓' : '?'}</span></button>`;
+    return h + exRow(g.ex, g.amount, g.key, cls, g.isKB, g.swapped, ui.edit && cls !== 'done');
   }).join('')}</section>`;
   $app.innerHTML = html;
   if (spokenIdx !== ses.idx && !ses.pausedAt) { spokenIdx = ses.idx; announce(st, show); }
@@ -802,7 +895,7 @@ async function exportData() {
 function importData(file) {
   const r = new FileReader();
   r.onload = () => {
-    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null, settings: data.settings }; save(); render(); }
+    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null, mods: d.mods || data.mods || {}, settings: data.settings }; save(); render(); }
     catch (e) { sheet('<h2>Ungültige Datei</h2><p class="muted">Das ist kein Backup dieser App.</p><button class="btn primary" data-act="close-layer">OK</button>'); }
   };
   r.readAsText(file);
@@ -814,13 +907,13 @@ document.addEventListener('click', ev => {
   if (!el) return;
   if (el.dataset.act === 'close-layer' && el.classList.contains('overlay') && ev.target !== el) return;
   const ses = data.session;
-  if (el.dataset.pick) { ui.wid = el.dataset.pick; closeLayer(); render(); window.scrollTo(0, 0); return; }
+  if (el.dataset.pick) { ui.edit = false; ui.wid = el.dataset.pick; closeLayer(); render(); window.scrollTo(0, 0); return; }
   if (el.dataset.info) { showInfo(el.dataset.info); return; }
   if (el.dataset.tab) { ui.tab = el.dataset.tab; ui.view = 'home'; render(); window.scrollTo(0, 0); return; }
-  if (el.dataset.go) { ui.view = el.dataset.go; document.documentElement.style.removeProperty('--accent'); render(); window.scrollTo(0, 0); return; }
-  if (el.dataset.size) { ui.size = el.dataset.size; ui.wid = defaultWorkout(ui.size); ui.view = 'preview'; render(); window.scrollTo(0, 0); return; }
+  if (el.dataset.go) { ui.edit = false; ui.view = el.dataset.go; document.documentElement.style.removeProperty('--accent'); render(); window.scrollTo(0, 0); return; }
+  if (el.dataset.size) { ui.edit = false; ui.size = el.dataset.size; ui.wid = defaultWorkout(ui.size); ui.view = 'preview'; render(); window.scrollTo(0, 0); return; }
   switch (el.dataset.act) {
-    case 'start': startSession(ui.wid, ui.size); break;
+    case 'start': ui.edit = false; startSession(ui.wid, ui.size); break;
     case 'choose': chooseWorkout(); break;
     case 'pause': togglePause(); break;
     case 'where': data.settings[ui.size === 'S' ? 'sWhere' : 'mWhere'] = el.dataset.where; save(); ui.wid = defaultWorkout(ui.size); render(); break;
@@ -849,12 +942,42 @@ document.addEventListener('click', ev => {
     case 'prperiod': ui.prPeriod = el.dataset.p; render(); break;
     case 'undo': if (undoFn) { const f = undoFn; undoFn = null; f(); } document.getElementById('toastbox').innerHTML = ''; break;
     case 'close-layer': closeLayer(); break;
+    case 'edit': ui.edit = !ui.edit; render(); break;
+    case 'swap': swapSheet(el.dataset.key); break;
+    case 'swap-all': swapSheet(el.dataset.key, true); setTimeout(() => { const q = document.getElementById('swq'); if (q) q.focus(); }, 50); break;
+    case 'swap-to': {
+      const src = appearances().find(a => a.ex === el.dataset.ex && a.wid === el.dataset.src) || appearances().find(a => a.ex === el.dataset.ex);
+      const [bi, ii] = el.dataset.key.split('.').map(Number), orig = plan.workouts[curWid()].blocks[bi].items[ii];
+      const it = { ex: src.ex, sets: src.item.sets || 1 };
+      for (const f of ['reps', 'time', 'side', 'dur']) if (src.item[f] != null) it[f] = src.item[f];
+      if (orig.rest != null) it.rest = orig.rest;
+      if (src.kb) it.kbEx = true;
+      applyMod(curWid(), el.dataset.key, it); closeLayer(); render();
+      toast(`${plan.exercises[src.ex].name} eingetauscht`);
+      if (data.session && data.session.idx >= steps.length) finish(true);
+      break;
+    }
+    case 'del': {
+      const wid = curWid(), k = el.dataset.key;
+      if (blocksOf(plan.workouts[wid], true, wid).reduce((a, b) => a + b.items.length, 0) <= 1) { toast('Die letzte Übung bleibt drin'); break; }
+      const before = JSON.stringify(modsOf(wid)), sesBefore = data.session ? { ...data.session } : null;
+      applyMod(wid, k, null); render();
+      toast('Übung gelöscht', () => { if (before === '{}') delete data.mods[wid]; else data.mods[wid] = JSON.parse(before); if (sesBefore && data.session) Object.assign(data.session, sesBefore); spokenIdx = null; save(); render(); });
+      if (data.session && data.session.idx >= steps.length) finish(true);
+      break;
+    }
+    case 'reset-mods': {
+      const wid = curWid(), before = modsOf(wid);
+      if (data.session) { ensureSteps(); const old = { steps, st: steps[data.session.idx] }; delete data.mods[wid]; remap(data.session, old); } else delete data.mods[wid];
+      save(); render(); toast('Original wiederhergestellt', () => { data.mods[wid] = before; save(); render(); }); break;
+    }
     case 'export': exportData(); break;
     case 'reset': sheet(`<h2>Alle Daten löschen?</h2><p class="muted">Dein Verlauf wird von diesem Gerät entfernt.</p>
       <button class="btn primary" data-act="close-layer">Abbrechen</button><button class="btn" data-act="reset-yes">Löschen</button>`); break;
-    case 'reset-yes': data = { version: 2, log: [], session: null, settings: data.settings }; save(); closeLayer(); render(); break;
+    case 'reset-yes': data = { version: 2, log: [], session: null, mods: {}, settings: data.settings }; save(); closeLayer(); render(); break;
   }
 });
+document.addEventListener('input', ev => { if (ev.target.id === 'swq') swapSheet(ev.target.dataset.key, true, ev.target.value); });
 document.addEventListener('change', ev => { if (ev.target.id === 'imp' && ev.target.files[0]) importData(ev.target.files[0]); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
