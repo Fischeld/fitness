@@ -49,3 +49,11 @@ Hauptteil ohne Aufwärmen: Small max. 3, Medium max. 5, Large 6–7 Übungen, da
 
 ## Stimmen
 Unter Aktivität → Stimme: eingebaute Kerstin-Aufnahme oder jede deutsche Systemstimme. Ist eine Premium-/erweiterte Stimme installiert (iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch), wird sie automatisch genommen.
+
+## Übungs-Animationen
+- Jede Übung hat eine Animation aus ChatGPT: `gifs/<id>.webp` = 3 Bewegungsphasen nebeneinander (je 340 × 170).
+- Die App spielt sie per CSS (Phase 1 → 2 → 3 → 2) in der Übungsbeschreibung und im laufenden Training ab; in Listen steht das Mittelbild.
+- `build_plan.py` setzt `"gif": 1` für jede Übung, zu der eine Datei existiert. Fehlt sie, zeichnet die App wie bisher die Strichfigur.
+
+## Körperkarte
+- `body.webp` (ChatGPT, vorne + hinten). Die Muskeln werden in der Rang-Farbe darübergetönt (`BODY` in `stats.js`).

@@ -624,6 +624,9 @@ import stats_map
 for k in used:
     if k not in stats_map.MAP: errors.append(f"{k}: keine Körperteile/Fähigkeiten in stats_map.py")
     else: E[k]["mu"], E[k]["at"] = stats_map.parse(stats_map.MAP[k])
+import os
+for k in E:  # Übungs-Animation aus ChatGPT (gifs/<id>.webp: 3 Phasen nebeneinander)
+    if os.path.exists(f"gifs/{k}.webp"): E[k]["gif"] = 1
 if errors:
     print("\n".join(errors)); sys.exit(1)
 plan = {
