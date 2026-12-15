@@ -32,7 +32,7 @@ const RANKS = [
 ];
 const DIV = ['III', 'II', 'I'];
 const MAX_LV = RANKS.length * 3; // 24
-const TITLES = [[1, 'Rookie'], [5, 'Athlet'], [10, 'Kämpfer'], [15, 'Krieger'], [20, 'Elite'], [30, 'Titan'], [40, 'Halbgott'], [50, 'Olymp']];
+const TITLES = [[1, 'Rookie'], [3, 'Aufsteiger'], [6, 'Athlet'], [10, 'Kämpfer'], [15, 'Krieger'], [20, 'Elite'], [30, 'Titan'], [40, 'Herkules'], [50, 'Olymp']];
 
 /* ---------- Stufen ---------- */
 const cumMu = L => Math.round(20 * L ** 2.1);   // Körperteile
