@@ -26,6 +26,7 @@ Tab „Stats“ (`stats.js`): Gesamt-Level mit Titel (12 Titel von Rookie bis Ol
 - XP: 4 Sekunden echte Arbeit = 1 XP, komplett durchgezogen +15 %. Spielsport zählt pauschal mit.
 - Welche Übung welche Körperteile/Fähigkeiten trainiert, steht in `stats_map.py` (Gewicht 1–3) und landet über `build_plan.py` als `mu`/`at` in `plan.json`.
 - Neue Workouts speichern pro Übung die echten Arbeitssekunden (`ex` im Log); ältere Einträge werden aus dem Plan geschätzt.
+- Rang-Embleme: von ChatGPT erzeugt (`ranks.webp`, 4 × 2 Sprite), Stufe III/II/I als Plakette. Übersichten „Level & Titel“ und „Rang-Übersicht“ zeigen, wo du stehst.
 - Nach jedem Workout: XP-Zähler, Level-Balken, Rang-Aufstiege, neue Erfolge, Konfetti und Fanfare.
 
 ## Sprachansagen

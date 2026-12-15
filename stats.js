@@ -169,19 +169,13 @@ const ACH = [
 ];
 
 /* ---------- Grafik: Rang-Emblem ---------- */
-let gradN = 0;
+// Rang-Embleme: Bild aus ChatGPT (ranks.webp, 4 × 2 Embleme), Stufe III/II/I als Plakette darunter
 function emblem(lv, size = 44, cls = '') {
-  const id = 'eg' + (++gradN);
   if (!lv) return `<svg class="emb ${cls}" width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 4 56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13Z" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="800" fill="var(--muted)">?</text></svg>`;
-  const r = Math.floor((lv - 1) / 3), d = (lv - 1) % 3, [, c1, c2] = RANKS[r];
-  const chev = Array.from({ length: d + 1 }, (_, i) => `<path d="M21 ${44 - i * 8} 32 ${37 - i * 8} 43 ${44 - i * 8}" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`).join('');
-  const wings = r >= 5 ? `<path d="M8 22C1 26 0 36 6 42c1-6 3-10 7-12M56 22c7 4 8 14 2 20-1-6-3-10-7-12" fill="${c1}" opacity=".85"/>` : '';
-  const crown = r >= 6 ? `<path d="M22 6l4 5 6-7 6 7 4-5v8H22Z" fill="${r === 7 ? '#ffd75e' : c1}" stroke="${c2}" stroke-width="1"/>` : '';
-  const gem = r >= 3 ? `<circle cx="32" cy="18" r="4.5" fill="#fff" opacity=".9"/>` : '';
-  return `<svg class="emb ${r >= 3 ? 'shine' : ''} ${cls}" width="${size}" height="${size}" viewBox="0 0 64 64"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-    ${wings}<path d="M32 4 56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13Z" fill="url(#${id})" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
-    <path d="M32 9 51 16v16c0 11-8 19-19 23C21 51 13 43 13 32V16Z" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/>${gem}${chev}${crown}</svg>`;
+  const r = Math.floor((lv - 1) / 3), d = (lv - 1) % 3;
+  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${cls}" style="--s:${size}px;background-position:${(r % 4) * 100 / 3}% ${Math.floor(r / 4) * 100}%">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
 }
+const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${cls}" style="--s:${size}px;background-position:${(r % 4) * 100 / 3}% ${Math.floor(r / 4) * 100}%"></span>`;
 
 /* ---------- Grafik: Körperkarte ---------- */
 const BODY = {
@@ -284,10 +278,11 @@ function vProgress() {
   const hrs = s.min >= 60 ? `${Math.floor(s.min / 60)}:${pad(s.min % 60)}` : `0:${pad(s.min)}`;
   $app.innerHTML = `<div class="top"><h1>Stats</h1><span class="lvchip">LV ${pl.lv}</span></div>
     <div class="hero">
-      <div class="hero-l"><div class="lvring" style="--f:${pl.frac}"><b>${pl.lv}</b><span>LEVEL</span></div></div>
+      <div class="hero-l" data-act="levels"><div class="lvring" style="--f:${pl.frac}"><b>${pl.lv}</b><span>LEVEL</span></div></div>
       <div class="grow"><div class="hero-t">${esc(titleOf(pl.lv))}</div><div class="muted small">${nf(s.total)} XP gesamt</div>
         ${lvBar(pl, 'linear-gradient(90deg,#ffd75e,#ff5d8f)', 'big')}<div class="tiny muted">noch ${nf(pl.need)} XP bis Level ${pl.lv + 1}</div></div>
     </div>
+    <div class="ovbtns"><button class="ovb" data-act="levels">📈 Level & Titel</button><button class="ovb" data-act="ranks">🏅 Rang-Übersicht</button></div>
     <div class="kpis"><div><b>🔥 ${st.cur}</b><span>Serie</span></div><div><b>${s.n}</b><span>Workouts</span></div><div><b>${hrs}</b><span>Stunden</span></div><div><b>${achDone}/${ACH.length}</b><span>Erfolge</span></div></div>
     <div class="streakbar">${Array.from({ length: st.wpw }, (_, i) => `<i class="${i < st.thisWeek ? 'on' : ''}"></i>`).join('')}<span class="tiny muted">${st.thisWeek >= st.wpw ? 'Wochenziel geschafft – Serie läuft weiter!' : `Diese Woche ${st.thisWeek}/${st.wpw} Einheiten für die Serie`}</span></div>
     ${near.length ? `<div class="section"><h3>Gleich aufsteigen</h3><div class="card near">${near.map(x => {
@@ -296,7 +291,7 @@ function vProgress() {
         ${bw ? `<button class="gobtn" data-act="go-wo" data-wid="${bw.wid}" data-sz="${bw.sz}">Los</button>` : ''}</div>`;
     }).join('')}</div></div>` : ''}
     <div class="section"><h3>Körperkarte</h3><div class="card bodycard">${bodyMap(s, recent)}
-      <div class="rlegend">${RANKS.map((r, i) => `<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('')}</div><p class="tiny muted" style="margin:6px 0 0;text-align:center">Tippe auf einen Muskel. Pulsierend = in den letzten 2 Tagen trainiert.</p></div></div>
+      <button class="rlegend" data-act="ranks">${RANKS.map((r, i) => `<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('')}</button><p class="tiny muted" style="margin:6px 0 0;text-align:center">Tippe auf einen Muskel. Pulsierend = in den letzten 2 Tagen trainiert.</p></div></div>
     <div class="section"><h3>Körperteile</h3>${groups.map(g => `<div class="card srows"><div class="sgh">${esc(g)}</div>${MUSCLES.filter(m => m[2] === g).map(([k]) => muRow(k, s)).join('')}</div>`).join('')}</div>
     <div class="section"><h3>Kraft & Funktionalität</h3><div class="card">${radar(s)}</div><div class="card srows" style="margin-top:10px">${ATTRS.map(([k]) => atRow(k, s)).join('')}</div></div>
     <div class="section"><h3>Erfolge · ${achDone}/${ACH.length}</h3><div class="achgrid">${s.ach.map(a => `<button class="ach ${a.done ? 'on' : ''}" data-act="ach" data-k="${a.id}"><span class="ai">${a.icon}</span><b>${esc(a.name)}</b>${a.done ? '' : `<span class="ap"><i style="width:${Math.round(a.cur / a.goal * 100)}%"></i></span>`}</button>`).join('')}</div></div>
@@ -339,9 +334,43 @@ function celebrateSheet(ups, s, title, sub) {
   markSeen(s);
 }
 
+/* ---------- Übersichten: Level/Titel und Ränge ---------- */
+function levelsSheet() {
+  const s = computeStats(), lv = s.pl.lv, wk = Math.max(1, avgWeekXp(s));
+  const rows = TITLES.map(([l, n], i) => {
+    const next = TITLES[i + 1], done = lv >= l, here = done && (!next || lv < next[0]);
+    const need = Math.max(0, cumPl(l) - s.total), weeks = Math.ceil(need / wk);
+    return `<div class="tl ${done ? 'done' : ''} ${here ? 'here' : ''}"><div class="tl-dot">${done ? '✓' : ''}</div><div class="grow"><b>${esc(n)}</b><div class="tiny muted">ab Level ${l} · ${nf(cumPl(l))} XP</div>
+      ${here && next ? `${lvBar({ frac: Math.min(1, (s.total - cumPl(l)) / (cumPl(next[0]) - cumPl(l))) }, 'linear-gradient(90deg,#ffd75e,#ff5d8f)')}<div class="tiny muted">Du bist hier · Level ${lv} · noch ${nf(cumPl(next[0]) - s.total)} XP bis ${esc(next[1])}</div>` : ''}
+      ${!done ? `<div class="tiny muted">noch ${nf(need)} XP · ≈ ${weeks < 9 ? weeks + ' Woche' + (weeks > 1 ? 'n' : '') : Math.round(weeks / 4.3) + ' Monate'}</div>` : ''}</div>${here ? '<span class="youchip">DU</span>' : ''}</div>`;
+  }).join('');
+  sheet(`<h2>Level & Titel</h2><p class="muted small">Alle XP zählen fürs Gesamt-Level. Zeiten geschätzt aus deinem Schnitt von ${nf(wk)} XP pro Woche.</p><div class="tline">${rows}</div><button class="link" data-act="close-layer">Schließen</button>`);
+}
+function avgWeekXp(s) {
+  const dates = data.log.map(l => l.date).sort(); if (!dates.length) return 1000;
+  const days = Math.max(14, (noon() - new Date(dates[0] + 'T12:00:00')) / 864e5 + 1);
+  return s.total / days * 7;
+}
+function ranksSheet() {
+  const s = computeStats();
+  const cnt = RANKS.map(() => ({ mu: [], at: [] })); const none = { mu: [], at: [] };
+  for (const [k, n] of MUSCLES) { const lv = s.mlv[k].lv; (lv ? cnt[Math.floor((lv - 1) / 3)] : none).mu.push(n); }
+  for (const [k, n] of ATTRS) { const lv = s.alv[k].lv; (lv ? cnt[Math.floor((lv - 1) / 3)] : none).at.push(n); }
+  const rows = RANKS.map((r, i) => {
+    const c = cnt[i], tot = c.mu.length + c.at.length;
+    return `<div class="rkrow ${tot ? 'has' : ''}">${rankImg(i, 58, tot ? '' : 'dim')}<div class="grow"><div class="srow-t"><b style="color:var(--rk${i})">${r[0]}</b>${tot ? `<span class="youchip">${tot}× DU</span>` : ''}</div>
+      <div class="tiny muted">Körperteil: ${DIV.map((d, j) => `${d} ab ${nf(cumMu(i * 3 + j + 1))}`).join(' · ')} XP</div>
+      <div class="tiny muted">Fähigkeit: ${DIV.map((d, j) => `${d} ab ${nf(cumAt(i * 3 + j + 1))}`).join(' · ')} XP</div>
+      ${tot ? `<div class="rkwho">${[...c.mu, ...c.at].map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}</div></div>`;
+  }).reverse().join('');
+  sheet(`<h2>Rang-Übersicht</h2><p class="muted small">Jeder Körperteil und jede Fähigkeit hat einen eigenen Rang, je mit Stufe III → II → I. Bei „DU“ siehst du, was gerade in diesem Rang ist.</p>
+    ${rows}${none.mu.length + none.at.length ? `<div class="rkrow">${emblem(0, 58)}<div class="grow"><b>Ohne Rang</b><div class="rkwho">${[...none.mu, ...none.at].map(n => `<span>${esc(n)}</span>`).join('')}</div></div></div>` : ''}
+    <button class="link" data-act="close-layer">Schließen</button>`);
+}
+
 /* ---------- Detail-Sheets ---------- */
 function ladder(lv) {
-  return `<div class="ladder">${RANKS.map((r, i) => { const l = i * 3 + 3, on = lv >= i * 3 + 1; return `<div class="lad ${on ? 'on' : ''} ${lv && Math.floor((lv - 1) / 3) === i ? 'here' : ''}">${emblem(on ? Math.min(lv, l) : i * 3 + 1, 28, on ? '' : 'off')}<span>${r[0]}</span></div>`; }).join('')}</div>`;
+  return `<div class="ladder">${RANKS.map((r, i) => { const l = i * 3 + 3, on = lv >= i * 3 + 1; return `<button class="lad ${on ? 'on' : ''} ${lv && Math.floor((lv - 1) / 3) === i ? 'here' : ''}" data-act="ranks">${rankImg(i, 30, on ? '' : 'off')}<span>${r[0]}</span></button>`; }).join('')}</div>`;
 }
 function detailSheet(kind, k) {
   const s = computeStats(), i = kind === 'mu' ? s.mlv[k] : s.alv[k], name = kind === 'mu' ? MU_NAME[k] : AT_NAME[k];
@@ -428,11 +457,13 @@ function confetti(n = 20) {
 
 /* ---------- Eingaben ---------- */
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-act="mu"],[data-act="at"],[data-act="ach"],[data-act="go-wo"]');
+  const el = ev.target.closest('[data-act="mu"],[data-act="at"],[data-act="ach"],[data-act="go-wo"],[data-act="levels"],[data-act="ranks"]');
   if (!el) return;
   ev.stopPropagation();
   const a = el.dataset.act;
   if (a === 'mu' || a === 'at') detailSheet(a, el.dataset.k);
   else if (a === 'ach') achSheet(el.dataset.k);
+  else if (a === 'levels') levelsSheet();
+  else if (a === 'ranks') ranksSheet();
   else if (a === 'go-wo') { closeLayer(); ui.edit = false; ui.size = el.dataset.sz; ui.wid = el.dataset.wid; ui.view = 'preview'; render(); window.scrollTo(0, 0); }
 }, true);
