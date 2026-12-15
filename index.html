@@ -77,6 +77,37 @@
   .seg button.on { background: var(--card2); color: var(--text); }
   .blk { margin-top: 18px; }
   .exrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; background: var(--card); border-radius: 16px; margin-bottom: 8px; }
+  .bwcard { display: block; width: 100%; text-align: left; margin-top: 12px; }
+  .bwtop { display: flex; align-items: center; gap: 12px; }
+  .bwi { font-size: 26px; }
+  .bwkg { font-size: 22px; font-weight: 900; }
+  .bwd { text-align: right; display: flex; flex-direction: column; }
+  .bwd b { font-size: 16px; }
+  .up { color: #fb923c; } .down { color: #34d399; }
+  .bwadd { color: var(--accent); font-weight: 800; }
+  .bwchart { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .bwl { fill: none; stroke: #60a5fa; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .bwavg { fill: none; stroke: #fbbf24; stroke-width: 2; stroke-dasharray: 5 4; }
+  .bwdot { fill: #60a5fa; }
+  .bwgrid { stroke: var(--card2); stroke-width: 1; }
+  .bwax { fill: var(--muted); font-size: 10px; }
+  .bwempty { padding: 18px 4px; text-align: center; }
+  .bwinp { display: flex; align-items: baseline; gap: 6px; }
+  .bwinp input { width: 130px; font: inherit; font-size: 40px; font-weight: 900; text-align: center; background: transparent; border: 0; border-bottom: 2px solid var(--card2); color: var(--text, #fff); padding: 2px 0; }
+  .bwinp input:focus { outline: none; border-color: var(--accent); }
+  .bwinp span { font-size: 18px; color: var(--muted); font-weight: 700; }
+  .bwstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 10px; text-align: center; }
+  .bwstats div { background: var(--card); border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; gap: 2px; }
+  .bwstats b { font-size: 15px; } .bwstats span { font-size: 11px; color: var(--muted); }
+  .bwrange { display: flex; gap: 6px; margin-bottom: 8px; }
+  .bwrange button { flex: 1; text-align: center; padding: 8px 0; border-radius: 10px; background: var(--card); color: var(--muted); font-weight: 800; border: 0; }
+  .bwrange button.on { background: var(--accent); color: var(--on-accent); }
+  .bwleg { margin-top: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bwleg i { display: inline-block; width: 14px; height: 0; border-top: 2.5px solid #60a5fa; }
+  .bwleg i.l2 { border-top: 2.5px dashed #fbbf24; }
+  .bwlist .r { align-items: center; }
+  .blk.ss { border-left: 3px solid var(--accent, #3ddc97); padding-left: 10px; }
+  .sshint { margin: -2px 0 8px; font-size: 13px; color: var(--muted); }
   .gif { flex: none; aspect-ratio: 2 / 1; background-color: #000; background-repeat: no-repeat; background-size: 300% 100%; background-position: 0 0; }
   .gif.play { animation: gifr var(--per, 2.4s) step-end infinite; }
   @keyframes gifr { 0% { background-position: 0 0; } 25% { background-position: 50% 0; } 50% { background-position: 100% 0; } 75% { background-position: 50% 0; } }
@@ -557,7 +588,8 @@ function buildSteps(wid, kb, raw) {
   out.push({ type: 'rest', time: t.prep, prep: true });
   blocksOf(w, kb, raw ? null : wid).forEach(b => {
     const R = b.rounds || 1;
-    for (let r = 1; r <= R; r++) b.items.forEach(x => {
+    for (let r = 1; r <= R; r++) b.items.forEach((x, xi) => {
+      const ssSwitch = !!b.superset && xi < b.items.length - 1;
       const ex = plan.exercises[x.ex] || { name: x.ex, cue: '' };
       const g = groups.length;
       groups.push({ ex: x.ex, key: x.key, name: ex.name, amount: amount(x), block: b.name, round: r, rounds: R, isKB: !!x.isKB, swapped: !!x.swapped, first: out.length });
@@ -568,7 +600,7 @@ function buildSteps(wid, kb, raw) {
           out.push({ type: 'rest', time: t.switch, switchSide: true, g, key: x.key, round: r, set: s });
           out.push({ ...base, side: 'Rechts', time: x.time, timed: true, auto: true });
         } else out.push({ ...base, time: workDur(x), timed: !!x.time, perSide: !!x.side });
-        if (x.rest) out.push({ type: 'rest', time: x.rest, g, key: x.key, round: r, set: s });
+        if (x.rest) out.push({ type: 'rest', time: x.rest, g, key: x.key, round: r, set: s, ssSwitch });
       }
       groups[g].last = out.length - 1;
     });
@@ -901,7 +933,7 @@ function vPreview() {
     <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div></div>
     ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} werden hier Übungen automatisch durch ihre Kettlebell-Variante ersetzt.</p>` : ''}
     ${editBar(changed)}
-    ${blocks.map(b => `<section class="blk"><h3>${esc(b.name)}</h3>${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
+    ${blocks.map(b => `<section class="blk ${b.superset ? 'ss' : ''}"><h3>${esc(b.name)}${(b.rounds || 1) > 1 ? ` · ${b.rounds} Runden` : ''}</h3>${b.superset ? '<p class="sshint">⇄ Beide direkt hintereinander, erst danach Pause</p>' : ''}${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
     <button class="link" data-act="choose">Anderes Workout wählen</button>
     <div class="sticky"><button class="btn primary" data-act="start">Los geht's</button></div>`;
 }
@@ -916,7 +948,7 @@ function vSession() {
   const workTotal = steps.filter(s => s.type === 'work').length, workIdx = steps.slice(0, ses.idx + 1).filter(s => s.type === 'work').length;
   const curG = show ? show.g : -1, mode = isRest ? 'rest' : 'work';
   const C = 2 * Math.PI * 54;
-  const label = isRest ? (st.prep ? 'Gleich geht’s los' : st.switchSide ? 'Seite wechseln' : 'Pause') : 'Übung';
+  const label = isRest ? (st.prep ? 'Gleich geht’s los' : st.switchSide ? 'Seite wechseln' : st.ssSwitch ? 'Supersatz · direkt weiter' : 'Pause') : 'Übung';
   let html = `<div class="top"><button class="icon-btn" data-act="exit" aria-label="Beenden">${icon.close}</button>
     <div class="progress"><i style="width:${Math.round(ses.idx / steps.length * 100)}%"></i></div><div class="muted small">${workIdx}/${workTotal}</div>
     <button class="icon-btn" data-act="pause" aria-label="${ses.pausedAt ? 'Weiter' : 'Pause'}">${ses.pausedAt ? icon.play : icon.pause}</button>
@@ -1038,7 +1070,7 @@ async function exportData() {
 function importData(file) {
   const r = new FileReader();
   r.onload = () => {
-    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null, mods: d.mods || data.mods || {}, perf: d.perf || data.perf || {}, seen: d.seen, settings: data.settings }; save(); render(); }
+    try { const d = JSON.parse(r.result); if (!Array.isArray(d.log)) throw 0; data = { version: 2, log: d.log, session: null, mods: d.mods || data.mods || {}, perf: d.perf || data.perf || {}, bwlog: d.bwlog || data.bwlog || [], seen: d.seen, settings: data.settings }; save(); render(); }
     catch (e) { sheet('<h2>Ungültige Datei</h2><p class="muted">Das ist kein Backup dieser App.</p><button class="btn primary" data-act="close-layer">OK</button>'); }
   };
   r.readAsText(file);
@@ -1137,14 +1169,21 @@ async function init() {
     plan = await res.json();
     plan.sports = plan.sports || {};
     // Plan wurde umgebaut (weniger Übungen): eigene Anpassungen auf die neuen Positionen umziehen
-    if (plan.remap && (data.planVer || plan.remap.from) < plan.version) {
-      for (const wid of Object.keys(data.mods || {})) {
-        const map = plan.remap.mods[wid]; if (!map) continue;
-        const out = {};
-        for (const [k, v] of Object.entries(data.mods[wid])) { const n = k in map ? map[k] : k; if (n) out[n] = v; }
-        if (Object.keys(out).length) data.mods[wid] = out; else delete data.mods[wid];
+    // Umzugstabellen nacheinander anwenden (v4 → v5 → v6 …)
+    const remaps = plan.remaps || (plan.remap ? [{ ...plan.remap, to: plan.version }] : []);
+    if (remaps.length && (data.planVer || remaps[0].from) < plan.version) {
+      let v = data.planVer || remaps[0].from;
+      for (const rm of remaps) {
+        if (v >= rm.to || v < rm.from) continue;
+        for (const wid of Object.keys(data.mods || {})) {
+          const map = rm.mods[wid]; if (!map) continue;
+          const out = {};
+          for (const [k, val] of Object.entries(data.mods[wid])) { const n = k in map ? map[k] : k; if (n) out[n] = val; }
+          if (Object.keys(out).length) data.mods[wid] = out; else delete data.mods[wid];
+        }
+        if (data.session && rm.mods[data.session.wid] && Object.keys(rm.mods[data.session.wid]).length) data.session = null;
+        v = rm.to;
       }
-      if (data.session && plan.remap.mods[data.session.wid]) data.session = null;
       data.planVer = plan.version; save();
     }
     if (data.session && !plan.workouts[data.session.wid]) data.session = null;

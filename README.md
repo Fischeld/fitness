@@ -57,3 +57,11 @@ Unter Aktivität → Stimme: eingebaute Kerstin-Aufnahme oder jede deutsche Syst
 
 ## Körperkarte
 - `body.webp` (ChatGPT, vorne + hinten). Die Muskeln werden in der Rang-Farbe darübergetönt (`BODY` in `stats.js`).
+
+## Supersätze (Plan v6)
+- Gegensätzliche Übungen (Drücken ↔ Ziehen, Trizeps ↔ Bizeps) laufen als Supersatz: A, 15 s Wechsel, B, dann Pause. Paare in `SUPERSET_PAIRS` (build_plan.py).
+- Eigene Anpassungen ziehen über `plan.remaps` (v4 → v5 → v6) automatisch mit.
+
+## Gewichtstracker
+- Stats-Seite → Karte „Körpergewicht“: Eintrag pro Tag, Verlauf mit 7-Tage-Schnitt, Veränderung 30 Tage / seit Start, Liste mit Löschen.
+- Gespeichert in `data.bwlog` (nur lokal); der neueste Wert gilt auch als Körpergewicht für die Kraft-Ziele.

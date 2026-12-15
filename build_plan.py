@@ -511,7 +511,48 @@ KEEP = {
 }
 STRETCH_DEF = {"calfstretch": dict(time=30, side=True), "hipflexor": dict(time=30, side=True), "pecstretch": dict(time=40), "childpose": dict(time=45),
                "crossbody": dict(time=30, side=True), "hip9090": dict(reps=6), "deadhang": dict(time=30), "zone2": dict(time=600)}
-REMAP2 = {}
+# ---------- Supersätze: gegensätzliche Übungen (Drücken ↔ Ziehen, Trizeps ↔ Bizeps) direkt hintereinander ----------
+SUPERSET_PAIRS = [
+    ("explpush", "klimmzugexp"), ("plyopush", "klimmzugexp"), ("explpush", "trxpowerrow"), ("plyopush", "trxpowerrow"),
+    ("benchpress", "weightedpull"), ("benchpress", "klimmzug"), ("benchpress", "latpull"), ("benchpress", "chestrow"), ("benchpress", "row"),
+    ("inclinedb", "chestrow"), ("inclinedb", "latpull"), ("inclinedb", "row"), ("inclinedb", "klimmzug"), ("inclinedb", "chinup"),
+    ("landminepp", "weightedpull"), ("landminepp", "latpull"), ("landminepp", "chinup"), ("landminepp", "klimmzug"),
+    ("liegestuetz", "klimmzug"), ("liegestuetz", "chinup"), ("liegestuetz", "trxrow"), ("liegestuetz", "kbrow"),
+    ("trxpress", "trxrow"), ("trxpress", "klimmzug"), ("kbfloorpress", "kbrow"), ("kbfloorpress", "trxrow"), ("kbbottomsup", "kbrow"),
+    ("tricepspush", "ezcurl"), ("trxtriceps", "trxbiceps"), ("tricepspush", "trxbiceps"), ("trxtriceps", "ezcurl"),
+]
+SS_SWITCH = 15  # Sekunden Wechsel von A zu B
+
+
+def make_supersets(k, blocks):
+    """Paare im Hauptteil (keine Zirkel, kein Aufwärmen/Cooldown) zu Supersatz-Blöcken zusammenlegen.
+    Die Items werden direkt verändert (gleiche Objekte), damit die Umzugstabellen stimmen."""
+    used, n = set(), 0
+    def find(ex):
+        for b in blocks:
+            if b["name"] in WARM_BLOCKS or b["name"] == "Cooldown" or b.get("rounds", 1) > 1: continue
+            for x in b["items"]:
+                if x["ex"] == ex and id(x) not in used: return b, x
+        return None, None
+    for a, c in SUPERSET_PAIRS:
+        ba, xa = find(a); bc, xc = find(c)
+        if not xa or not xc: continue
+        used |= {id(xa), id(xc)}; n += 1
+        rounds, rest = max(xa["sets"], xc["sets"]), max(xa.get("rest", 0), xc.get("rest", 0))
+        rest = max(rest, 90 if k.split("-")[0] in ("m", "l") else 60)
+        xa["sets"] = xc["sets"] = 1; xa["rest"] = SS_SWITCH; xc["rest"] = rest
+        for x, r in ((xa, SS_SWITCH), (xc, rest)):
+            if x.get("kbAlt"): x["kbAlt"]["sets"] = 1; x["kbAlt"]["rest"] = r
+        ia = blocks.index(ba)
+        ba["items"].remove(xa); bc["items"].remove(xc)
+        blocks.insert(ia, {"name": "Supersatz", "superset": True, "rounds": rounds, "items": [xa, xc]})
+    if n > 1:
+        i = 0
+        for b in blocks:
+            if b.get("superset"): i += 1; b["name"] = f"Supersatz {i}"
+
+
+REMAP2, REMAP56 = {}, {}
 for k, (main, cool) in KEEP.items():
     w = W_[k]
     before = total_seconds(w, False)
@@ -528,9 +569,9 @@ for k, (main, cool) in KEEP.items():
                 continue
             last = None
             if b["name"] in WARM_BLOCKS:
-                old_keys[key] = ("w", len(blocks), len(items)); x = dict(x); items.append(x); last = x; continue
+                x = dict(x); old_keys[key] = ("i", x); items.append(x); last = x; continue
             if x["ex"] in main and x["ex"] not in found:
-                found.add(x["ex"]); x = dict(x); old_keys[key] = ("m", len(blocks), len(items)); items.append(x); last = x; continue
+                found.add(x["ex"]); x = dict(x); old_keys[key] = ("i", x); items.append(x); last = x; continue
             if x["ex"] in cool and x["ex"] not in {c["ex"] for c in cool_items}:
                 x = dict(x); old_keys[key] = ("c", 0, len(cool_items)); cool_items.append(x); continue
             old_keys[key] = None
@@ -543,6 +584,12 @@ for k, (main, cool) in KEEP.items():
     for x in cool_items: x["sets"] = 1; x["rest"] = 5
     blocks.append({"name": "Cooldown", "items": cool_items})
     w["blocks"] = blocks
+    # v5-Positionen merken (für die Umzugstabelle v5 → v6)
+    v5pos = {id(x): f"{bi}.{ii}" for bi, b in enumerate(blocks) for ii, x in enumerate(b["items"])}
+    make_supersets(k, blocks)
+    blocks = w["blocks"] = [b for b in blocks if b["items"]]
+    newpos = {id(x): (bi, ii) for bi, b in enumerate(blocks) for ii, x in enumerate(b["items"])}
+    REMAP56[k] = {v5pos[i]: f"{p[0]}.{p[1]}" for i, p in newpos.items() if i in v5pos and v5pos[i] != f"{p[0]}.{p[1]}"}
     nb = len(blocks) - 1
     # Zeit auffüllen: erst Sätze (max. 4), dann Pausen, dann Wiederholungen/Zeit – bis die alte Dauer erreicht ist
     mains = [x for b in blocks[:-1] if b["name"] not in WARM_BLOCKS for x in b["items"]]
@@ -553,6 +600,7 @@ for k, (main, cool) in KEEP.items():
     for _ in range(8):
         changed = False
         for b in circuits:
+            if b.get("superset") and b["rounds"] >= 4: continue
             b["rounds"] += 1
             if fits(): changed = True
             else: b["rounds"] -= 1
@@ -563,6 +611,7 @@ for k, (main, cool) in KEEP.items():
                 if fits(): changed = True
                 else: x["sets"] -= 1
         for x in mains:
+            if any(x in b["items"] for b in circuits if b.get("superset")): continue  # Supersatz: Pausen fix
             if x.get("rest", 0) < (120 if gym else 75):
                 x["rest"] = x.get("rest", 0) + 15
                 if fits(): changed = True
@@ -580,7 +629,10 @@ for k, (main, cool) in KEEP.items():
         if not changed: break
     for x in mains:
         if x.get("kbAlt"): x["kbAlt"]["sets"] = x["sets"]; x["kbAlt"]["rest"] = x.get("rest")
-    def nk(v): return None if v is None else (f"{nb}.{v[2]}" if v[0] == "c" else f"{v[1]}.{v[2]}")
+    def nk(v):
+        if v is None: return None
+        if v[0] == "c": return f"{nb}.{v[2]}"
+        p = newpos.get(id(v[1])); return f"{p[0]}.{p[1]}" if p else None
     REMAP2[k] = {o: nk(v) for o, v in old_keys.items() if nk(v) != o}
 
 # ---------- Tabata Core: 20 s Arbeit / 10 s Pause, 4 Blöcke × 8 Intervalle (zwei Übungen im Wechsel) ----------
@@ -609,7 +661,7 @@ for k, w in W_.items():
             if x["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['ex']}")
             if x.get("kbAlt") and x["kbAlt"]["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['kbAlt']['ex']}")
     if w["where"] != "Gym":
-        loud = [x["ex"] for b in w["blocks"] for x in b["items"] for _ in range(b.get("rounds", 1)) if x["ex"] in LOUD]
+        loud = [x["ex"] for b in w["blocks"] for x in b["items"] for _ in range(1 if b.get("superset") else b.get("rounds", 1)) if x["ex"] in LOUD]
         if len(loud) > MAX_LOUD_HOME: errors.append(f"{k}: zu viele laute Sprung-/Laufübungen {loud}")
         jumps = [y["ex"] for b in w["blocks"] for x in b["items"] for y in [x] + ([x["kbAlt"]] if x.get("kbAlt") else []) if y["ex"] in JUMPS]
         if jumps: errors.append(f"{k}: Sprünge zuhause {jumps}")
@@ -630,8 +682,8 @@ for k in E:  # Übungs-Animation aus ChatGPT (gifs/<id>.webp: 3 Phasen nebeneina
 if errors:
     print("\n".join(errors)); sys.exit(1)
 plan = {
-    "version": 5,
-    "remap": {"from": 4, "mods": REMAP2},
+    "version": 6,
+    "remaps": [{"from": 4, "to": 5, "mods": REMAP2}, {"from": 5, "to": 6, "mods": REMAP56}],
     "sizes": SIZES,
     "workouts": W_,
     "cats": CATS,

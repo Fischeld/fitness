@@ -294,6 +294,7 @@ function vProgress() {
     <div class="ovbtns"><button class="ovb" data-act="levels">📈 Level & Titel</button><button class="ovb" data-act="ranks">🏅 Rang-Übersicht</button></div>
     <div class="kpis"><div><b>🔥 ${st.cur}</b><span>Serie</span></div><div><b>${s.n}</b><span>Workouts</span></div><div><b>${hrs}</b><span>Stunden</span></div><div><b>${achDone}/${ACH.length}</b><span>Erfolge</span></div></div>
     <div class="streakbar">${Array.from({ length: st.wpw }, (_, i) => `<i class="${i < st.thisWeek ? 'on' : ''}"></i>`).join('')}<span class="tiny muted">${st.thisWeek >= st.wpw ? 'Wochenziel geschafft – Serie läuft weiter!' : `Diese Woche ${st.thisWeek}/${st.wpw} Einheiten für die Serie`}</span></div>
+    ${weightCard()}
     ${near.length ? `<div class="section"><h3>Gleich aufsteigen</h3><div class="card near">${near.map(x => {
       const bw = bestWorkouts(x.kind, x.k, 1)[0], per = bw ? bw.xp : 0, nW = per ? Math.max(1, Math.ceil(x.i.need / per)) : null;
       return `<div class="nr"><button class="grow nr-b" data-act="${x.kind}" data-k="${x.k}">${emblem(x.i.lv + 1, 34, 'ghost')}<div class="grow"><b>${esc(x.name)}</b><div class="tiny muted">noch ${nf(x.i.need)} XP bis <span style="color:${rankText(x.i.lv + 1)}">${rankName(x.i.lv + 1)}</span>${nW ? ` · ≈ ${nW} Workout${nW > 1 ? 's' : ''}` : ''}</div>${lvBar(x.i, rankColor(x.i.lv))}</div></button>
@@ -309,7 +310,6 @@ function vProgress() {
       <div class="r"><div class="e">🔥</div><div class="grow">Längste Wochen-Serie</div><b>${st.best}</b></div>
       <div class="r"><div class="e">✅</div><div class="grow">Komplett durchgezogen</div><b>${s.full}</b></div>
       <div class="r"><div class="e">🏐</div><div class="grow">Spielsport-Einheiten</div><b>${s.sport}</b></div></div>
-      <button class="card bwrow" data-act="bw-open">⚖️ Körpergewicht für Kraft-Ziele: <b>${bodyKg()} kg</b> <span class="muted">ändern ›</span></button>
       <p class="tiny muted" style="margin-top:10px">Körperteil-Ränge: Bis Bronze zählen XP, ab Silber zusätzlich eine Kraft-Bedingung (Gewicht, Wiederholungen oder Haltezeit). XP: 4 Sekunden echte Arbeit = 1 XP, komplett durchgezogen +15 %. Spielsport zählt mit. Alles bleibt auf deinem Gerät.</p></div>`;
   if (!data.seen) setTimeout(() => revealAll(s), 350);
   else { const ups = diffSeen(s); if (ups.ranks.length || ups.ach.length || ups.lv) setTimeout(() => celebrateSheet(ups, s), 300); }
@@ -613,19 +613,81 @@ function sessionPerf(ses) {
   if (st.prep) return '';
   return perfPanel(lastWorkStep(ses.idx), true);
 }
+/* ---------- Gewichtstracker: data.bwlog = [{ d: 'YYYY-MM-DD', kg }] – bleibt nur auf dem Gerät ---------- */
+const bwLog = () => (data.bwlog || []).slice().sort((a, b) => a.d < b.d ? -1 : 1);
+const fkg = v => (Math.round(v * 10) / 10).toLocaleString('de-AT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const dOf = s => new Date(s + 'T12:00:00');
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return dkey(d); };
+function bwAvg(log, upto, days = 7) { // gleitender Schnitt der letzten 7 Tage bis zum Datum
+  const from = new Date(dOf(upto)); from.setDate(from.getDate() - days + 1); const f = dkey(from);
+  const xs = log.filter(e => e.d >= f && e.d <= upto).map(e => e.kg); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+}
+function bwDelta(log, days) {
+  if (log.length < 2) return null;
+  const last = log[log.length - 1], ref = log.filter(e => e.d <= daysAgo(days)).pop() || log[0];
+  return ref === last ? null : last.kg - ref.kg;
+}
+const deltaTxt = v => v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fkg(Math.abs(v))} kg`;
+function bwChart(log, range, h = 150) {
+  const from = range === 'all' ? '' : daysAgo(range);
+  const pts = log.filter(e => e.d >= from);
+  if (pts.length < 2) return `<div class="bwempty muted small">${pts.length ? 'Ab dem zweiten Eintrag siehst du hier deinen Verlauf.' : 'Noch keine Einträge in diesem Zeitraum.'}</div>`;
+  const W = 320, pad = 26, t0 = +dOf(pts[0].d), t1 = Math.max(+dOf(pts[pts.length - 1].d), t0 + 864e5);
+  let lo = Math.min(...pts.map(p => p.kg)), hi = Math.max(...pts.map(p => p.kg));
+  if (hi - lo < 2) { const m = (hi + lo) / 2; lo = m - 1; hi = m + 1; }
+  const X = d => pad + (+dOf(d) - t0) / (t1 - t0) * (W - pad - 8), Y = v => 10 + (hi - v) / (hi - lo) * (h - 30);
+  const line = pts.map(p => `${X(p.d).toFixed(1)},${Y(p.kg).toFixed(1)}`).join(' ');
+  const avg = pts.map(p => [p.d, bwAvg(log, p.d)]).filter(a => a[1] != null).map(([d, v]) => `${X(d).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const fmtD = d => dOf(d).toLocaleDateString('de-AT', { day: 'numeric', month: 'short' });
+  return `<svg class="bwchart" viewBox="0 0 ${W} ${h}">
+    <defs><linearGradient id="bwg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".35"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${pad}" x2="${W - 8}" y1="${Y(hi)}" y2="${Y(hi)}" class="bwgrid"/><line x1="${pad}" x2="${W - 8}" y1="${Y(lo)}" y2="${Y(lo)}" class="bwgrid"/>
+    <text x="${pad - 4}" y="${Y(hi) + 4}" text-anchor="end" class="bwax">${Math.round(hi)}</text><text x="${pad - 4}" y="${Y(lo) + 4}" text-anchor="end" class="bwax">${Math.round(lo)}</text>
+    <polygon points="${X(pts[0].d)},${h - 20} ${line} ${X(pts[pts.length - 1].d)},${h - 20}" fill="url(#bwg)"/>
+    <polyline points="${line}" class="bwl"/>${avg ? `<polyline points="${avg}" class="bwavg"/>` : ''}
+    ${pts.length <= 60 ? pts.map(p => `<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="2.6" class="bwdot"/>`).join('') : ''}
+    <text x="${pad}" y="${h - 4}" class="bwax">${fmtD(pts[0].d)}</text><text x="${W - 8}" y="${h - 4}" text-anchor="end" class="bwax">${fmtD(pts[pts.length - 1].d)}</text></svg>`;
+}
+function weightCard() {
+  const log = bwLog(), last = log[log.length - 1], d30 = bwDelta(log, 30);
+  return `<button class="card bwcard" data-act="bw-open"><div class="bwtop"><span class="bwi">⚖️</span><div class="grow"><div class="tiny muted">Körpergewicht</div><b class="bwkg">${last ? fkg(last.kg) + ' kg' : 'Noch nichts eingetragen'}</b></div>
+    ${last ? `<div class="bwd"><b class="${d30 > 0 ? 'up' : d30 < 0 ? 'down' : ''}">${deltaTxt(d30)}</b><span class="tiny muted">30 Tage</span></div>` : '<span class="bwadd">+ Eintragen</span>'}</div>
+    ${log.length > 1 ? bwChart(log, 90, 90) : ''}</button>`;
+}
 function bwSheet() {
-  sheet(`<h2>Körpergewicht</h2><p class="muted small">Für Kraft-Ziele wie „Bankdrücken 1,6 × Körpergewicht“. Bleibt nur auf deinem Gerät.</p>
-    <div class="pfp"><div class="pfp-r"><button class="pfb" data-act="bw" data-d="-1">−</button><b class="pfv big">${bodyKg()} kg</b><button class="pfb" data-act="bw" data-d="1">+</button></div></div>
-    <button class="btn primary" data-act="close-layer">Fertig</button>`);
+  const log = bwLog(), last = log[log.length - 1], today = dkey(new Date()), todayE = log.find(e => e.d === today);
+  if (ui.bwIn == null) ui.bwIn = todayE ? todayE.kg : last ? last.kg : bodyKg();
+  const range = ui.bwRange || 90, avg7 = last ? bwAvg(log, last.d) : null;
+  const kgs = log.map(e => e.kg);
+  sheet(`<h2>Körpergewicht</h2><p class="muted small">Am besten morgens nach dem Aufstehen wiegen. Bleibt nur auf deinem Gerät und zählt auch für die Kraft-Ziele.</p>
+    <div class="pfp"><div class="pfp-r"><button class="pfb" data-act="bw" data-d="-0.1">−</button><label class="bwinp"><input id="bwin" type="number" inputmode="decimal" step="0.1" min="30" max="250" value="${ui.bwIn}"><span>kg</span></label><button class="pfb" data-act="bw" data-d="0.1">+</button></div></div>
+    <button class="btn primary" data-act="bw-save">${todayE ? 'Heutigen Eintrag ändern' : 'Für heute eintragen'}</button>
+    ${log.length ? `<div class="bwstats"><div><b>${fkg(last.kg)}</b><span>Aktuell</span></div><div><b>${avg7 != null ? fkg(avg7) : '–'}</b><span>Ø 7 Tage</span></div><div><b class="${bwDelta(log, 30) > 0 ? 'up' : bwDelta(log, 30) < 0 ? 'down' : ''}">${deltaTxt(bwDelta(log, 30))}</b><span>30 Tage</span></div><div><b>${deltaTxt(log.length > 1 ? last.kg - log[0].kg : null)}</b><span>seit Start</span></div></div>
+    <div class="bwrange">${[[30, '1 M'], [90, '3 M'], [365, '1 J'], ['all', 'Alles']].map(([v, l]) => `<button class="${String(range) === String(v) ? 'on' : ''}" data-act="bw-range" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="card">${bwChart(log, range)}<div class="tiny muted bwleg"><i class="l1"></i> Messung <i class="l2"></i> Ø 7 Tage · Tief ${fkg(Math.min(...kgs))} · Hoch ${fkg(Math.max(...kgs))}</div></div>
+    <h3 style="margin-top:16px">Einträge</h3><div class="card rows bwlist">${log.slice().reverse().slice(0, 30).map(e => `<div class="r"><div class="grow">${dOf(e.d).toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><b>${fkg(e.kg)} kg</b><button class="ebtn del" data-act="bw-del" data-d="${e.d}" aria-label="Löschen">✕</button></div>`).join('')}</div>` : ''}
+    <button class="link" data-act="close-layer">Schließen</button>`);
 }
 document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-act="pf"],[data-act="pf-save"],[data-act="pf-sheet-save"],[data-act="pf-del"],[data-act="perf"],[data-act="bw"],[data-act="bw-open"]');
+  const el = ev.target.closest('[data-act="pf"],[data-act="pf-save"],[data-act="pf-sheet-save"],[data-act="pf-del"],[data-act="perf"],[data-act="bw"],[data-act="bw-open"],[data-act="bw-save"],[data-act="bw-del"],[data-act="bw-range"]');
   if (!el) return;
   ev.stopPropagation();
   const a = el.dataset.act, inSheet = !!el.closest('#layer');
   if (a === 'perf') { ui.pf = null; perfSheet(el.dataset.ex); return; }
-  if (a === 'bw-open') { bwSheet(); return; }
-  if (a === 'bw') { data.settings.bw = Math.max(35, Math.min(200, bodyKg() + +el.dataset.d)); save(); bwSheet(); return; }
+  const inp = document.getElementById('bwin'); if (inp && inp.value) ui.bwIn = Math.round(+inp.value * 10) / 10;
+  if (a === 'bw-open') { ui.bwIn = null; bwSheet(); return; }
+  if (a === 'bw') { ui.bwIn = Math.max(30, Math.min(250, Math.round(((+ui.bwIn || bodyKg()) + +el.dataset.d) * 10) / 10)); bwSheet(); return; }
+  if (a === 'bw-range') { ui.bwRange = el.dataset.v === 'all' ? 'all' : +el.dataset.v; bwSheet(); return; }
+  if (a === 'bw-save') {
+    const kg = Math.round(+ui.bwIn * 10) / 10; if (!(kg >= 30 && kg <= 250)) { toast('Bitte ein Gewicht zwischen 30 und 250 kg eingeben.'); return; }
+    const today = dkey(new Date()); data.bwlog = (data.bwlog || []).filter(e => e.d !== today); data.bwlog.push({ d: today, kg });
+    const log = bwLog(); data.settings.bw = log[log.length - 1].kg; save(); toast(`${fkg(kg)} kg eingetragen`); bwSheet(); if (ui.tab === 'progress') render(); return;
+  }
+  if (a === 'bw-del') {
+    const old = data.bwlog || [], gone = old.find(e => e.d === el.dataset.d); data.bwlog = old.filter(e => e.d !== el.dataset.d);
+    const log = bwLog(); if (log.length) data.settings.bw = log[log.length - 1].kg; save(); bwSheet();
+    toast('Eintrag gelöscht', () => { data.bwlog.push(gone); const l = bwLog(); data.settings.bw = l[l.length - 1].kg; save(); bwSheet(); }); return;
+  }
   if (a === 'pf') {
     const f = el.dataset.f, d = +el.dataset.d, ex = ui.pf.ex;
     if (f === 'kg') ui.pf.kg = kgStep(ex, ui.pf.kg, d);
