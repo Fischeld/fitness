@@ -47,6 +47,7 @@ CATS = {
     "Kondition": {"color": "#f87171", "emoji": "🔥"},
     "Maximalkraft": {"color": "#60a5fa", "emoji": "🏋️"},
     "Komplett": {"color": "#a78bfa", "emoji": "★"},
+    "Tabata": {"color": "#f43f5e", "emoji": "⏱️"},
 }
 
 W_ = {}
@@ -382,7 +383,8 @@ def work_dur(x):
 
 
 def resolve(w, kb):
-    return [{**b, "items": [x for x in b["items"] if kb or not x.get("kbOnly")]} for b in w["blocks"]]
+    # kbAlt: mit Kettlebell wird die Übung durch ihre Kettlebell-Variante ersetzt
+    return [{**b, "items": [({**x["kbAlt"], "rest": x["kbAlt"].get("rest", x.get("rest"))} if kb and x.get("kbAlt") else x) for x in b["items"] if kb or not x.get("kbOnly")]} for b in w["blocks"]]
 
 
 def total_seconds(w, kb):
@@ -470,25 +472,154 @@ for k, w in W_.items():
                 if total_seconds(w, False) > before + 45: x["sets"] -= 1
     REMAP[k] = {o: (f"{n[0]}.{n[1]}" if n else None) for o, n in old_keys.items() if n != tuple(map(int, o.split(".")))}
 
+
+# ---------- Plan v5 (Dez. 2026): wenige Hauptübungen, dafür ausführlicher ----------
+# Hauptteil (ohne Aufwärmen): Small max. 3, Medium max. 5, Large 6–7. Cooldown bis zu 3 Dehn-Übungen.
+# Kettlebell-Zusätze werden zur Kettlebell-Variante (kbAlt) der Übung davor – ab dem KB-Datum wird getauscht statt ergänzt.
+WARM_BLOCKS = {"Aufwärmen", "Mobilisieren"}
+STRETCH = {"calfstretch", "hipflexor", "pecstretch", "childpose", "crossbody", "hip9090", "openbook", "toestretch", "deadhang", "catcow"}
+KEEP = {
+    "s-sprung": (["squattoe", "trxpistol", "tibraise"], ["calfstretch", "hipflexor"]),
+    "s-schulter": (["plyopush", "trxpowerrow", "klimmzugexp"], ["pecstretch", "crossbody"]),
+    "s-speed": (["quickfeet", "kneedrive", "skaterstep"], ["hipflexor", "calfstretch"]),
+    "s-huefte": (["glutebridge", "birddog", "deadbug"], ["hipflexor", "childpose"]),
+    "s-schulterhealth": (["bander", "trxfacepull", "pronetyw"], ["deadhang", "pecstretch"]),
+    "s-knie": (["spanishsquat", "stepdown", "tibraise"], ["calfstretch", "hipflexor"]),
+    "s-arme": (["chinup", "trxpress", "trxbiceps"], ["pecstretch", "crossbody"]),
+    "s-ruecken": (["klimmzug", "trxrow", "bandlateral"], ["deadhang", "childpose"]),
+    "s-core": (["hanglegraise", "hollow", "russiantwist"], ["childpose", "hipflexor"]),
+    "s-beine": (["bandsquat", "hipthrustbw", "trxlunge"], ["hipflexor", "calfstretch"]),
+    "s-cardio": (["stepburpee", "mountainclimber", "skaterstep"], ["calfstretch", "hipflexor"]),
+    "k-power": (["kbswing", "kbclean", "kbgoblet"], ["calfstretch", "hipflexor"]),
+    "k-schulter": (["kbtgu", "kbrow", "scappush"], ["pecstretch", "crossbody"]),
+    "k-huefte": (["kbdeadlift", "kbcossack", "copenhagen"], ["hipflexor", "childpose"]),
+    "k-oberkoerper": (["kbfloorpress", "kbrow", "kbcurl"], ["pecstretch", "crossbody"]),
+    "k-beine": (["kbgoblet", "kblunge", "kbswing"], ["hipflexor", "calfstretch"]),
+    "k-zirkel": (["kbswing", "kbgoblet", "kbrussian"], ["calfstretch", "hipflexor"]),
+    "mh-explosiv": (["squattoe", "explpush", "trxpowerrow", "trxpistol", "nordic"], ["calfstretch", "hipflexor"]),
+    "mh-oberkoerper": (["klimmzug", "trxpress", "trxrow", "trxtriceps", "trxfacepull"], ["pecstretch", "deadhang"]),
+    "mh-health": (["bander", "trxfacepull", "glutebridge", "copenhagen", "spanishsquat"], ["calfstretch", "hip9090", "pecstretch"]),
+    "mh-beine": (["bandsquat", "hipthrustbw", "trxlunge", "nordic", "hollow"], ["hipflexor", "calfstretch"]),
+    "m-sprung": (["depthjump", "boxjump", "backsquat", "hipthrust", "seatedcalf"], ["calfstretch", "hipflexor"]),
+    "m-schulter": (["medslam", "landminepp", "weightedpull", "facepull", "cableer"], ["pecstretch", "crossbody"]),
+    "m-maxkraft": (["trapdl", "legpress", "nordic", "backext", "pallof"], ["hipflexor", "calfstretch"]),
+    "m-brust": (["benchpress", "inclinedb", "ezcurl", "tricepspush", "facepull"], ["pecstretch", "crossbody"]),
+    "m-ruecken": (["latpull", "chestrow", "row", "lateralraise", "reversefly"], ["deadhang", "childpose"]),
+    "m-sprint": (["sprint", "bounding", "sledpush", "airbike", "abwheel"], ["hipflexor", "calfstretch"]),
+    "l-athletik": (["boxjump", "sprint", "backsquat", "nordic", "weightedpull", "landminepp", "facepull"], ["zone2", "hipflexor", "pecstretch"]),
+    "l-looks": (["benchpress", "latpull", "chestrow", "lateralraise", "trapdl", "hipthrust", "ezcurl"], ["zone2", "hipflexor", "pecstretch"]),
+}
+STRETCH_DEF = {"calfstretch": dict(time=30, side=True), "hipflexor": dict(time=30, side=True), "pecstretch": dict(time=40), "childpose": dict(time=45),
+               "crossbody": dict(time=30, side=True), "hip9090": dict(reps=6), "deadhang": dict(time=30), "zone2": dict(time=600)}
+REMAP2 = {}
+for k, (main, cool) in KEEP.items():
+    w = W_[k]
+    before = total_seconds(w, False)
+    old_keys, blocks, cool_items, found = {}, [], [], set()
+    for bi, b in enumerate(w["blocks"]):
+        items, last = [], None
+        for ii, x in enumerate(b["items"]):
+            key = f"{bi}.{ii}"
+            if x.get("kbOnly"):
+                if last is not None and not last.get("kbAlt"):
+                    last["kbAlt"] = {kk: vv for kk, vv in x.items() if kk != "kbOnly"}
+                    old_keys[key] = old_keys.get(f"{bi}.{ii-1}")
+                else: old_keys[key] = None
+                continue
+            last = None
+            if b["name"] in WARM_BLOCKS:
+                old_keys[key] = ("w", len(blocks), len(items)); x = dict(x); items.append(x); last = x; continue
+            if x["ex"] in main and x["ex"] not in found:
+                found.add(x["ex"]); x = dict(x); old_keys[key] = ("m", len(blocks), len(items)); items.append(x); last = x; continue
+            if x["ex"] in cool and x["ex"] not in {c["ex"] for c in cool_items}:
+                x = dict(x); old_keys[key] = ("c", 0, len(cool_items)); cool_items.append(x); continue
+            old_keys[key] = None
+        if items: blocks.append({**b, "items": items})
+    missing = [m for m in main if m not in found]
+    if missing: errors.append(f"{k}: Hauptübung fehlt {missing}")
+    for c in cool:
+        if c not in {x["ex"] for x in cool_items}:
+            cool_items.append({"ex": c, "sets": 1, **STRETCH_DEF.get(c, dict(time=30)), "rest": 5})
+    for x in cool_items: x["sets"] = 1; x["rest"] = 5
+    blocks.append({"name": "Cooldown", "items": cool_items})
+    w["blocks"] = blocks
+    nb = len(blocks) - 1
+    # Zeit auffüllen: erst Sätze (max. 4), dann Pausen, dann Wiederholungen/Zeit – bis die alte Dauer erreicht ist
+    mains = [x for b in blocks[:-1] if b["name"] not in WARM_BLOCKS for x in b["items"]]
+    circuits = [b for b in blocks[:-1] if b.get("rounds", 1) > 1]
+    gym = k.split("-")[0] in ("m", "l")
+    orig = {id(x): (x.get("reps"), x.get("time")) for x in mains}
+    def fits(): return total_seconds(w, False) <= before + 30
+    for _ in range(8):
+        changed = False
+        for b in circuits:
+            b["rounds"] += 1
+            if fits(): changed = True
+            else: b["rounds"] -= 1
+        for x in mains:
+            if any(x in b["items"] for b in circuits): continue
+            if x["sets"] < 4:
+                x["sets"] += 1
+                if fits(): changed = True
+                else: x["sets"] -= 1
+        for x in mains:
+            if x.get("rest", 0) < (120 if gym else 75):
+                x["rest"] = x.get("rest", 0) + 15
+                if fits(): changed = True
+                else: x["rest"] -= 15
+        for x in mains:
+            r0, t0 = orig[id(x)]
+            if r0 and r0 >= 8 and x["reps"] < min(15, r0 + 4):
+                x["reps"] += 2
+                if fits(): changed = True
+                else: x["reps"] -= 2
+            elif t0 and not r0 and t0 <= 45 and x["time"] < t0 + 15:
+                x["time"] += 5
+                if fits(): changed = True
+                else: x["time"] -= 5
+        if not changed: break
+    for x in mains:
+        if x.get("kbAlt"): x["kbAlt"]["sets"] = x["sets"]; x["kbAlt"]["rest"] = x.get("rest")
+    def nk(v): return None if v is None else (f"{nb}.{v[2]}" if v[0] == "c" else f"{v[1]}.{v[2]}")
+    REMAP2[k] = {o: nk(v) for o, v in old_keys.items() if nk(v) != o}
+
+# ---------- Tabata Core: 20 s Arbeit / 10 s Pause, 4 Blöcke × 8 Intervalle (zwei Übungen im Wechsel) ----------
+def TB(name, a, b): return B(name, it(a, time=20, rest=10), it(b, time=20, rest=10), rounds=4)
+W_["t-core"] = W("Tabata", "Core vorne",
+  "Klassisches Tabata für den Bauch: 20 Sekunden Vollgas, 10 Sekunden Pause, 8 Intervalle pro Block. Ohne Sprünge.",
+  B("Aufwärmen", it("catcow", time=30, rest=5), it("deadbug", time=40, rest=5), it("plank", time=30, rest=15)),
+  TB("Tabata 1", "mountainclimber", "hollow"), TB("Tabata 2", "bicycle", "reversecrunch"),
+  TB("Tabata 3", "shouldertap", "deadbug"), TB("Tabata 4", "russiantwist", "plank"),
+  B("Cooldown", it("childpose", time=45, rest=5), it("hipflexor", time=30, side=True, rest=5), it("catcow", time=30, rest=0)))
+W_["t-core2"] = W("Tabata", "Core seitlich & Rotation",
+  "Tabata mit Fokus auf schräge Bauchmuskeln und Rumpfstabilität: 20/10, 8 Intervalle pro Block.",
+  B("Aufwärmen", it("catcow", time=30, rest=5), it("birddog", time=40, rest=5), it("deadbug", time=30, rest=15)),
+  TB("Tabata 1", "russiantwist", "mountainclimber"), TB("Tabata 2", "bicycle", "hollow"),
+  TB("Tabata 3", "shouldertap", "reversecrunch"), TB("Tabata 4", "deadbug", "plank"),
+  B("Cooldown", it("childpose", time=45, rest=5), it("hipflexor", time=30, side=True, rest=5), it("catcow", time=30, rest=0)))
+WORKOUT_AREAS["t-core"] = "CX"; WORKOUT_AREAS["t-core2"] = "CX"
+for k in ("t-core", "t-core2"): W_[k]["areas"] = [_A[c] for c in WORKOUT_AREAS[k]]
+SIZES["T"] = {"label": "Tabata Core", "duration": "20 Min", "where": "Überall", "workouts": ["t-core", "t-core2"]}
+
 for k, w in W_.items():
-    w["where"] = {"x": "Überall", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
-    has_kb = any(x.get("kbOnly") for b in w["blocks"] for x in b["items"])
+    w["where"] = {"x": "Überall", "t": "Überall", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
+    has_kb = any(x.get("kbOnly") or x.get("kbAlt") for b in w["blocks"] for x in b["items"])
     for b in w["blocks"]:
         for x in b["items"]:
             if x["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['ex']}")
+            if x.get("kbAlt") and x["kbAlt"]["ex"] not in E: errors.append(f"{k}: unbekannte Übung {x['kbAlt']['ex']}")
     if w["where"] != "Gym":
         loud = [x["ex"] for b in w["blocks"] for x in b["items"] for _ in range(b.get("rounds", 1)) if x["ex"] in LOUD]
         if len(loud) > MAX_LOUD_HOME: errors.append(f"{k}: zu viele laute Sprung-/Laufübungen {loud}")
-        jumps = [x["ex"] for b in w["blocks"] for x in b["items"] if x["ex"] in JUMPS]
+        jumps = [y["ex"] for b in w["blocks"] for x in b["items"] for y in [x] + ([x["kbAlt"]] if x.get("kbAlt") else []) if y["ex"] in JUMPS]
         if jumps: errors.append(f"{k}: Sprünge zuhause {jumps}")
     w["minutes"] = math.floor(total_seconds(w, False) / 60 + 0.5)
     if has_kb: w["minutesKB"] = math.floor(total_seconds(w, True) / 60 + 0.5)
-    elif w["where"] != "Gym" and not k.startswith("k-"): errors.append(f"{k}: keine Kettlebell-Übung")
     print(f"{k:18} {w['title']:45} {w['minutes']:4} Min" + (f"  (KB {w['minutesKB']})" if has_kb else ""))
 if errors:
     print("\n".join(errors)); sys.exit(1)
 
-used = {x["ex"] for w in W_.values() for b in w["blocks"] for x in b["items"]}
+used = {y["ex"] for w in W_.values() for b in w["blocks"] for x in b["items"] for y in [x] + ([x["kbAlt"]] if x.get("kbAlt") else [])}
 import stats_map
 for k in used:
     if k not in stats_map.MAP: errors.append(f"{k}: keine Körperteile/Fähigkeiten in stats_map.py")
@@ -496,8 +627,8 @@ for k in used:
 if errors:
     print("\n".join(errors)); sys.exit(1)
 plan = {
-    "version": 4,
-    "remap": {"from": 3, "mods": REMAP},
+    "version": 5,
+    "remap": {"from": 4, "mods": REMAP2},
     "sizes": SIZES,
     "workouts": W_,
     "cats": CATS,

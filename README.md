@@ -43,3 +43,9 @@ Körperteil-Ränge: bis Bronze zählen nur XP, ab Silber braucht jeder Aufstieg 
 - Im Workout erscheint bei messbaren Übungen „Satz eintragen“ (Gewicht + Wiederholungen; Gym in 2,5-kg-Schritten, Kettlebell in Standardgrößen, Körpergewicht optional mit Zusatzgewicht).
 - Von Hand: Übung → „📈 Leistung eintragen“ oder im Körperteil-Detail bei jeder Bedingung „Eintragen“ (auch Haltezeiten).
 - 1RM wird geschätzt: kg × (1 + Wdh./30). Körpergewicht (Standard 75 kg) unter Stats änderbar, nur lokal gespeichert.
+
+## Plan v5 (Dez. 2026)
+Hauptteil ohne Aufwärmen: Small max. 3, Medium max. 5, Large 6–7 Übungen, dazu bis zu 3 Cooldown-Dehnungen. Die Hauptübungen haben dafür mehr Sätze, längere Pausen bzw. etwas mehr Wiederholungen (gleiche Dauer). Kettlebell-Varianten ersetzen ab dem KB-Datum die Übung (`kbAlt`) statt zusätzlich dazuzukommen. Neue Workout-Art **Tabata Core** (20 s / 10 s, 4 Blöcke × 8 Intervalle, ohne Sprünge).
+
+## Stimmen
+Unter Aktivität → Stimme: eingebaute Kerstin-Aufnahme oder jede deutsche Systemstimme. Ist eine Premium-/erweiterte Stimme installiert (iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch), wird sie automatisch genommen.

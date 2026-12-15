@@ -16,7 +16,7 @@ const ATTRS = [
 ];
 const MU_NAME = Object.fromEntries(MUSCLES.map(m => [m[0], m[1]]));
 const AT_NAME = Object.fromEntries(ATTRS.map(a => [a[0], a[1]]));
-const CAT_ATTR = { Explosivkraft: 'explo', Maximalkraft: 'max', Looks: 'hyper', Kondition: 'kondi', BodyHealth: 'prehab' };
+const CAT_ATTR = { Explosivkraft: 'explo', Maximalkraft: 'max', Looks: 'hyper', Kondition: 'kondi', BodyHealth: 'prehab', Tabata: 'kondi' };
 const SPORT_XP = {
   Volleyball: { sec: 1500, mu: { waden: 3, quad: 2, po: 2, schulter: 2, rotator: 1, bauch: 1, seite: 1, fuss: 1, unterarm: 1 }, at: { explo: 3, speed: 2, kondi: 2, stabil: 1 } },
   Tennis: { sec: 1500, mu: { waden: 2, quad: 2, seite: 2, schulter: 2, unterarm: 2, rotator: 1, fuss: 1 }, at: { speed: 3, kondi: 2, explo: 1, stabil: 1 } },
@@ -279,6 +279,7 @@ function nearRanks(s, n = 3) {
   return all.filter(x => !x.i.maxed && x.i.lv > 0).sort((a, b) => a.i.need - b.i.need).slice(0, n);
 }
 
+function workoutXp(wid) { const secs = workSecs(wid, hasKB()); let x = 0; for (const id in secs) x += secs[id]; return x * XP_PER_SEC * FULL_BONUS; }
 /* ---------- Stats-Seite (ersetzt „Fortschritt“) ---------- */
 function vProgress() {
   const s = computeStats(), pl = s.pl, st = s.streak;

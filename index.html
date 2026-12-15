@@ -271,6 +271,33 @@
   .gall summary { font-weight: 700; font-size: 14px; cursor: pointer; }
   .gall-r { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
   .bwrow { display: block; width: 100%; text-align: left; margin-top: 10px; font-size: 15px; }
+  :root { --T: #f43f5e; }
+  .home-top { align-items: flex-start; }
+  .lvbadge { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 4px 12px 4px 4px; flex: none; }
+  .lvbadge span { display: flex; flex-direction: column; line-height: 1.1; }
+  .lvbadge b { font-size: 13px; font-weight: 900; }
+  .lvbadge i { font-style: normal; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .homehero { display: flex; gap: 14px; align-items: center; margin-top: 4px; padding: 14px 16px; border-radius: 22px; background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, #ff9f5d 20%, var(--card)), var(--card) 65%); }
+  .lvring.sm { width: 56px; height: 56px; }
+  .lvring.sm b { font-size: 22px; }
+  .size { position: relative; overflow: hidden; background: linear-gradient(105deg, color-mix(in srgb, var(--c) 16%, var(--card)), var(--card) 55%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+  .size .badge { box-shadow: 0 6px 18px color-mix(in srgb, var(--c) 45%, transparent); }
+  .xpest { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 900; color: #ffb35d; }
+  .size.sz-T { background: linear-gradient(105deg, color-mix(in srgb, var(--T) 26%, var(--card)), color-mix(in srgb, #fb923c 10%, var(--card)) 70%); }
+  .prevhero { margin-top: 6px; padding: 16px; border-radius: 22px; background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c) 24%, var(--card)), var(--card) 65%); }
+  .prevhero .goal { margin-top: 12px; background: color-mix(in srgb, var(--bg) 40%, transparent); }
+  .pchips2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pchips2 span { background: color-mix(in srgb, var(--bg) 45%, transparent); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 700; }
+  .pchips2 .xp { color: #ffb35d; }
+  .blk h3 { display: flex; align-items: center; gap: 8px; }
+  .blk h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .exrow { box-shadow: inset 0 0 0 1px var(--line); }
+  .card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); }
+  .tcard.steptimer.work { box-shadow: 0 0 0 1px color-mix(in srgb, var(--work) 40%, transparent), 0 8px 30px color-mix(in srgb, var(--work) 18%, transparent); }
+  .tcard.steptimer.rest { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rest) 40%, transparent), 0 8px 30px color-mix(in srgb, var(--rest) 18%, transparent); }
+  .vrow { width: 100%; text-align: left; }
+  .vrow.on .e { background: var(--accent); color: var(--on-accent); }
+  .vtest { width: 36px; height: 36px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-size: 14px; flex: none; }
   .emb.dim { opacity: .45; filter: grayscale(.6); }
   .ovbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .ovb { background: var(--card); border-radius: 14px; padding: 12px 8px; font-weight: 700; font-size: 14.5px; text-align: center; }
@@ -418,7 +445,7 @@ const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 36
 const catOf = w => (plan.cats || {})[w.cat] || { color: 'var(--muted)', emoji: '•' };
 const kbFrom = () => plan.equipment && plan.equipment.kb ? plan.equipment.kb.from : null;
 const hasKB = (d = noon()) => !!kbFrom() && dkey(d) >= kbFrom();
-const hasKbItems = w => w.blocks.some(b => b.items.some(x => x.kbOnly));
+const hasKbItems = w => w.blocks.some(b => b.items.some(x => x.kbOnly || x.kbAlt));
 const kbDateText = () => { const d = new Date(kbFrom() + 'T12:00:00'); return `${d.getDate()}. ${MON_S[d.getMonth()]}`; };
 const minutesOf = w => hasKB() && w.minutesKB ? w.minutesKB : w.minutes;
 const stepAmount = st => st.reps && !st.timed ? `${st.reps} Wdh.${st.perSide ? ' pro Seite' : ''}` : st.time >= 60 ? `${Math.round(st.time / 60)} Min` : `${st.time} s`;
@@ -499,7 +526,7 @@ function workDur(x) {
   const n = x.reps * (x.side ? 2 : 1);
   return Math.max(t.min, Math.ceil((n * t.perRep + t.setup) / 5) * 5);
 }
-/* Kettlebell-Übungen (kbOnly) kommen ab dem Kettlebell-Datum zusätzlich dazu, nichts wird ersetzt */
+/* Ab dem Kettlebell-Datum wird eine Übung mit kbAlt durch ihre Kettlebell-Variante ersetzt (gleiche Sätze) */
 /* Eigene Anpassungen (getauscht/gelöscht) pro Workout: data.mods[wid] = { 'Block.Übung': neue Übung | null } */
 const modsOf = wid => (wid && data.mods && data.mods[wid]) || {};
 function blocksOf(w, kb, wid) {
@@ -507,7 +534,7 @@ function blocksOf(w, kb, wid) {
   return w.blocks.map((b, bi) => ({ ...b, items: b.items.map((x, ii) => {
     const key = bi + '.' + ii;
     if (key in m) return m[key] ? { ...m[key], key, kbOnly: x.kbOnly, swapped: true } : null;
-    return { ...x, key };
+    return kb && x.kbAlt ? { ...x.kbAlt, sets: x.sets, rest: x.rest, key, kbEx: true } : { ...x, key };
   }).filter(x => x && (kb || !x.kbOnly)).map(x => x.kbOnly || x.kbEx ? { ...x, isKB: true } : x) })).filter(b => b.items.length);
 }
 function buildSteps(wid, kb, raw) {
@@ -585,6 +612,11 @@ function say(parts) {
   if (!data.settings.voice) return;
   parts = [].concat(parts).filter(Boolean);
   stopVoice();
+  const sv = sysVoice();
+  if (sv) {
+    try { const u = new SpeechSynthesisUtterance(parts.join(' ')); u.voice = sv; u.lang = sv.lang; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
+    return;
+  }
   if (voice.buf && audio && parts.every(x => voice.map[x])) {
     let t = audio.currentTime + 0.05;
     for (const x of parts) {
@@ -600,6 +632,28 @@ function say(parts) {
     const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('de')); if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) {}
+}
+/* Stimmen: eingebaute Kerstin-Aufnahme oder eine (natürliche) Systemstimme des Geräts, z. B. „Anna (Premium)“ am iPhone */
+function deVoices() {
+  if (!window.speechSynthesis) return [];
+  const q = v => /premium/i.test(v.name) ? 3 : /enhanced|erweitert|verbessert|neural|natural/i.test(v.name) ? 2 : /google|siri/i.test(v.name) ? 1 : 0;
+  return speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)).map(v => ({ v, q: q(v) })).sort((a, b) => b.q - a.q || a.v.name.localeCompare(b.v.name));
+}
+function sysVoice() {
+  const name = data.settings.voiceName;
+  const list = deVoices();
+  if (name === undefined) { const best = list[0]; return best && best.q >= 2 ? best.v : null; } // automatisch: nur wenn eine wirklich gute Stimme da ist
+  if (!name) return null;
+  const f = list.find(x => x.v.name === name); return f ? f.v : null;
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (ui.tab === 'stats' && ui.view === 'home') render(); };
+function voiceSection() {
+  const list = deVoices(), cur = sysVoice(), auto = data.settings.voiceName === undefined;
+  const row = (name, label, sub, on) => `<button class="r vrow ${on ? 'on' : ''}" data-act="voicepick" data-name="${esc(name)}"><div class="e">${on ? '●' : '○'}</div><div class="grow"><div>${esc(label)}</div><div class="muted small">${esc(sub)}</div></div><span class="vtest" data-act="voicetest" data-name="${esc(name)}">▶</span></button>`;
+  return `<div class="section"><h3>Stimme</h3><div class="card rows">
+    ${row('', 'Kerstin (eingebaut)', 'Aufgenommene Sätze, funktioniert offline', !cur)}
+    ${list.map(({ v, q }) => row(v.name, v.name, q >= 3 ? '⭐ Premium – sehr natürlich' : q === 2 ? 'Erweitert – natürlich' : 'Standard-Systemstimme', cur && cur.name === v.name)).join('')}
+  </div><p class="muted small" style="margin-top:8px">${auto && cur ? 'Automatisch gewählt: die beste Stimme auf deinem Gerät. ' : ''}Natürlichere Stimmen am iPhone: <b>Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch</b> → z. B. „Anna (Premium)“ oder „Helena (Premium)“ laden. Danach erscheint sie hier.</p></div>`;
 }
 const speakTime = s => s >= 60 ? `${Math.round(s / 60)} ${s >= 120 ? 'Minuten' : 'Minute'}` : `${s} Sekunden`;
 function announceParts(st, nx) {
@@ -714,24 +768,27 @@ function tickBtn(k, sport, disabled) {
 
 function vHome() {
   const t = noon(), k = dkey(t), workouts = logsOn(k).filter(l => !isOther(l));
-  const sportsToday = scheduleOf(t);
-  let html = `<div class="top"><div class="muted">${WD[t.getDay()]}, ${t.getDate()}. ${MONTHS[t.getMonth()]}</div></div>`;
+  const sportsToday = scheduleOf(t), st = computeStats(), pl = st.pl;
+  const todayXp = logsOn(k).reduce((a, l) => a + logXp(l).total, 0);
+  let html = `<div class="top home-top"><div><div class="muted small">${WD[t.getDay()]}, ${t.getDate()}. ${MONTHS[t.getMonth()]}</div><h1>${workouts.length ? 'Heute geschafft.' : 'Was geht heute?'}</h1></div>
+    <button class="lvbadge" data-tab="progress">${titleImg(titleIdx(pl.lv), 34)}<span><b>LV ${pl.lv}</b><i>${esc(titleOf(pl.lv))}</i></span></button></div>
+    <div class="homehero"><div class="hh-l"><div class="lvring sm" style="--f:${pl.frac}"><b>${pl.lv}</b></div></div>
+      <div class="grow"><div class="small"><b>${todayXp ? `+${nf(todayXp)} XP heute` : sportsToday.length ? 'Heute ist Spieltraining' : 'Ein kleines Workout reicht.'}</b></div>
+      ${lvBar(pl, 'linear-gradient(90deg,#ffd75e,#ff5d8f)')}<div class="tiny muted">noch ${nf(pl.need)} XP bis Level ${pl.lv + 1} · 🔥 ${st.streak.cur} Wochen-Serie</div></div></div>`;
   if (workouts.length) {
     const l = workouts[workouts.length - 1];
-    html += `<h1>Heute geschafft.</h1><div class="done-card"><div style="font-size:26px">✓</div><div>${esc(entryLabel(l))}<span>${esc(entryTitle(l))}</span></div></div>`;
-  } else {
-    html += `<h1>Was geht heute?</h1><p class="muted" style="margin:6px 0 0">${sportsToday.length ? 'Heute ist Spieltraining. Ein Mini reicht als Ergänzung.' : 'Ein kleines Workout reicht.'}</p>`;
+    html += `<div class="done-card"><div style="font-size:26px">✓</div><div>${esc(entryLabel(l))}<span>${esc(entryTitle(l))}</span></div></div>`;
   }
   if (sportsToday.length) {
-    html += sportsToday.map(sp => `<div class="sport-today"><div class="e">${plan.sports[sp]}</div><div class="grow"><b>${esc(sp)}</b><div class="muted small">Heute im Plan</div></div>${tickBtn(k, sp).replace(`${plan.sports[sp]} ${esc(sp)}`, attended(k, sp) ? 'Dabei' : 'War dabei')}</div>`).join('');
+    html += sportsToday.map(sp => `<div class="sport-today"><div class="e">${plan.sports[sp]}</div><div class="grow"><b>${esc(sp)}</b><div class="muted small">Heute im Plan · +${nf((SPORT_XP[sp] || SPORT_XP.Sonstiges).sec * XP_PER_SEC)} XP</div></div>${tickBtn(k, sp).replace(`${plan.sports[sp]} ${esc(sp)}`, attended(k, sp) ? 'Dabei' : 'War dabei')}</div>`).join('');
   }
-  html += `<div class="cards">${SIZES.map(sz => {
-    const s = plan.sizes[sz];
-    const dw = plan.workouts[defaultWorkout(sz)];
-    const sub = `${catOf(dw).emoji} ${esc(dw.title)}${MODES[sz] ? ` · ${whereLabel(sz)}` : ''}`;
-    return `<button class="size ${workouts.length ? 'dim' : ''}" data-size="${sz}"><div class="badge" style="background:${color(sz)}">${sz}</div>
-      <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)}</span></b><span class="muted small">${sub}</span></div><div class="chev">›</div></button>`;
-  }).join('')}</div>
+  const card = sz => {
+    const s = plan.sizes[sz], dw = plan.workouts[defaultWorkout(sz)], cat = catOf(dw);
+    return `<button class="size sz-${sz} ${workouts.length ? 'dim' : ''}" data-size="${sz}" style="--c:${color(sz)}"><div class="badge" style="background:${color(sz)}">${sz === 'T' ? '⏱' : sz}</div>
+      <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)}</span></b><span class="muted small">${cat.emoji} ${esc(dw.title)}${MODES[sz] ? ` · ${whereLabel(sz)}` : ''}</span>
+      <span class="xpest">+≈ ${nf(workoutXp(defaultWorkout(sz)))} XP</span></div><div class="chev">›</div></button>`;
+  };
+  html += `<div class="cards">${SIZES.map(card).join('')}${plan.sizes.T ? card('T') : ''}</div>
   <div class="extras"><button class="chip" data-act="mini">⚡ Nur 5 Min</button><button class="chip" data-act="other">+ Anderes Training</button></div>`;
   $app.innerHTML = html;
 }
@@ -756,6 +813,7 @@ function appearances() {
   const kbList = (plan.sizes.S && plan.sizes.S.kb) || [];
   for (const [wid, v] of Object.entries(plan.workouts)) v.blocks.forEach(b => b.items.forEach(x => {
     if (plan.exercises[x.ex]) apps.push({ ex: x.ex, item: x, wid, v, block: b.name, kb: !!x.kbOnly || kbList.includes(wid) });
+    if (x.kbAlt && plan.exercises[x.kbAlt.ex]) apps.push({ ex: x.kbAlt.ex, item: x.kbAlt, wid, v, block: b.name, kb: true });
   }));
   return apps;
 }
@@ -822,11 +880,11 @@ function vPreview() {
   $app.innerHTML = `<div class="top"><button class="icon-btn" data-go="home" aria-label="Zurück">${icon.back}</button><span class="pill" style="background:${color(sz)}">${esc(s.label)} · ${esc(s.duration)}</span><div style="width:44px"></div></div>
     ${MODES[sz] ? `<div class="seg">${MODES[sz].map(([k, n]) => `<button data-act="where" data-where="${k}" class="${whereOf(sz) === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     ${sz === 'S' && whereOf('S') === 'kb' && !kb ? `<p class="note">🔔 Für diese Workouts brauchst du die Kettlebells (ab ${kbDateText()}).</p>` : ''}
-    <span class="catpill" style="background:color-mix(in srgb, ${cat.color} 18%, transparent);color:${cat.color}">${cat.emoji} ${esc(w.cat)}</span>
-    <h1 style="margin-top:8px">${esc(w.title)}</h1>
-    <p class="muted" style="margin:4px 0 0">ca. ${mins} Min${changed && mins !== orig ? ` <s>${orig}</s>` : ''} · ${esc(w.where)} · ${n} Übungen</p>
-    <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div>
-    ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} kommen hier automatisch Kettlebell-Übungen als Zusatz dazu.</p>` : ''}
+    <div class="prevhero" style="--c:${cat.color}"><span class="catpill" style="background:color-mix(in srgb, ${cat.color} 22%, transparent);color:${cat.color}">${cat.emoji} ${esc(w.cat)}</span>
+    <h1 style="margin-top:8px">${esc(w.focus || w.title)}</h1>
+    <div class="pchips2"><span>⏱ ca. ${mins} Min${changed && mins !== orig ? ` <s>${orig}</s>` : ''}</span><span>📍 ${esc(w.where)}</span><span>💪 ${blocks.filter(b => !/Aufwärmen|Mobilisieren|Cooldown/.test(b.name)).reduce((a, b) => a + b.items.length, 0)} Hauptübungen</span><span class="xp">+≈ ${nf(workoutXp(ui.wid))} XP</span></div>
+    <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div></div>
+    ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} werden hier Übungen automatisch durch ihre Kettlebell-Variante ersetzt.</p>` : ''}
     ${editBar(changed)}
     ${blocks.map(b => `<section class="blk"><h3>${esc(b.name)}</h3>${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
     <button class="link" data-act="choose">Anderes Workout wählen</button>
@@ -912,6 +970,7 @@ function vStats() {
       return `<div class="r"><div class="e" style="background:${color(l.size)}">${esc(entryMark(l))}</div><div class="grow"><div>${esc(isOther(l) ? l.act : entryTitle(l))}${l.partial ? ' <span class="muted small">(teilweise)</span>' : ''}</div>
         <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}. · ${isOther(l) ? (isSport(l) ? 'Spielsport' : 'Training') : `${esc(entryLabel(l))} · ${l.min} Min`}</div></div></div>`;
     }).join('')}</div>` : '<p class="muted">Noch nichts in diesem Zeitraum. Das erste Training ist das wichtigste.</p>'}</div>
+    ${voiceSection()}
     <div class="section"><h3>Daten (nur auf diesem Gerät)</h3>
       <button class="btn" data-act="export">Backup exportieren</button>
       <label class="btn" for="imp" style="margin-top:10px">Backup importieren</label><input type="file" id="imp" accept="application/json,.json" hidden>
@@ -1040,6 +1099,8 @@ document.addEventListener('click', ev => {
       if (data.session) { ensureSteps(); const old = { steps, st: steps[data.session.idx] }; delete data.mods[wid]; remap(data.session, old); } else delete data.mods[wid];
       save(); render(); toast('Original wiederhergestellt', () => { data.mods[wid] = before; save(); render(); }); break;
     }
+    case 'voicepick': data.settings.voiceName = el.dataset.name; save(); unlockAudio(); if (!el.dataset.name) loadVoice(); render(); say(['Hallo, ich bin deine Stimme fürs Training.']); break;
+    case 'voicetest': { ev.stopPropagation(); const old = data.settings.voiceName; data.settings.voiceName = el.dataset.name; unlockAudio(); if (!el.dataset.name) loadVoice().then(() => { const o = data.settings.voiceName; data.settings.voiceName = ''; say(['Gut gemacht.']); data.settings.voiceName = o; }); else say(['Als Nächstes: Kniebeuge. Zehn Wiederholungen.']); data.settings.voiceName = old; break; }
     case 'export': exportData(); break;
     case 'reset': sheet(`<h2>Alle Daten löschen?</h2><p class="muted">Dein Verlauf wird von diesem Gerät entfernt.</p>
       <button class="btn primary" data-act="close-layer">Abbrechen</button><button class="btn" data-act="reset-yes">Löschen</button>`); break;
