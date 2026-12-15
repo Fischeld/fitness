@@ -32,12 +32,12 @@ const RANKS = [
 ];
 const DIV = ['III', 'II', 'I'];
 const MAX_LV = RANKS.length * 3; // 24
-const TITLES = [[1, 'Rookie'], [5, 'Aufsteiger'], [10, 'Athlet'], [20, 'Kämpfer'], [30, 'Krieger'], [45, 'Elite'], [60, 'Titan'], [80, 'Herkules'], [100, 'Olymp']];
+const TITLES = [[1, 'Rookie'], [4, 'Aufsteiger'], [8, 'Athlet'], [13, 'Kämpfer'], [19, 'Krieger'], [26, 'Gladiator'], [34, 'Elite'], [43, 'Champion'], [53, 'Titan'], [64, 'Koloss'], [76, 'Herkules'], [90, 'Olymp']];
 
 /* ---------- Stufen ---------- */
 const cumMu = L => Math.round(20 * L ** 2.1);   // Körperteile
 const cumAt = L => Math.round(30 * L ** 2.1);   // Fähigkeiten
-const cumPl = L => Math.round(80 * L ** 1.7);   // Gesamt-Level (ohne Obergrenze)
+const cumPl = L => Math.round(245 * L ** 1.3);  // Gesamt-Level (ohne Obergrenze): gleichmäßiger – Anfang nicht zu leicht, Ende nicht zu hart
 function lvInfo(xp, cum, max = MAX_LV) {
   let L = 0;
   while (L < max && xp >= cum(L + 1)) L++;
