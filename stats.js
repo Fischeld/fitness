@@ -29,16 +29,16 @@ const FULL_BONUS = 1.15;          // Workout komplett durchgezogen: +15 %
 const RANKS = [
   ['Eisen', '#a3acb8', '#5d6570'], ['Bronze', '#e0995a', '#8a4b1c'], ['Silber', '#e6ebf2', '#8a94a3'], ['Gold', '#ffd75e', '#c48a0e'],
   ['Platin', '#6ff0da', '#178a7c'], ['Diamant', '#8fd3ff', '#2b6fd6'], ['Meister', '#d6a2ff', '#7b2fd0'], ['Legende', '#ff8a8a', '#d1173a'],
-  ['Valhalla', '#ffe9a8', '#3a7bd5'],
+  ['Valhalla', '#ffe9a8', '#3a7bd5'], ['Nachfolger des Zeus', '#fff6c8', '#d4a017'],
 ];
 const DIV = ['III', 'II', 'I'];
-const MAX_LV = RANKS.length * 3; // 27
+const MAX_LV = RANKS.length * 3; // 30
 const TITLES = [[1, 'Rookie'], [4, 'Aufsteiger'], [8, 'Athlet'], [13, 'Kämpfer'], [19, 'Krieger'], [26, 'Gladiator'], [34, 'Elite'], [43, 'Champion'], [53, 'Titan'], [64, 'Koloss'], [76, 'Herkules'], [90, 'Olymp']];
 
 /* ---------- Stufen ---------- */
 const cumMu = L => Math.round(20 * L ** 2.1);   // Körperteile
 const cumAt = L => Math.round(30 * L ** 2.1);   // Fähigkeiten
-const cumPl = L => Math.round(245 * L ** 1.3);  // Gesamt-Level (ohne Obergrenze): gleichmäßiger – Anfang nicht zu leicht, Ende nicht zu hart
+const cumPl = L => Math.round(1400 * L ** 1.25); // Gesamt-Level (ohne Obergrenze): ca. 1 Level pro Woche am Anfang, Olymp nach ~2 Jahren
 function lvInfo(xp, cum, max = MAX_LV) {
   let L = 0;
   while (L < max && xp >= cum(L + 1)) L++;
@@ -52,7 +52,10 @@ const rankOf = lv => lv ? RANKS[Math.floor((lv - 1) / 3)] : null;
 const rankName = lv => lv ? `${rankOf(lv)[0]} ${DIV[(lv - 1) % 3]}` : 'Ohne Rang';
 const rankColor = lv => lv ? rankOf(lv)[1] : 'var(--line)';
 const rankText = lv => lv ? `var(--rk${Math.floor((lv - 1) / 3)})` : 'var(--muted)';
-const titleOf = lv => { let t = TITLES[0][1]; for (const [l, n] of TITLES) if (lv >= l) t = n; return t; };
+const titleIdx = lv => { let t = 0; TITLES.forEach(([l], i) => { if (lv >= l) t = i; }); return t; };
+const titleOf = lv => TITLES[titleIdx(lv)][1];
+// Titel-Abzeichen: Bild aus ChatGPT (titles.webp, 12 Abzeichen in einer Reihe)
+const titleImg = (i, size = 44, cls = '') => `<span class="timg ${cls}" style="--s:${size}px;background-position:${i * 100 / (TITLES.length - 1)}% 0"></span>`;
 const nf = n => Math.round(n).toLocaleString('de-AT');
 
 /* ---------- XP aus einem Eintrag ---------- */
@@ -162,7 +165,8 @@ const ACH = [
   ['plat1', 'Platin', 'Erster Platin-Rang', '💠', s => s.maxMu >= 13 ? 1 : 0, 1],
   ['dia1', 'Diamantklasse', 'Erster Diamant-Rang', '💎', s => s.maxMu >= 16 ? 1 : 0, 1],
   ['leg1', 'Legende', 'Erster Legenden-Rang', '👑', s => s.maxMu >= 22 ? 1 : 0, 1],
-  ['valh', 'Einzug nach Valhalla', 'Erster Valhalla-Rang', '⚡', s => s.maxMu >= 25 ? 1 : 0, 1],
+  ['valh', 'Einzug nach Valhalla', 'Erster Valhalla-Rang', '🪓', s => s.maxMu >= 25 ? 1 : 0, 1],
+  ['zeus', 'Blitz des Zeus', 'Erster Rang „Nachfolger des Zeus“', '⚡', s => s.maxMu >= 28 ? 1 : 0, 1],
   ['shin', 'Schienbeine aus Stahl', 'Schienbein auf Silber', '🦿', s => Math.min(7, mlvOf(s, 'schienbein')), 7],
   ['rot', 'Schulter-Schild', 'Rotatorenmanschette auf Gold', '🔰', s => Math.min(10, mlvOf(s, 'rotator')), 10],
   ['lvl10', 'Level 10', 'Gesamt-Level 10 erreicht', '⭐', s => Math.min(10, s.pl.lv), 10],
@@ -171,13 +175,13 @@ const ACH = [
 ];
 
 /* ---------- Grafik: Rang-Emblem ---------- */
-// Rang-Embleme: Bild aus ChatGPT (ranks.webp, 9 Embleme in einer Reihe), Stufe III/II/I als Plakette darunter
+// Rang-Embleme: Bild aus ChatGPT (ranks.webp, 10 Embleme in einer Reihe), Stufe III/II/I als Plakette darunter
 function emblem(lv, size = 44, cls = '') {
   if (!lv) return `<svg class="emb ${cls}" width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 4 56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13Z" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="800" fill="var(--muted)">?</text></svg>`;
   const r = Math.floor((lv - 1) / 3), d = (lv - 1) % 3;
-  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${r === 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
+  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${r >= 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
 }
-const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${r === 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0"></span>`;
+const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${r >= 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0"></span>`;
 
 /* ---------- Grafik: Körperkarte ---------- */
 const BODY = {
@@ -281,7 +285,7 @@ function vProgress() {
   $app.innerHTML = `<div class="top"><h1>Stats</h1><span class="lvchip">LV ${pl.lv}</span></div>
     <div class="hero">
       <div class="hero-l" data-act="levels"><div class="lvring" style="--f:${pl.frac}"><b>${pl.lv}</b><span>LEVEL</span></div></div>
-      <div class="grow"><div class="hero-t">${esc(titleOf(pl.lv))}</div><div class="muted small">${nf(s.total)} XP gesamt</div>
+      <div class="grow"><div class="hero-tt">${titleImg(titleIdx(pl.lv), 42)}<div class="hero-t">${esc(titleOf(pl.lv))}</div></div><div class="muted small">${nf(s.total)} XP gesamt</div>
         ${lvBar(pl, 'linear-gradient(90deg,#ffd75e,#ff5d8f)', 'big')}<div class="tiny muted">noch ${nf(pl.need)} XP bis Level ${pl.lv + 1}</div></div>
     </div>
     <div class="ovbtns"><button class="ovb" data-act="levels">📈 Level & Titel</button><button class="ovb" data-act="ranks">🏅 Rang-Übersicht</button></div>
@@ -326,7 +330,7 @@ function celebrateSheet(ups, s, title, sub) {
   const big = ups.ranks.slice(0, 12);
   sheet(`<div class="cele"><div class="cele-h">${title || (ups.ranks.length ? 'Rang-Aufstieg!' : ups.lv ? 'Level-Up!' : 'Neuer Erfolg!')}</div>
     ${sub ? `<p class="muted" style="margin:4px 0 14px">${esc(sub)}</p>` : ''}
-    ${ups.lv ? `<div class="lvup pop"><span>Level</span><b>${ups.lv.from} → ${ups.lv.to}</b><span>${esc(titleOf(ups.lv.to))}</span></div>` : ''}
+    ${ups.lv ? `<div class="lvup pop">${titleImg(titleIdx(ups.lv.to), 64)}<span>Level</span><b>${ups.lv.from} → ${ups.lv.to}</b><span>${esc(titleOf(ups.lv.to))}</span></div>` : ''}
     <div class="upgrid">${big.map((u, i) => `<div class="up pop" style="animation-delay:${0.15 + i * 0.09}s">${emblem(u.to, 58)}<b>${esc(u.name)}</b><span style="color:${rankText(u.to)}">${rankName(u.to)}</span></div>`).join('')}</div>
     ${ups.ranks.length > big.length ? `<p class="tiny muted">+ ${ups.ranks.length - big.length} weitere</p>` : ''}
     ${ups.ach.map((a, i) => `<div class="achpop pop" style="animation-delay:${0.3 + (big.length + i) * 0.09}s"><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><div class="tiny muted">${esc(a.desc)}</div></div></div>`).join('')}
@@ -342,7 +346,7 @@ function levelsSheet() {
   const rows = TITLES.map(([l, n], i) => {
     const next = TITLES[i + 1], done = lv >= l, here = done && (!next || lv < next[0]);
     const need = Math.max(0, cumPl(l) - s.total), weeks = Math.ceil(need / wk);
-    return `<div class="tl ${done ? 'done' : ''} ${here ? 'here' : ''}"><div class="tl-dot">${done ? '✓' : ''}</div><div class="grow"><b>${esc(n)}</b><div class="tiny muted">ab Level ${l} · ${nf(cumPl(l))} XP</div>
+    return `<div class="tl ${done ? 'done' : ''} ${here ? 'here' : ''}">${titleImg(i, here ? 56 : 46, done ? '' : 'dim')}<div class="grow"><b>${esc(n)}</b><div class="tiny muted">ab Level ${l} · ${nf(cumPl(l))} XP</div>
       ${here && next ? `${lvBar({ frac: Math.min(1, (s.total - cumPl(l)) / (cumPl(next[0]) - cumPl(l))) }, 'linear-gradient(90deg,#ffd75e,#ff5d8f)')}<div class="tiny muted">Du bist hier · Level ${lv} · noch ${nf(cumPl(next[0]) - s.total)} XP bis ${esc(next[1])}</div>` : ''}
       ${!done ? `<div class="tiny muted">noch ${nf(need)} XP · ≈ ${weeks < 9 ? weeks + ' Woche' + (weeks > 1 ? 'n' : '') : Math.round(weeks / 4.3) + ' Monate'}</div>` : ''}</div>${here ? '<span class="youchip">DU</span>' : ''}</div>`;
   }).join('');
@@ -413,7 +417,7 @@ function vDoneStats() {
       <p class="muted" style="margin:6px 0 0">${esc(plan.sizes[r.size].label)} · ${esc(w ? w.title : '')}${r.partial ? ' · teilweise zählt auch' : ''}</p>
       <div class="xpbig"><span>+</span><b id="xpcount" data-to="${Math.round(gained)}">0</b><span>XP</span></div>
       ${!r.partial ? '<div class="tiny muted">inkl. +15 % Bonus fürs Durchziehen</div>' : ''}</div>
-    <div class="card lvcard ${lvUp ? 'lvflash' : ''}"><div class="srow-t"><b>Level ${pa.lv}${lvUp ? ` <span class="lvupchip">LEVEL UP!</span>` : ''}</b><span class="muted small">${esc(titleOf(pa.lv))}</span></div>
+    <div class="card lvcard ${lvUp ? 'lvflash' : ''}"><div class="srow-t">${titleImg(titleIdx(pa.lv), 34, lvUp ? 'pop' : '')}<b class="grow" style="margin-left:8px">Level ${pa.lv}${lvUp ? ` <span class="lvupchip">LEVEL UP!</span>` : ''}</b><span class="muted small">${esc(titleOf(pa.lv))}</span></div>
       ${bar(pb, pa, 'linear-gradient(90deg,#ffd75e,#ff5d8f)')}<div class="tiny muted">noch ${nf(pa.need)} XP bis Level ${pa.lv + 1}</div></div>
     ${ups.ranks.length ? `<div class="section"><h3>Rang-Aufstiege</h3><div class="upgrid">${ups.ranks.map((u, i) => `<button class="up pop" style="animation-delay:${0.9 + i * 0.12}s" data-act="${u.kind}" data-k="${u.k}">${emblem(u.to, 60)}<b>${esc(u.name)}</b><span style="color:${rankText(u.to)}">${rankName(u.to)}</span></button>`).join('')}</div></div>` : ''}
     ${ups.ach.length ? `<div class="section"><h3>Neue Erfolge</h3>${ups.ach.map((a, i) => `<div class="achpop pop" style="animation-delay:${1.1 + i * 0.12}s"><span class="ai">${a.icon}</span><div><b>${esc(a.name)}</b><div class="tiny muted">${esc(a.desc)}</div></div></div>`).join('')}</div>` : ''}
