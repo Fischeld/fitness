@@ -56,7 +56,7 @@ const titleIdx = lv => { let t = 0; TITLES.forEach(([l], i) => { if (lv >= l) t 
 const titleOf = lv => TITLES[titleIdx(lv)][1];
 // Titel-Abzeichen: Bild aus ChatGPT (titles.webp, 12 Abzeichen in einer Reihe)
 // Inhalt der Titelbilder je Zelle (192 px): [größte Kantenlänge, Mitte x, Mitte y] – zum genauen Einpassen in den Ring
-const TITLE_FIT = [[125, 96.0, 85.5], [128, 96.5, 85.0], [132, 96.5, 86.0], [133, 96.5, 86.5], [132, 96.0, 79.0], [132, 96.5, 79.0], [135, 96.5, 79.5], [143, 96.5, 80.0], [140, 96.0, 96.5], [147, 96.5, 96.5], [151, 80.5, 96.5], [162, 96.0, 97.0]];
+const TITLE_FIT = [[125, 96.0, 85.5], [128, 96.5, 85.0], [132, 96.5, 86.0], [133, 96.5, 86.5], [132, 96.0, 79.0], [132, 96.5, 79.0], [135, 96.5, 79.5], [143, 96.5, 80.0], [154, 95.5, 96.0], [154, 96.0, 96.0], [158, 95.5, 96.0], [158, 96.0, 96.0]];
 const titleFit = (i, d) => { const [m, cx, cy] = TITLE_FIT[i], s = d * 192 / m;
   return `<span class="timg" style="--s:${s.toFixed(1)}px;background-position:${i * 100 / (TITLES.length - 1)}% 0;transform:translate(${((96 - cx) / 192 * s).toFixed(1)}px,${((96 - cy) / 192 * s).toFixed(1)}px)"></span>`; };
 const titleImg = (i, size = 44, cls = '') => `<span class="timg ${cls}" style="--s:${size}px;background-position:${i * 100 / (TITLES.length - 1)}% 0"></span>`;
