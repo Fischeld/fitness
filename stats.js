@@ -55,6 +55,10 @@ const rankText = lv => lv ? `var(--rk${Math.floor((lv - 1) / 3)})` : 'var(--mute
 const titleIdx = lv => { let t = 0; TITLES.forEach(([l], i) => { if (lv >= l) t = i; }); return t; };
 const titleOf = lv => TITLES[titleIdx(lv)][1];
 // Titel-Abzeichen: Bild aus ChatGPT (titles.webp, 12 Abzeichen in einer Reihe)
+// Inhalt der Titelbilder je Zelle (192 px): [größte Kantenlänge, Mitte x, Mitte y] – zum genauen Einpassen in den Ring
+const TITLE_FIT = [[125, 96.0, 85.5], [128, 96.5, 85.0], [132, 96.5, 86.0], [133, 96.5, 86.5], [132, 96.0, 79.0], [132, 96.5, 79.0], [135, 96.5, 79.5], [143, 96.5, 80.0], [140, 96.0, 96.5], [147, 96.5, 96.5], [151, 80.5, 96.5], [162, 96.0, 97.0]];
+const titleFit = (i, d) => { const [m, cx, cy] = TITLE_FIT[i], s = d * 192 / m;
+  return `<span class="timg" style="--s:${s.toFixed(1)}px;background-position:${i * 100 / (TITLES.length - 1)}% 0;transform:translate(${((96 - cx) / 192 * s).toFixed(1)}px,${((96 - cy) / 192 * s).toFixed(1)}px)"></span>`; };
 const titleImg = (i, size = 44, cls = '') => `<span class="timg ${cls}" style="--s:${size}px;background-position:${i * 100 / (TITLES.length - 1)}% 0"></span>`;
 const nf = n => Math.round(n).toLocaleString('de-AT');
 
@@ -184,9 +188,9 @@ const ACH = [
 function emblem(lv, size = 44, cls = '') {
   if (!lv) return `<svg class="emb ${cls}" width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 4 56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13Z" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="800" fill="var(--muted)">?</text></svg>`;
   const r = Math.floor((lv - 1) / 3), d = (lv - 1) % 3;
-  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${r >= 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
+  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
 }
-const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${r >= 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0"></span>`;
+const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0"></span>`;
 
 /* ---------- Grafik: Körperkarte ---------- */
 // Körperkarte: Bild aus ChatGPT (body.webp, 768 × 512, vorne links / hinten rechts), Muskeln werden darüber in Rang-Farbe getönt
@@ -283,7 +287,7 @@ function vProgress() {
   const hrs = s.min >= 60 ? `${Math.floor(s.min / 60)}:${pad(s.min % 60)}` : `0:${pad(s.min)}`;
   $app.innerHTML = `<div class="top"><h1>Stats</h1><span class="lvchip">LV ${pl.lv}</span></div>
     <div class="hero">
-      <div class="hero-l" data-act="levels"><div class="lvring" style="--f:${pl.frac}">${titleImg(titleIdx(pl.lv), 68)}</div></div>
+      <div class="hero-l" data-act="levels"><div class="lvring big" style="--f:${pl.frac}">${titleFit(titleIdx(pl.lv), 70)}</div></div>
       <div class="grow"><div class="hero-tt"><div class="lvnum"><b>${pl.lv}</b><span>LEVEL</span></div><div class="hero-t">${esc(titleOf(pl.lv))}</div></div><div class="muted small">${nf(s.total)} XP gesamt</div>
         ${lvBar(pl, 'linear-gradient(90deg,#ffd75e,#ff5d8f)', 'big')}<div class="tiny muted">noch ${nf(pl.need)} XP bis Level ${pl.lv + 1}</div></div>
     </div>
