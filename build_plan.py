@@ -401,6 +401,7 @@ def total_seconds(w, kb):
 
 
 errors = []
+def w_where_home(k): return k.split('-')[0] in ('s', 'k', 'mh', 'x')
 # Körperbereiche pro Workout (für die Fortschritt-Seite; Zeit wird gleichmäßig aufgeteilt)
 AREAS = ["Beine & Po", "Hüfte & unterer Rücken", "Knie & Schienbein", "Core", "Oberer Rücken", "Schultern", "Brust & Arme", "Ausdauer"]
 _A = dict(B="Beine & Po", H="Hüfte & unterer Rücken", K="Knie & Schienbein", C="Core", R="Oberer Rücken", S="Schultern", A="Brust & Arme", X="Ausdauer")
@@ -416,6 +417,58 @@ WORKOUT_AREAS = {
 for k, w in W_.items():
     if k not in WORKOUT_AREAS: errors.append(f"{k}: keine Körperbereiche")
     else: w["areas"] = [_A[c] for c in WORKOUT_AREAS[k]]
+
+
+# ---------- Weniger Übungen, dafür ausführlicher (Dez. 2026) ----------
+# Pro Workout fallen die weniger wichtigen Übungen weg; die übrigen Hauptübungen bekommen dafür mehr Sätze
+# (bzw. der Zirkel eine Runde mehr), bis die alte Dauer wieder erreicht ist.
+# Hampelmann (Sprung) fliegt zuhause raus und wird durch den A-Marsch ersetzt (Schienbeine schonen).
+SLIM = {
+    "s-sprung": ["kneedrive", "stepdown"], "s-schulter": ["scappull", "russiantwist"], "s-speed": ["monsterwalk", "balance"],
+    "s-huefte": ["clamshell", "sideplank"], "s-schulterhealth": ["scappush", "crossbody"], "s-knie": ["balance"],
+    "s-arme": ["declinepush", "bandcurl"], "s-ruecken": ["trxwiderow", "superman"], "s-core": ["bicycle", "trxpike"],
+    "s-beine": ["sidelunge"], "s-cardio": ["shouldertap"],
+    "k-schulter": ["kbpullover"], "k-huefte": ["kbslrdl"], "k-oberkoerper": ["diamondpush"], "k-zirkel": ["mountainclimber"],
+    "mh-explosiv": ["kneedrive", "bandthrow", "bander"], "mh-oberkoerper": ["declinepush", "bandlateral"],
+    "mh-health": ["wallangel", "scappush", "clamshell", "soleusraise"], "mh-beine": ["stepup", "sidelunge", "russiantwist"],
+    "m-schulter": ["medwall"], "m-ruecken": ["landmine"],
+    "l-athletik": ["pogo", "lateralbound", "medrotate", "tibweighted"], "l-looks": ["inclinedb", "cablecrunch"],
+}
+EASY_BLOCKS = {"Aufwärmen", "Mobilisieren", "Abschluss", "Dehnen", "Entspannen", "Mini", "Ausdauer & Dehnen"}
+REMAP = {}
+for k, w in W_.items():
+    if k.startswith("x-"): continue
+    drop = set(SLIM.get(k, []))
+    before = total_seconds(w, False)
+    old_keys, new_blocks, changed = {}, [], bool(drop)
+    for bi, b in enumerate(w["blocks"]):
+        items, skip_kb = [], False
+        for ii, x in enumerate(b["items"]):
+            key = f"{bi}.{ii}"
+            if x.get("kbOnly") and skip_kb: old_keys[key] = None; continue
+            skip_kb = False
+            if x["ex"] == "hampelmann" and w_where_home(k):
+                changed = True
+                if any(y["ex"] == "amarch" for y in b["items"]): old_keys[key] = None; continue
+                x = {**x, "ex": "amarch"}
+            if x["ex"] in drop and not x.get("kbOnly"): old_keys[key] = None; skip_kb = True; continue
+            old_keys[key] = (len(new_blocks), len(items)); items.append(dict(x))
+        if items: new_blocks.append({**b, "items": items})
+    if not changed: continue
+    w["blocks"] = new_blocks
+    # Zeit auffüllen: Sätze der Hauptübungen reihum erhöhen, Zirkel bekommen eine Runde mehr
+    for _pass in range(3):
+        for b in w["blocks"]:
+            if b["name"] in EASY_BLOCKS: continue
+            if b.get("rounds", 1) > 1:
+                b["rounds"] += 1
+                if total_seconds(w, False) > before + 90: b["rounds"] -= 1
+                continue
+            for x in b["items"]:
+                if x["sets"] < 2 or x["sets"] >= 4 or x.get("kbOnly"): continue
+                x["sets"] += 1
+                if total_seconds(w, False) > before + 45: x["sets"] -= 1
+    REMAP[k] = {o: (f"{n[0]}.{n[1]}" if n else None) for o, n in old_keys.items() if n != tuple(map(int, o.split(".")))}
 
 for k, w in W_.items():
     w["where"] = {"x": "Überall", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
@@ -436,8 +489,15 @@ if errors:
     print("\n".join(errors)); sys.exit(1)
 
 used = {x["ex"] for w in W_.values() for b in w["blocks"] for x in b["items"]}
+import stats_map
+for k in used:
+    if k not in stats_map.MAP: errors.append(f"{k}: keine Körperteile/Fähigkeiten in stats_map.py")
+    else: E[k]["mu"], E[k]["at"] = stats_map.parse(stats_map.MAP[k])
+if errors:
+    print("\n".join(errors)); sys.exit(1)
 plan = {
-    "version": 3,
+    "version": 4,
+    "remap": {"from": 3, "mods": REMAP},
     "sizes": SIZES,
     "workouts": W_,
     "cats": CATS,

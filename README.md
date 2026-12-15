@@ -21,11 +21,18 @@ Ein Eintrag: `it("kniebeuge", 3, reps=12, rest=30, kb=it("kbgoblet", 3, reps=10)
 Zuhause höchstens 2 laute Sprung-/Laufübungen pro Workout (`LOUD` in `build_plan.py`, Runden zählen mit); Hampelmann und Mountain Climber gelten als leise.
 Alles läuft auf Zeit: Wiederholungen bekommen ein Zeitfenster (3 s pro Wiederholung + 5 s, mindestens 20 s).
 
-## Fortschritt
-Tab „Fortschritt“: Monat oder Jahr. Balken = Workouts pro Gruppe von maximal möglich (Ziel pro Woche × Wochen). Gruppen: Looks (Looks, Large Looks), Health (BodyHealth), Funktionalität (Explosivkraft, Kondition, Maximalkraft, Athletik). Diagramm = Anteil an der Trainingszeit.
+## Stats (ersetzt „Fortschritt“)
+Tab „Stats“ (`stats.js`): Gesamt-Level mit Titel, Wochen-Serie (Wochen mit mind. 3 Einheiten), Körperkarte vorne/hinten, 18 Körperteile und 9 Fähigkeiten (Maximalkraft, Explosivkraft, Muskelaufbau, Kraftausdauer, Kondition, Schnelligkeit, Stabilität & Balance, Mobilität, Gelenkschutz) mit Rängen Eisen → Bronze → Silber → Gold → Platin → Diamant → Meister → Legende (je III, II, I), 27 Erfolge und Rekorde.
+- XP: 4 Sekunden echte Arbeit = 1 XP, komplett durchgezogen +15 %. Spielsport zählt pauschal mit.
+- Welche Übung welche Körperteile/Fähigkeiten trainiert, steht in `stats_map.py` (Gewicht 1–3) und landet über `build_plan.py` als `mu`/`at` in `plan.json`.
+- Neue Workouts speichern pro Übung die echten Arbeitssekunden (`ex` im Log); ältere Einträge werden aus dem Plan geschätzt.
+- Nach jedem Workout: XP-Zähler, Level-Balken, Rang-Aufstiege, neue Erfolge, Konfetti und Fanfare.
 
 ## Sprachansagen
 Die App spielt Schnipsel aus `voice.wav` (16 kHz, funktioniert auch auf iPhone/iPad) (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Erzeugt mit Piper TTS (gratis, ohne Konto), Stimme de_DE-kerstin (weiblich). Alle nötigen Sätze liefert `voiceLines()` in der App. Fehlt ein Satz, spricht die Systemstimme.
 
 
 - **Übungen anpassen:** In der Vorschau oder im laufenden Workout „✎ Übungen anpassen“ → ⇄ tauschen oder ✕ löschen. Die Zeit wird neu berechnet. Änderungen bleiben pro Workout gespeichert (nur lokal), „↺ Original“ setzt zurück.
+
+## Plan v4 (Dez. 2026)
+Weniger Übungen pro Workout, dafür mehr Sätze der Hauptübungen (gleiche Dauer). Hampelmann zuhause durch A-Marsch ersetzt. Eigene Anpassungen (getauscht/gelöscht) werden über `plan.remap` automatisch auf die neuen Positionen umgezogen.
