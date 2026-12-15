@@ -283,8 +283,8 @@ function vProgress() {
   const hrs = s.min >= 60 ? `${Math.floor(s.min / 60)}:${pad(s.min % 60)}` : `0:${pad(s.min)}`;
   $app.innerHTML = `<div class="top"><h1>Stats</h1><span class="lvchip">LV ${pl.lv}</span></div>
     <div class="hero">
-      <div class="hero-l" data-act="levels"><div class="lvring" style="--f:${pl.frac}"><b>${pl.lv}</b><span>LEVEL</span></div></div>
-      <div class="grow"><div class="hero-tt">${titleImg(titleIdx(pl.lv), 42)}<div class="hero-t">${esc(titleOf(pl.lv))}</div></div><div class="muted small">${nf(s.total)} XP gesamt</div>
+      <div class="hero-l" data-act="levels"><div class="lvring" style="--f:${pl.frac}">${titleImg(titleIdx(pl.lv), 68)}</div></div>
+      <div class="grow"><div class="hero-tt"><div class="lvnum"><b>${pl.lv}</b><span>LEVEL</span></div><div class="hero-t">${esc(titleOf(pl.lv))}</div></div><div class="muted small">${nf(s.total)} XP gesamt</div>
         ${lvBar(pl, 'linear-gradient(90deg,#ffd75e,#ff5d8f)', 'big')}<div class="tiny muted">noch ${nf(pl.need)} XP bis Level ${pl.lv + 1}</div></div>
     </div>
     <div class="ovbtns"><button class="ovb" data-act="levels">📈 Level & Titel</button><button class="ovb" data-act="ranks">🏅 Rang-Übersicht</button></div>
