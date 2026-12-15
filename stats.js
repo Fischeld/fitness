@@ -29,9 +29,10 @@ const FULL_BONUS = 1.15;          // Workout komplett durchgezogen: +15 %
 const RANKS = [
   ['Eisen', '#a3acb8', '#5d6570'], ['Bronze', '#e0995a', '#8a4b1c'], ['Silber', '#e6ebf2', '#8a94a3'], ['Gold', '#ffd75e', '#c48a0e'],
   ['Platin', '#6ff0da', '#178a7c'], ['Diamant', '#8fd3ff', '#2b6fd6'], ['Meister', '#d6a2ff', '#7b2fd0'], ['Legende', '#ff8a8a', '#d1173a'],
+  ['Valhalla', '#ffe9a8', '#3a7bd5'],
 ];
 const DIV = ['III', 'II', 'I'];
-const MAX_LV = RANKS.length * 3; // 24
+const MAX_LV = RANKS.length * 3; // 27
 const TITLES = [[1, 'Rookie'], [4, 'Aufsteiger'], [8, 'Athlet'], [13, 'Kämpfer'], [19, 'Krieger'], [26, 'Gladiator'], [34, 'Elite'], [43, 'Champion'], [53, 'Titan'], [64, 'Koloss'], [76, 'Herkules'], [90, 'Olymp']];
 
 /* ---------- Stufen ---------- */
@@ -161,6 +162,7 @@ const ACH = [
   ['plat1', 'Platin', 'Erster Platin-Rang', '💠', s => s.maxMu >= 13 ? 1 : 0, 1],
   ['dia1', 'Diamantklasse', 'Erster Diamant-Rang', '💎', s => s.maxMu >= 16 ? 1 : 0, 1],
   ['leg1', 'Legende', 'Erster Legenden-Rang', '👑', s => s.maxMu >= 22 ? 1 : 0, 1],
+  ['valh', 'Einzug nach Valhalla', 'Erster Valhalla-Rang', '⚡', s => s.maxMu >= 25 ? 1 : 0, 1],
   ['shin', 'Schienbeine aus Stahl', 'Schienbein auf Silber', '🦿', s => Math.min(7, mlvOf(s, 'schienbein')), 7],
   ['rot', 'Schulter-Schild', 'Rotatorenmanschette auf Gold', '🔰', s => Math.min(10, mlvOf(s, 'rotator')), 10],
   ['lvl10', 'Level 10', 'Gesamt-Level 10 erreicht', '⭐', s => Math.min(10, s.pl.lv), 10],
@@ -169,13 +171,13 @@ const ACH = [
 ];
 
 /* ---------- Grafik: Rang-Emblem ---------- */
-// Rang-Embleme: Bild aus ChatGPT (ranks.webp, 4 × 2 Embleme), Stufe III/II/I als Plakette darunter
+// Rang-Embleme: Bild aus ChatGPT (ranks.webp, 9 Embleme in einer Reihe), Stufe III/II/I als Plakette darunter
 function emblem(lv, size = 44, cls = '') {
   if (!lv) return `<svg class="emb ${cls}" width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M32 4 56 13v19c0 14-10 23-24 28C18 55 8 46 8 32V13Z" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/><text x="32" y="40" text-anchor="middle" font-size="20" font-weight="800" fill="var(--muted)">?</text></svg>`;
   const r = Math.floor((lv - 1) / 3), d = (lv - 1) % 3;
-  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${cls}" style="--s:${size}px;background-position:${(r % 4) * 100 / 3}% ${Math.floor(r / 4) * 100}%">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
+  return `<span class="emb rimg ${r >= 3 ? 'shine' : ''} ${r === 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0">${size >= 34 ? `<i class="dv" style="--c:${RANKS[r][2]}">${DIV[d]}</i>` : ''}</span>`;
 }
-const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${cls}" style="--s:${size}px;background-position:${(r % 4) * 100 / 3}% ${Math.floor(r / 4) * 100}%"></span>`;
+const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${r === 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0"></span>`;
 
 /* ---------- Grafik: Körperkarte ---------- */
 const BODY = {

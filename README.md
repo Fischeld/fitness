@@ -22,11 +22,11 @@ Zuhause höchstens 2 laute Sprung-/Laufübungen pro Workout (`LOUD` in `build_pl
 Alles läuft auf Zeit: Wiederholungen bekommen ein Zeitfenster (3 s pro Wiederholung + 5 s, mindestens 20 s).
 
 ## Stats (ersetzt „Fortschritt“)
-Tab „Stats“ (`stats.js`): Gesamt-Level mit Titel (12 Titel von Rookie bis Olymp, gleichmäßig verteilt über ca. 1,5 Jahre), Wochen-Serie (Wochen mit mind. 3 Einheiten), Körperkarte vorne/hinten, 18 Körperteile und 9 Fähigkeiten (Maximalkraft, Explosivkraft, Muskelaufbau, Kraftausdauer, Kondition, Schnelligkeit, Stabilität & Balance, Mobilität, Gelenkschutz) mit Rängen Eisen → Bronze → Silber → Gold → Platin → Diamant → Meister → Legende (je III, II, I), 27 Erfolge und Rekorde.
+Tab „Stats“ (`stats.js`): Gesamt-Level mit Titel (12 Titel von Rookie bis Olymp, gleichmäßig verteilt über ca. 1,5 Jahre), Wochen-Serie (Wochen mit mind. 3 Einheiten), Körperkarte vorne/hinten, 18 Körperteile und 9 Fähigkeiten (Maximalkraft, Explosivkraft, Muskelaufbau, Kraftausdauer, Kondition, Schnelligkeit, Stabilität & Balance, Mobilität, Gelenkschutz) mit Rängen Eisen → Bronze → Silber → Gold → Platin → Diamant → Meister → Legende → Valhalla (je III, II, I), 27 Erfolge und Rekorde.
 - XP: 4 Sekunden echte Arbeit = 1 XP, komplett durchgezogen +15 %. Spielsport zählt pauschal mit.
 - Welche Übung welche Körperteile/Fähigkeiten trainiert, steht in `stats_map.py` (Gewicht 1–3) und landet über `build_plan.py` als `mu`/`at` in `plan.json`.
 - Neue Workouts speichern pro Übung die echten Arbeitssekunden (`ex` im Log); ältere Einträge werden aus dem Plan geschätzt.
-- Rang-Embleme: von ChatGPT erzeugt (`ranks.webp`, 4 × 2 Sprite), Stufe III/II/I als Plakette. Übersichten „Level & Titel“ und „Rang-Übersicht“ zeigen, wo du stehst.
+- Rang-Embleme: von ChatGPT erzeugt (`ranks.webp`, 9 Embleme in einer Reihe, höchster Rang Valhalla), Stufe III/II/I als Plakette. Übersichten „Level & Titel“ und „Rang-Übersicht“ zeigen, wo du stehst.
 - Nach jedem Workout: XP-Zähler, Level-Balken, Rang-Aufstiege, neue Erfolge, Konfetti und Fanfare.
 
 ## Sprachansagen
