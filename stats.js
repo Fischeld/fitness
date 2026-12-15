@@ -189,41 +189,34 @@ function emblem(lv, size = 44, cls = '') {
 const rankImg = (r, size = 44, cls = '') => `<span class="emb rimg ${r >= 8 ? 'valh' : ''} ${cls}" style="--s:${size}px;background-position:${r * 100 / (RANKS.length - 1)}% 0"></span>`;
 
 /* ---------- Grafik: Körperkarte ---------- */
-const BODY = {
-  f: [
-    ['schulter', 'e', 66, 86, 15, 12, -20], ['schulter', 'e', 134, 86, 15, 12, 20], ['brust', 'e', 86, 101, 15, 13, 0], ['brust', 'e', 114, 101, 15, 13, 0],
-    ['bizeps', 'e', 56, 120, 8, 17, 10], ['bizeps', 'e', 144, 120, 8, 17, -10], ['unterarm', 'e', 48, 160, 7, 20, 12], ['unterarm', 'e', 152, 160, 7, 20, -12],
-    ['bauch', 'r', 89, 116, 22, 52, 8], ['seite', 'e', 79, 142, 6, 21, -4], ['seite', 'e', 121, 142, 6, 21, 4], ['huefte', 'e', 88, 183, 9, 9, 20], ['huefte', 'e', 112, 183, 9, 9, -20],
-    ['quad', 'e', 86, 228, 13, 35, 4], ['quad', 'e', 114, 228, 13, 35, -4], ['schienbein', 'e', 87, 304, 6, 27, 0], ['schienbein', 'e', 113, 304, 6, 27, 0],
-    ['fuss', 'e', 85, 346, 10, 5, 0], ['fuss', 'e', 115, 346, 10, 5, 0],
-  ],
-  b: [
-    ['schulter', 'e', 66, 86, 15, 12, -20], ['schulter', 'e', 134, 86, 15, 12, 20], ['obrueck', 'p', 'M100 70 124 84 114 108 100 116 86 108 76 84Z'],
-    ['rotator', 'e', 81, 99, 7, 6, -20], ['rotator', 'e', 119, 99, 7, 6, 20], ['lat', 'e', 84, 128, 10, 22, 10], ['lat', 'e', 116, 128, 10, 22, -10],
-    ['trizeps', 'e', 56, 120, 8, 17, 10], ['trizeps', 'e', 144, 120, 8, 17, -10], ['unterarm', 'e', 48, 160, 7, 20, 12], ['unterarm', 'e', 152, 160, 7, 20, -12],
-    ['unrueck', 'r', 90, 144, 20, 30, 8], ['po', 'e', 88, 192, 13, 14, 0], ['po', 'e', 112, 192, 13, 14, 0],
-    ['beinbeuger', 'e', 86, 240, 12, 30, 3], ['beinbeuger', 'e', 114, 240, 12, 30, -3], ['waden', 'e', 87, 294, 9, 22, 0], ['waden', 'e', 113, 294, 9, 22, 0],
-    ['fuss', 'e', 86, 346, 9, 5, 0], ['fuss', 'e', 114, 346, 9, 5, 0],
-  ],
-};
-function bodyBase(ox) {
-  const c = 'var(--card2)';
-  return `<g fill="${c}" transform="translate(${ox} 0)"><circle cx="100" cy="40" r="17"/><rect x="92" y="54" width="16" height="16" rx="5"/>
-    <rect x="70" y="70" width="60" height="122" rx="24"/><ellipse cx="57" cy="118" rx="11" ry="24" transform="rotate(10 57 118)"/><ellipse cx="143" cy="118" rx="11" ry="24" transform="rotate(-10 143 118)"/>
-    <ellipse cx="48" cy="160" rx="9" ry="23" transform="rotate(12 48 160)"/><ellipse cx="152" cy="160" rx="9" ry="23" transform="rotate(-12 152 160)"/><circle cx="43" cy="187" r="8"/><circle cx="157" cy="187" r="8"/>
-    <ellipse cx="86" cy="235" rx="16" ry="48"/><ellipse cx="114" cy="235" rx="16" ry="48"/><ellipse cx="87" cy="303" rx="10" ry="32"/><ellipse cx="113" cy="303" rx="10" ry="32"/></g>`;
-}
+// Körperkarte: Bild aus ChatGPT (body.webp, 768 × 512, vorne links / hinten rechts), Muskeln werden darüber in Rang-Farbe getönt
+const BODY = [
+  // vorne
+  ['schulter', 'e', 145, 108, 22, 26, -15], ['schulter', 'e', 272, 108, 22, 26, 15], ['brust', 'e', 185, 113, 27, 19, 0], ['brust', 'e', 238, 113, 27, 19, 0],
+  ['bizeps', 'e', 135, 150, 13, 28, 15], ['bizeps', 'e', 288, 150, 13, 28, -15], ['unterarm', 'e', 113, 202, 12, 33, 20], ['unterarm', 'e', 311, 202, 12, 33, -20],
+  ['bauch', 'r', 192, 130, 41, 92, 14], ['seite', 'e', 178, 172, 10, 30, -6], ['seite', 'e', 246, 172, 10, 30, 6],
+  ['huefte', 'e', 186, 238, 12, 14, 30], ['huefte', 'e', 238, 238, 12, 14, -30], ['quad', 'e', 185, 282, 24, 55, 4], ['quad', 'e', 247, 282, 24, 55, -4],
+  ['schienbein', 'e', 160, 392, 10, 40, 6], ['schienbein', 'e', 259, 392, 10, 40, -6], ['fuss', 'e', 143, 482, 18, 8, 0], ['fuss', 'e', 278, 482, 18, 8, 0],
+  // hinten
+  ['obrueck', 'p', 'M556 62 L602 92 L590 120 L556 150 L522 120 L510 92Z'], ['rotator', 'e', 530, 117, 18, 14, -15], ['rotator', 'e', 583, 117, 18, 14, 15],
+  ['schulter', 'e', 492, 108, 20, 24, -15], ['schulter', 'e', 619, 108, 20, 24, 15], ['lat', 'e', 526, 158, 21, 34, 12], ['lat', 'e', 587, 158, 21, 34, -12],
+  ['trizeps', 'e', 478, 146, 13, 28, 15], ['trizeps', 'e', 634, 146, 13, 28, -15], ['unterarm', 'e', 458, 202, 12, 33, 20], ['unterarm', 'e', 653, 202, 12, 33, -20],
+  ['unrueck', 'e', 556, 183, 22, 20, 0], ['po', 'e', 533, 226, 25, 25, 0], ['po', 'e', 580, 226, 25, 25, 0],
+  ['beinbeuger', 'e', 523, 292, 22, 50, 3], ['beinbeuger', 'e', 590, 292, 22, 50, -3], ['waden', 'e', 503, 372, 16, 35, 4], ['waden', 'e', 607, 372, 16, 35, -4],
+  ['fuss', 'e', 493, 480, 16, 8, 0], ['fuss', 'e', 620, 480, 16, 8, 0],
+];
 function bodyMap(s, recent = {}) {
-  const shape = (x, ox) => {
-    const [k, t] = x, lv = s.mlv[k].lv, fill = lv ? rankColor(lv) : '#3a3f48', op = lv ? 0.55 + 0.45 * Math.min(1, lv / 12) : 0.55;
-    const a = `data-act="mu" data-k="${k}" class="mu ${recent[k] ? 'hot' : ''} ${lv >= 10 ? 'glow' : ''}" fill="${fill}" fill-opacity="${op}" stroke="rgba(0,0,0,.35)" stroke-width="1"`;
-    if (t === 'e') return `<ellipse ${a} cx="${x[2] + ox}" cy="${x[3]}" rx="${x[4]}" ry="${x[5]}" transform="rotate(${x[6]} ${x[2] + ox} ${x[3]})"/>`;
-    if (t === 'r') return `<rect ${a} x="${x[2] + ox}" y="${x[3]}" width="${x[4]}" height="${x[5]}" rx="${x[6]}"/>`;
-    return `<path ${a} d="${x[2]}" transform="translate(${ox} 0)"/>`;
+  const shape = x => {
+    const [k, t] = x, lv = s.mlv[k].lv, fill = lv ? rankOf(lv)[1] : 'transparent';
+    const a = `data-act="mu" data-k="${k}" class="mu ${lv ? 'on' : ''} ${recent[k] ? 'hot' : ''}" fill="${fill}"`;
+    if (t === 'e') return `<ellipse ${a} cx="${x[2]}" cy="${x[3]}" rx="${x[4]}" ry="${x[5]}" transform="rotate(${x[6]} ${x[2]} ${x[3]})"/>`;
+    if (t === 'r') return `<rect ${a} x="${x[2]}" y="${x[3]}" width="${x[4]}" height="${x[5]}" rx="${x[6]}"/>`;
+    return `<path ${a} d="${x[2]}"/>`;
   };
-  return `<svg class="body" viewBox="0 0 400 372"><defs><filter id="mglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    ${bodyBase(0)}${bodyBase(200)}${BODY.f.map(x => shape(x, 0)).join('')}${BODY.b.map(x => shape(x, 200)).join('')}
-    <text x="100" y="368" text-anchor="middle" class="bl">Vorne</text><text x="300" y="368" text-anchor="middle" class="bl">Hinten</text></svg>`;
+  return `<svg class="body" viewBox="0 0 768 512"><defs><filter id="msoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    <image href="body.webp" x="0" y="0" width="768" height="512"/>
+    <g class="tint">${BODY.map(shape).join('')}</g>
+    <text x="212" y="508" text-anchor="middle" class="bl">Vorne</text><text x="556" y="508" text-anchor="middle" class="bl">Hinten</text></svg>`;
 }
 
 /* ---------- Grafik: Netz der Fähigkeiten ---------- */
