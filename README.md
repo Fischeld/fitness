@@ -37,3 +37,9 @@ Die App spielt Schnipsel aus `voice.wav` (16 kHz, funktioniert auch auf iPhone/i
 
 ## Plan v4 (Dez. 2026)
 Weniger Übungen pro Workout, dafür mehr Sätze der Hauptübungen (gleiche Dauer). Hampelmann zuhause durch A-Marsch ersetzt. Eigene Anpassungen (getauscht/gelöscht) werden über `plan.remap` automatisch auf die neuen Positionen umgezogen.
+
+## Leistung & Aufstiegs-Bedingungen
+Körperteil-Ränge: bis Bronze zählen nur XP, ab Silber braucht jeder Aufstieg zusätzlich eine Kraft-Bedingung (`GATES` in `stats.js`): z. B. Bankdrücken 1RM ≥ x × Körpergewicht **oder** Kettlebell-Bodendrücken **oder** y Liegestütz am Stück. Reichen die XP, aber die Bedingung fehlt, bleibt der Rang auf Stufe I stehen (🔒).
+- Im Workout erscheint bei messbaren Übungen „Satz eintragen“ (Gewicht + Wiederholungen; Gym in 2,5-kg-Schritten, Kettlebell in Standardgrößen, Körpergewicht optional mit Zusatzgewicht).
+- Von Hand: Übung → „📈 Leistung eintragen“ oder im Körperteil-Detail bei jeder Bedingung „Eintragen“ (auch Haltezeiten).
+- 1RM wird geschätzt: kg × (1 + Wdh./30). Körpergewicht (Standard 75 kg) unter Stats änderbar, nur lokal gespeichert.

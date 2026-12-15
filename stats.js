@@ -114,7 +114,7 @@ function streaks(logs) {
 }
 let statsMemo = { key: null, val: null };
 function computeStats(logs = data.log) {
-  const key = logs === data.log ? `${logs.length}|${logs.length ? JSON.stringify(logs[logs.length - 1]) : ''}|${plan.version}` : null;
+  const key = logs === data.log ? `${logs.length}|${logs.length ? JSON.stringify(logs[logs.length - 1]) : ''}|${plan.version}|${JSON.stringify(data.perf || {}).length}|${bodyKg()}` : null;
   if (key && statsMemo.key === key) return statsMemo.val;
   const s = { total: 0, mu: {}, at: {}, ex: {}, n: 0, full: 0, min: 0, sport: 0, minis: 0, large: 0, variety: 0, best: 0, last: {} };
   const wids = new Set();
@@ -130,7 +130,12 @@ function computeStats(logs = data.log) {
     wids.add(l.wid);
   }
   s.variety = wids.size;
-  s.mlv = Object.fromEntries(MUSCLES.map(([k]) => [k, muLv(s.mu[k] || 0)]));
+  s.mlv = Object.fromEntries(MUSCLES.map(([k]) => {
+    const i = muLv(s.mu[k] || 0), cap = gateRankCap(k), maxLv = cap * 3 + 3;
+    if (i.lv <= maxLv) return [k, { ...i, cap }];
+    // XP reichen schon für mehr – aber die Bedingung für den nächsten Rang fehlt noch
+    return [k, { ...i, lv: maxLv, xpLv: i.lv, locked: true, cap, frac: 1, need: 0, maxed: false }];
+  }));
   s.alv = Object.fromEntries(ATTRS.map(([k]) => [k, atLv(s.at[k] || 0)]));
   s.pl = plLv(s.total);
   s.streak = streaks(logs);
@@ -242,7 +247,7 @@ function lvBar(info, color, cls = '') {
 function muRow(k, s) {
   const i = s.mlv[k];
   return `<button class="srow" data-act="mu" data-k="${k}">${emblem(i.lv, 40)}<div class="grow"><div class="srow-t"><b>${esc(MU_NAME[k])}</b><span class="rk" style="color:${rankText(i.lv)}">${rankName(i.lv)}</span></div>
-    ${lvBar(i, rankColor(i.lv) === 'var(--line)' ? 'var(--muted)' : rankColor(i.lv))}<div class="tiny muted">${i.maxed ? 'Höchster Rang erreicht' : `${nf(i.xp)} XP · noch ${nf(i.need)} bis ${rankName(i.lv + 1)}`}</div></div></button>`;
+    ${lvBar(i, rankColor(i.lv) === 'var(--line)' ? 'var(--muted)' : rankColor(i.lv))}<div class="tiny muted">${i.maxed ? 'Höchster Rang erreicht' : i.locked ? `<span class="lockt">🔒 Für ${RANKS[i.cap + 1][0]}: ${esc(gateText(gatesOf(k)[0], i.cap + 1))}${gatesOf(k).length > 1 ? ' oder …' : ''}</span>` : `${nf(i.xp)} XP · noch ${nf(i.need)} bis ${rankName(i.lv + 1)}`}</div></div></button>`;
 }
 function atRow(k, s) {
   const i = s.alv[k], a = ATTRS.find(x => x[0] === k);
@@ -306,7 +311,8 @@ function vProgress() {
       <div class="r"><div class="e">🔥</div><div class="grow">Längste Wochen-Serie</div><b>${st.best}</b></div>
       <div class="r"><div class="e">✅</div><div class="grow">Komplett durchgezogen</div><b>${s.full}</b></div>
       <div class="r"><div class="e">🏐</div><div class="grow">Spielsport-Einheiten</div><b>${s.sport}</b></div></div>
-      <p class="tiny muted" style="margin-top:10px">XP: 4 Sekunden echte Arbeit = 1 XP, komplett durchgezogen +15 %. Spielsport zählt mit. Alles bleibt auf deinem Gerät.</p></div>`;
+      <button class="card bwrow" data-act="bw-open">⚖️ Körpergewicht für Kraft-Ziele: <b>${bodyKg()} kg</b> <span class="muted">ändern ›</span></button>
+      <p class="tiny muted" style="margin-top:10px">Körperteil-Ränge: Bis Bronze zählen XP, ab Silber zusätzlich eine Kraft-Bedingung (Gewicht, Wiederholungen oder Haltezeit). XP: 4 Sekunden echte Arbeit = 1 XP, komplett durchgezogen +15 %. Spielsport zählt mit. Alles bleibt auf deinem Gerät.</p></div>`;
   if (!data.seen) setTimeout(() => revealAll(s), 350);
   else { const ups = diffSeen(s); if (ups.ranks.length || ups.ach.length || ups.lv) setTimeout(() => celebrateSheet(ups, s), 300); }
 }
@@ -390,6 +396,7 @@ function detailSheet(kind, k) {
     <div class="muted small">${i.maxed ? `${nf(i.xp)} XP – höchster Rang!` : `${nf(i.xp)} XP · noch <b style="color:var(--text)">${nf(i.need)} XP</b> bis ${rankName(i.lv + 1)}`}</div>
     ${last ? `<div class="tiny muted" style="margin-top:4px">Zuletzt trainiert: ${WDS[last.getDay()]}, ${last.getDate()}.${last.getMonth() + 1}.</div>` : ''}</div>
     ${ladder(i.lv)}
+    ${kind === 'mu' ? gateSection(k, i) : ''}
     ${bw.length ? `<h3 style="margin-top:18px">Bringt am meisten XP</h3><div class="card rows">${bw.map(b => `<div class="r"><div class="e" style="background:${color(b.sz)}">${b.sz}</div><div class="grow"><div>${esc(b.w.title)}</div><div class="tiny muted">≈ +${nf(b.xp)} XP für ${esc(name)}</div></div><button class="gobtn" data-act="go-wo" data-wid="${b.wid}" data-sz="${b.sz}">Los</button></div>`).join('')}</div>` : ''}
     ${exs.length ? `<h3 style="margin-top:18px">Deine Top-Übungen</h3><div class="card rows">${exs.map(([id, xp]) => `<div class="r"><div class="grow">${esc(plan.exercises[id].name)}</div><span class="num muted">${nf(xp)} XP</span></div>`).join('')}</div>` : ''}
     <button class="link" data-act="close-layer">Schließen</button>`);
@@ -399,6 +406,19 @@ function achSheet(id) {
   sheet(`<div class="det"><div class="ai huge ${a.done ? 'pop' : 'locked'}">${a.icon}</div><h2>${esc(a.name)}</h2><p class="muted">${esc(a.desc)}</p>
     ${a.done ? '<div class="rk big" style="color:#ffd75e">Freigeschaltet ✓</div>' : `<div class="xbar big"><i style="width:${Math.round(a.cur / a.goal * 100)}%;background:linear-gradient(90deg,#ffd75e,#ff5d8f)"></i></div><div class="muted small">${nf(a.cur)} / ${nf(a.goal)}</div>`}</div>
     <button class="link" data-act="close-layer">Schließen</button>`);
+}
+
+function gateSection(k, i) {
+  const gs = gatesOf(k), next = i.locked ? i.cap + 1 : Math.floor(Math.max(0, i.lv - 1) / 3) + 1;
+  if (next >= RANKS.length) return '';
+  const need = GATE_F[next] > 0;
+  const rows = gs.map(g => { const best = bestOf(g[0], g[1]), t = gateTarget(g, next), ok = best >= t;
+    return `<div class="gate ${ok ? 'ok' : ''}"><div class="grow"><b>${esc(gateText(g, next))}</b><div class="xbar"><i style="width:${Math.min(100, Math.round(best / t * 100))}%;background:${ok ? '#34d399' : rankColor(next * 3 + 1)}"></i></div>
+      <div class="tiny muted">Dein Bestwert: ${best ? gateValue(g) : '–'}${ok ? ' ✓ geschafft' : ''}</div></div><button class="gobtn" data-act="perf" data-ex="${g[0]}">Eintragen</button></div>`; }).join('');
+  return `<h3 style="margin-top:18px">${i.locked ? '🔒 ' : ''}Aufstieg zu ${RANKS[next][0]}</h3>
+    ${need ? `<p class="tiny muted" style="margin:0 0 8px">${i.locked ? `Deine XP reichen schon (${rankName(i.xpLv)}). ` : ''}Schaffe <b>eine</b> dieser Bedingungen. Werte trägst du im Workout nach dem Satz oder hier ein.</p><div class="card">${rows}</div>`
+      : '<p class="tiny muted">Bis Bronze zählen nur XP. Ab Silber brauchst du für jeden Rang eine Kraft-Bedingung.</p>'}
+    <details class="gall"><summary>Alle Bedingungen für ${esc(MU_NAME[k])}</summary>${RANKS.map((r, ri) => GATE_F[ri] ? `<div class="gall-r">${rankImg(ri, 30)}<div class="grow tiny"><b style="color:var(--rk${ri})">${r[0]}</b>${gs.map(g => `<div>${esc(gateText(g, ri))}${bestOf(g[0], g[1]) >= gateTarget(g, ri) ? ' ✓' : ''}</div>`).join('')}</div></div>` : '').join('')}</details>`;
 }
 
 /* ---------- Belohnung nach dem Workout ---------- */
@@ -472,4 +492,157 @@ document.addEventListener('click', ev => {
   else if (a === 'levels') levelsSheet();
   else if (a === 'ranks') ranksSheet();
   else if (a === 'go-wo') { closeLayer(); ui.edit = false; ui.size = el.dataset.sz; ui.wid = el.dataset.wid; ui.view = 'preview'; render(); window.scrollTo(0, 0); }
+}, true);
+
+/* ================= Leistung: Gewicht & Wiederholungen, Aufstiegs-Bedingungen =================
+   Körperteil-Ränge hängen ab Silber von echter Leistung ab: XP füllen den Rang, für den Aufstieg in den
+   nächsten Rang muss eine der Bedingungen geschafft sein (z. B. Bankdrücken 1RM ≥ x kg ODER y Liegestütz). */
+// Wie wird eine Übung gemessen? gym = Kilo (Langhantel/Kurzhantel/Kabel/Maschine), kb = Kettlebell-Kilo, bw = Wiederholungen (+ Zusatzgewicht), time = Sekunden halten
+const TRACK = {
+  backsquat: 'gym', benchpress: 'gym', trapdl: 'gym', hipthrust: 'gym', legpress: 'gym', inclinedb: 'gym', latpull: 'gym', chestrow: 'gym', row: 'gym',
+  lateralraise: 'gym', ezcurl: 'gym', hammercurl: 'gym', tricepspush: 'gym', cablefly: 'gym', cablecrunch: 'gym', facepull: 'gym', reversefly: 'gym',
+  landminepp: 'gym', stepupbox: 'gym', seatedcalf: 'gym', tibweighted: 'gym', cableer: 'gym', woodchop: 'gym', pallof: 'gym',
+  kbswing: 'kb', kbclean: 'kb', kbgoblet: 'kb', kbdeadlift: 'kb', kbslrdl: 'kb', kbfloorpress: 'kb', kbrow: 'kb', kbcurl: 'kb', kblunge: 'kb',
+  kbstepup: 'kb', kbcalf: 'kb', kbrussian: 'kb', kbpullover: 'kb', kbtgu: 'kb', kbbottomsup: 'kb', kbcossack: 'kb',
+  klimmzug: 'bw', weightedpull: 'bw', chinup: 'bw', negklimmzug: 'bw', liegestuetz: 'bw', diamondpush: 'bw', explpush: 'bw', plyopush: 'bw',
+  trxrow: 'bw', trxpress: 'bw', trxpistol: 'bw', trxlunge: 'bw', trxbiceps: 'bw', trxtriceps: 'bw', kniebeuge: 'bw', hipthrustbw: 'bw', slbridge: 'bw',
+  calfraise: 'bw', tibraise: 'bw', nordic: 'bw', hanglegraise: 'bw', stepup: 'bw', stepdown: 'bw', backext: 'bw', abwheel: 'bw', reversecrunch: 'bw',
+  glutebridge: 'bw', soleusraise: 'bw', spanishsquat: 'bw', scappull: 'bw', archcalf: 'bw',
+  plank: 'time', sideplank: 'time', hollow: 'time', wallsit: 'time', deadhang: 'time', copenhagen: 'time', balance: 'time', shortfootbalance: 'time',
+  kbsuitcase: 'time', farmer: 'time',
+};
+const KB_SIZES = [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48];
+// Aufstiegs-Bedingungen je Körperteil: [Übung, Messart, Zielwert für den höchsten Rang, relativ zum Körpergewicht?]
+// Messart: 1rm = geschätztes Maximalgewicht (kg × (1 + Wdh/30)), reps = Wiederholungen am Stück, time = Sekunden
+const GATES = {
+  brust: [['benchpress', '1rm', 1.6, true], ['kbfloorpress', '1rm', 40], ['liegestuetz', 'reps', 70]],
+  schulter: [['landminepp', '1rm', 0.9, true], ['lateralraise', '1rm', 26], ['kbbottomsup', '1rm', 24]],
+  rotator: [['cableer', '1rm', 16], ['kbbottomsup', '1rm', 24], ['scappull', 'reps', 25]],
+  obrueck: [['chestrow', '1rm', 1.2, true], ['facepull', '1rm', 45], ['trxrow', 'reps', 40]],
+  lat: [['latpull', '1rm', 1.3, true], ['kbrow', '1rm', 44], ['klimmzug', 'reps', 25]],
+  bizeps: [['ezcurl', '1rm', 0.8, true], ['kbcurl', '1rm', 30], ['chinup', 'reps', 25]],
+  trizeps: [['tricepspush', '1rm', 60], ['diamondpush', 'reps', 50], ['trxtriceps', 'reps', 40]],
+  unterarm: [['deadhang', 'time', 150], ['farmer', 'time', 120], ['kbsuitcase', 'time', 150]],
+  bauch: [['plank', 'time', 300], ['hollow', 'time', 120], ['hanglegraise', 'reps', 25], ['abwheel', 'reps', 30]],
+  seite: [['sideplank', 'time', 180], ['pallof', '1rm', 40], ['kbrussian', '1rm', 32]],
+  unrueck: [['trapdl', '1rm', 2.4, true], ['kbdeadlift', '1rm', 70], ['backext', 'reps', 50]],
+  po: [['hipthrust', '1rm', 2.5, true], ['kbdeadlift', '1rm', 70], ['slbridge', 'reps', 40]],
+  huefte: [['copenhagen', 'time', 120], ['kbcossack', '1rm', 40]],
+  quad: [['backsquat', '1rm', 2.0, true], ['legpress', '1rm', 3.0, true], ['kbgoblet', '1rm', 60], ['trxpistol', 'reps', 25], ['wallsit', 'time', 300]],
+  beinbeuger: [['nordic', 'reps', 15], ['trapdl', '1rm', 2.4, true], ['kbslrdl', '1rm', 50]],
+  waden: [['calfraise', 'reps', 40], ['seatedcalf', '1rm', 120], ['kbcalf', '1rm', 50]],
+  schienbein: [['tibraise', 'reps', 60], ['tibweighted', '1rm', 30]],
+  fuss: [['shortfootbalance', 'time', 120], ['balance', 'time', 180], ['archcalf', 'reps', 30]],
+};
+// Anteil vom Zielwert pro Rang: Index = Rang (0 Eisen … 9 Nachfolger des Zeus). Eisen und Bronze brauchen keine Bedingung.
+const GATE_F = [0, 0, 0.42, 0.52, 0.61, 0.69, 0.77, 0.85, 0.93, 1];
+const bodyKg = () => (data.settings && +data.settings.bw) || 75;
+const e1rm = (kg, reps) => (kg || 0) * (1 + Math.min(reps || 1, 15) / 30);
+const fk = x => (+x || 0).toLocaleString('de-AT', { maximumFractionDigits: 1 });
+const metricUnit = m => m === 'time' ? 's' : m === 'reps' ? 'Wdh.' : 'kg';
+function perfOf(ex) { return ((data.perf || {})[ex]) || []; }
+function bestOf(ex, metric) {
+  let b = 0;
+  for (const p of perfOf(ex)) {
+    const v = metric === 'time' ? p.t || 0 : metric === 'reps' ? p.reps || 0 : TRACK[ex] === 'bw' ? e1rm(bodyKg() + (p.kg || 0), p.reps) : e1rm(p.kg, p.reps);
+    if (v > b) b = v;
+  }
+  return b;
+}
+function gateTarget(g, r) { const [, metric, elite, rel] = g; const v = (rel ? elite * bodyKg() : elite) * GATE_F[r]; return metric === '1rm' ? Math.round(v / 2.5) * 2.5 : Math.round(v); }
+const gatesOf = k => (GATES[k] || []).filter(g => plan.exercises[g[0]]);
+function gateMet(k, r) {
+  if (GATE_F[r] === 0) return true;
+  return gatesOf(k).some(g => bestOf(g[0], g[1]) >= gateTarget(g, r));
+}
+function gateRankCap(k) { let r = 0; while (r < RANKS.length - 1 && gateMet(k, r + 1)) r++; return r; }
+function gateText(g, r) {
+  const [ex, metric] = g, name = (plan.exercises[ex] || { name: ex }).name, t = gateTarget(g, r);
+  if (metric === 'time') return `${name}: ${t >= 60 ? `${Math.floor(t / 60)}:${pad(t % 60)} Min` : t + ' s'} halten`;
+  if (metric === 'reps') return `${name}: ${t} Wdh. am Stück`;
+  const at8 = Math.round(t / (1 + 8 / 30) / 2.5) * 2.5;
+  return `${name}: 1RM ${fk(t)} kg (z. B. 8 × ${fk(at8)} kg)`;
+}
+function gateValue(g) { const v = bestOf(g[0], g[1]); return g[1] === 'time' ? `${Math.round(v)} s` : g[1] === 'reps' ? `${Math.round(v)} Wdh.` : `${nf(v)} kg`; }
+
+// Leistung erfassen: im Workout (Satz eintragen) und von Hand
+function perfDefaults(ex, reps) {
+  const last = perfOf(ex).slice(-1)[0], type = TRACK[ex];
+  const kg = last && last.kg != null ? last.kg : type === 'gym' ? 20 : type === 'kb' ? 12 : 0;
+  return { kg, reps: reps || (last && last.reps) || 8, t: (last && last.t) || 60 };
+}
+function addPerf(ex, entry) {
+  data.perf = data.perf || {};
+  (data.perf[ex] = data.perf[ex] || []).push({ d: dkey(noon()), ...entry });
+  if (data.perf[ex].length > 200) data.perf[ex] = data.perf[ex].slice(-200);
+  save();
+}
+function kgStep(ex, kg, dir) {
+  if (TRACK[ex] === 'kb') { const i = KB_SIZES.findIndex(x => x >= kg); const j = Math.max(0, Math.min(KB_SIZES.length - 1, (i < 0 ? KB_SIZES.length - 1 : KB_SIZES[i] === kg ? i : i - (dir > 0 ? 1 : 0)) + dir)); return KB_SIZES[j]; }
+  return Math.max(0, Math.round((kg + dir * 2.5) * 10) / 10);
+}
+function perfPanel(step, after) {
+  if (!step || !TRACK[step.ex] || TRACK[step.ex] === 'time') return '';
+  const ex = step.ex, type = TRACK[ex], key = `${ex}|${step.key}|${step.round}|${step.set}|${step.side || ''}`;
+  if (!ui.pf || ui.pf.ex !== ex) ui.pf = { ex, ...perfDefaults(ex, step.reps) };
+  const done = (ui.pfDone || {})[key];
+  const kgLbl = type === 'bw' ? (ui.pf.kg ? `+${fk(ui.pf.kg)} kg` : 'ohne Zusatz') : `${fk(ui.pf.kg)} kg${type === 'kb' ? ' KB' : ''}`;
+  return `<div class="pfp ${done ? 'ok' : ''}"><div class="pfp-h">${after ? 'Letzten Satz eintragen' : 'Satz eintragen'} <span class="muted">· zählt für deine Ränge</span></div>
+    <div class="pfp-r"><button class="pfb" data-act="pf" data-f="kg" data-d="-1">−</button><b class="pfv">${kgLbl}</b><button class="pfb" data-act="pf" data-f="kg" data-d="1">+</button>
+    <button class="pfb" data-act="pf" data-f="reps" data-d="-1">−</button><b class="pfv">${ui.pf.reps} Wdh.</b><button class="pfb" data-act="pf" data-f="reps" data-d="1">+</button></div>
+    <button class="pfsave" data-act="pf-save" data-key="${esc(key)}">${done ? `✓ ${esc(done)} – nochmal` : '✓ Eintragen'}</button></div>`;
+}
+function perfSheet(ex) {
+  const type = TRACK[ex]; if (!type) return;
+  const name = (plan.exercises[ex] || { name: ex }).name;
+  if (!ui.pf || ui.pf.ex !== ex) ui.pf = { ex, ...perfDefaults(ex) };
+  const hist = perfOf(ex).slice(-8).reverse();
+  const fmtE = p => type === 'time' ? `${p.t} s` : type === 'bw' ? `${p.reps} Wdh.${p.kg ? ` mit +${fk(p.kg)} kg` : ''}` : `${fk(p.kg)} kg × ${p.reps}`;
+  const val = type === 'time'
+    ? `<div class="pfp-r"><button class="pfb" data-act="pf" data-f="t" data-d="-1">−</button><b class="pfv big">${ui.pf.t} s</b><button class="pfb" data-act="pf" data-f="t" data-d="1">+</button></div>`
+    : `<div class="pfp-r"><button class="pfb" data-act="pf" data-f="kg" data-d="-1">−</button><b class="pfv">${type === 'bw' ? (ui.pf.kg ? `+${fk(ui.pf.kg)} kg` : 'ohne Zusatz') : fk(ui.pf.kg) + ' kg'}</b><button class="pfb" data-act="pf" data-f="kg" data-d="1">+</button>
+       <button class="pfb" data-act="pf" data-f="reps" data-d="-1">−</button><b class="pfv">${ui.pf.reps} Wdh.</b><button class="pfb" data-act="pf" data-f="reps" data-d="1">+</button></div>`;
+  sheet(`<h2>${esc(name)}</h2><p class="muted small">${type === 'time' ? 'Wie lange hast du am Stück gehalten?' : type === 'kb' ? 'Kettlebell-Gewicht und Wiederholungen am Stück.' : type === 'bw' ? 'Wiederholungen am Stück, optional mit Zusatzgewicht.' : 'Gewicht und Wiederholungen am Stück.'}</p>
+    <div class="pfp">${val}<button class="pfsave" data-act="pf-sheet-save" data-ex="${esc(ex)}">✓ Eintragen</button></div>
+    ${type !== 'time' ? `<p class="tiny muted">Bestwert: ${type === 'bw' ? `${Math.round(bestOf(ex, 'reps'))} Wdh.` : `geschätztes Maximum (1RM) ${nf(bestOf(ex, '1rm'))} kg`}</p>` : `<p class="tiny muted">Bestwert: ${Math.round(bestOf(ex, 'time'))} s</p>`}
+    ${hist.length ? `<h3 style="margin-top:14px">Zuletzt</h3><div class="card rows">${hist.map((p, i) => `<div class="r"><div class="grow">${esc(fmtE(p))}</div><span class="tiny muted">${p.d.slice(8, 10)}.${p.d.slice(5, 7)}.</span><button class="pfx" data-act="pf-del" data-ex="${esc(ex)}" data-i="${perfOf(ex).length - 1 - i}">✕</button></div>`).join('')}</div>` : ''}
+    <button class="link" data-act="close-layer">Fertig</button>`);
+}
+function lastWorkStep(i) { for (let j = i - 1; j >= 0; j--) if (steps[j].type === 'work') return steps[j]; return null; }
+function sessionPerf(ses) {
+  const st = steps[ses.idx]; if (!st) return '';
+  if (st.type === 'work') return perfPanel(st, false);
+  if (st.prep) return '';
+  return perfPanel(lastWorkStep(ses.idx), true);
+}
+function bwSheet() {
+  sheet(`<h2>Körpergewicht</h2><p class="muted small">Für Kraft-Ziele wie „Bankdrücken 1,6 × Körpergewicht“. Bleibt nur auf deinem Gerät.</p>
+    <div class="pfp"><div class="pfp-r"><button class="pfb" data-act="bw" data-d="-1">−</button><b class="pfv big">${bodyKg()} kg</b><button class="pfb" data-act="bw" data-d="1">+</button></div></div>
+    <button class="btn primary" data-act="close-layer">Fertig</button>`);
+}
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act="pf"],[data-act="pf-save"],[data-act="pf-sheet-save"],[data-act="pf-del"],[data-act="perf"],[data-act="bw"],[data-act="bw-open"]');
+  if (!el) return;
+  ev.stopPropagation();
+  const a = el.dataset.act, inSheet = !!el.closest('#layer');
+  if (a === 'perf') { ui.pf = null; perfSheet(el.dataset.ex); return; }
+  if (a === 'bw-open') { bwSheet(); return; }
+  if (a === 'bw') { data.settings.bw = Math.max(35, Math.min(200, bodyKg() + +el.dataset.d)); save(); bwSheet(); return; }
+  if (a === 'pf') {
+    const f = el.dataset.f, d = +el.dataset.d, ex = ui.pf.ex;
+    if (f === 'kg') ui.pf.kg = kgStep(ex, ui.pf.kg, d);
+    else if (f === 'reps') ui.pf.reps = Math.max(1, ui.pf.reps + d);
+    else ui.pf.t = Math.max(5, ui.pf.t + d * 5);
+  } else if (a === 'pf-save') {
+    const ex = ui.pf.ex, type = TRACK[ex];
+    addPerf(ex, { kg: ui.pf.kg, reps: ui.pf.reps });
+    ui.pfDone = ui.pfDone || {}; ui.pfDone[el.dataset.key] = type === 'bw' ? `${ui.pf.reps} Wdh.` : `${fk(ui.pf.kg)} kg × ${ui.pf.reps}`;
+    fanfare(false);
+  } else if (a === 'pf-sheet-save') {
+    const ex = el.dataset.ex; addPerf(ex, TRACK[ex] === 'time' ? { t: ui.pf.t } : { kg: ui.pf.kg, reps: ui.pf.reps });
+    toast('Eingetragen'); fanfare(false);
+  } else if (a === 'pf-del') {
+    const ex = el.dataset.ex; data.perf[ex].splice(+el.dataset.i, 1); save();
+  }
+  if (inSheet) perfSheet(ui.pf.ex); else render();
 }, true);
