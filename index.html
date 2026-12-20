@@ -343,9 +343,6 @@
   .card { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); }
   .tcard.steptimer.work { box-shadow: 0 0 0 1px color-mix(in srgb, var(--work) 40%, transparent), 0 8px 30px color-mix(in srgb, var(--work) 18%, transparent); }
   .tcard.steptimer.rest { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rest) 40%, transparent), 0 8px 30px color-mix(in srgb, var(--rest) 18%, transparent); }
-  .vrow { width: 100%; text-align: left; }
-  .vrow.on .e { background: var(--accent); color: var(--on-accent); }
-  .vtest { width: 36px; height: 36px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-size: 14px; flex: none; }
   .emb.dim { opacity: .45; filter: grayscale(.6); }
   .ovbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .ovb { background: var(--card); border-radius: 14px; padding: 12px 8px; font-weight: 700; font-size: 14.5px; text-align: center; }
@@ -647,8 +644,8 @@ async function keepAwake(on) {
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) {}
 }
-/* Sprachansagen: vorab mit Piper (gratis, ohne Konto) erzeugte Audio-Schnipsel in voice.wav (läuft auf jedem Gerät) + voice.json.
-   Fehlt ein Schnipsel (z. B. neue Übung), spricht die Systemstimme des Geräts. */
+/* Sprachansagen: eine Stimme (ElevenLabs „Laura – Upbeat & Energetic“), vorab erzeugte Schnipsel in voice.mp3 + voice.json
+   (Satz → [Start, Dauer] in Sekunden). Keine Systemstimmen mehr. Fehlt ein Satz, wird er übersprungen. */
 const voice = { map: null, buf: null, loading: null, src: [] };
 async function loadVoice() {
   if (voice.loading) return voice.loading;
@@ -656,68 +653,49 @@ async function loadVoice() {
     try {
       const r = await fetch('voice.json'); if (!r.ok) return;
       voice.map = await r.json();
-      const a = await (await fetch('voice.wav')).arrayBuffer();
+      const a = await (await fetch('voice.mp3')).arrayBuffer();
       unlockAudio(); if (audio) voice.buf = await audio.decodeAudioData(a);
-    } catch (e) { voice.map = null; voice.buf = null; }
+    } catch (e) { voice.map = null; voice.buf = null; voice.loading = null; }
   })();
   return voice.loading;
 }
 function stopVoice() {
   voice.src.forEach(x => { try { x.stop(); } catch (e) {} }); voice.src = [];
-  if (window.speechSynthesis) speechSynthesis.cancel();
 }
 function say(parts) {
-  if (!data.settings.voice) return;
-  parts = [].concat(parts).filter(Boolean);
+  if (!data.settings.voice) return false;
+  parts = [].concat(parts).filter(x => x && voice.map && voice.map[x]);
+  if (!voice.buf || !audio || !parts.length) return false;
   stopVoice();
-  const sv = sysVoice();
-  if (sv) {
-    try { const u = new SpeechSynthesisUtterance(parts.join(' ')); u.voice = sv; u.lang = sv.lang; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
-    return;
+  let t = audio.currentTime + 0.05;
+  for (const x of parts) {
+    const [off, dur] = voice.map[x], src = audio.createBufferSource();
+    src.buffer = voice.buf; src.connect(audio.destination); src.start(t, off, dur);
+    voice.src.push(src); t += dur + 0.12;
   }
-  if (voice.buf && audio && parts.every(x => voice.map[x])) {
-    let t = audio.currentTime + 0.05;
-    for (const x of parts) {
-      const [off, dur] = voice.map[x], src = audio.createBufferSource();
-      src.buffer = voice.buf; src.connect(audio.destination); src.start(t, off, dur);
-      voice.src.push(src); t += dur + 0.12;
-    }
-    return;
-  }
-  if (!window.speechSynthesis) return;
-  try {
-    const u = new SpeechSynthesisUtterance(parts.join(' ')); u.lang = 'de-DE';
-    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('de')); if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch (e) {}
+  return true;
 }
-/* Stimmen: eingebaute Kerstin-Aufnahme oder eine (natürliche) Systemstimme des Geräts, z. B. „Anna (Premium)“ am iPhone */
-function deVoices() {
-  if (!window.speechSynthesis) return [];
-  const q = v => /premium/i.test(v.name) ? 3 : /enhanced|erweitert|verbessert|neural|natural/i.test(v.name) ? 2 : /google|siri/i.test(v.name) ? 1 : 0;
-  return speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)).map(v => ({ v, q: q(v) })).sort((a, b) => b.q - a.q || a.v.name.localeCompare(b.v.name));
-}
-function sysVoice() {
-  const name = data.settings.voiceName;
-  const list = deVoices();
-  if (name === undefined) { const best = list[0]; return best && best.q >= 2 ? best.v : null; } // automatisch: nur wenn eine wirklich gute Stimme da ist
-  if (!name) return null;
-  const f = list.find(x => x.v.name === name); return f ? f.v : null;
-}
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (ui.tab === 'stats' && ui.view === 'home') render(); };
-function voiceSection() {
-  const list = deVoices(), cur = sysVoice(), auto = data.settings.voiceName === undefined;
-  const row = (name, label, sub, on) => `<button class="r vrow ${on ? 'on' : ''}" data-act="voicepick" data-name="${esc(name)}"><div class="e">${on ? '●' : '○'}</div><div class="grow"><div>${esc(label)}</div><div class="muted small">${esc(sub)}</div></div><span class="vtest" data-act="voicetest" data-name="${esc(name)}">▶</span></button>`;
-  return `<div class="section"><h3>Stimme</h3><div class="card rows">
-    ${row('', 'Kerstin (eingebaut)', 'Aufgenommene Sätze, funktioniert offline', !cur)}
-    ${list.map(({ v, q }) => row(v.name, v.name, q >= 3 ? '⭐ Premium – sehr natürlich' : q === 2 ? 'Erweitert – natürlich' : 'Standard-Systemstimme', cur && cur.name === v.name)).join('')}
-  </div><p class="muted small" style="margin-top:8px">${auto && cur ? 'Automatisch gewählt: die beste Stimme auf deinem Gerät. ' : ''}Natürlichere Stimmen am iPhone: <b>Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch</b> → z. B. „Anna (Premium)“ oder „Helena (Premium)“ laden. Danach erscheint sie hier.</p></div>`;
+/* Countdowns als Paket (ein Schnipsel, gleichmäßig 1 Zahl pro Sekunde) und Motivation in der Mitte langer Übungen */
+const COUNT10 = 'Zehn, neun, acht, sieben, sechs, fünf, vier, drei, zwei, eins!';
+const COUNT5 = 'Fünf, vier, drei, zwei, eins!';
+const MOTIVATION = ['Halbzeit! Du machst das richtig gut.', 'Weiter so, bleib dran!', 'Stark! Halte das Tempo.', 'Atme ruhig weiter, du schaffst das.', 'Saubere Technik, genau so!', 'Du bist stärker, als du denkst!', 'Jede Wiederholung zählt. Weiter!', 'Komm, gib nochmal alles!', 'Super Arbeit, nicht nachlassen!', 'Du ziehst das durch!'];
+let cue = { idx: null, c10: false, c5: false, mot: false };
+function voiceCues(st, left) {
+  const ses = data.session;
+  if (cue.idx !== ses.idx) cue = { idx: ses.idx, c10: false, c5: false, mot: false };
+  if (!data.settings.voice || !voice.buf) return false;
+  const work = st.type === 'work';
+  if (work && st.time >= 20 && !cue.c10 && left <= 10 && left > 9) { cue.c10 = cue.c5 = true; return say(COUNT10); }
+  if (st.time >= 8 && !cue.c5 && !cue.c10 && left <= 5 && left > 4) { cue.c5 = true; return say(COUNT5); }
+  if (work && st.time >= 40 && !cue.mot && left <= st.time / 2 && left > st.time / 2 - 1) { cue.mot = true; return say(MOTIVATION[Math.floor(Math.random() * MOTIVATION.length)]); }
+  return cue.c10 || cue.c5;
 }
 const speakTime = s => s >= 60 ? `${Math.round(s / 60)} ${s >= 120 ? 'Minuten' : 'Minute'}` : `${s} Sekunden`;
 function announceParts(st, nx) {
   if (st.type === 'rest') {
-    if (st.prep) return nx ? ['Gleich geht’s los. Als Erstes:', nx.name] : ['Gleich geht es los.'];
-    return st.switchSide ? ['Seite wechseln.'] : nx ? ['Pause. Als Nächstes:', nx.name] : ['Pause.'];
+    const named = nx && (!voice.map || voice.map[nx.name]); // ohne Aufnahme des Übungsnamens: allgemeiner Satz
+    if (st.prep) return named ? ['Gleich geht’s los. Als Erstes:', nx.name] : ['Gleich geht es los.'];
+    return st.switchSide ? ['Seite wechseln.'] : named ? ['Pause. Als Nächstes:', nx.name] : ['Pause.'];
   }
   if (st.auto) return [`${st.side}.`];
   const set = st.sets > 1 ? `Satz ${st.set} von ${st.sets}.` : null;
@@ -726,9 +704,9 @@ function announceParts(st, nx) {
 }
 function announce(st, nx) { say(announceParts(st, nx)); }
 const DONE_LINES = ['Gut gemacht.', 'Geschafft! Stark.'];
-/* Alle Sätze, die die App sagen kann (für die Erzeugung von voice.wav) */
+/* Alle Sätze, die die App sagen kann (für die Erzeugung von voice.mp3) */
 function voiceLines() {
-  const set = new Set(DONE_LINES);
+  const set = new Set([...DONE_LINES, COUNT10, COUNT5, ...MOTIVATION]);
   for (const wid of Object.keys(plan.workouts)) for (const kb of [false, true]) {
     const st = buildSteps(wid, kb, true);
     st.forEach((x, i) => announceParts(x, st.slice(i + 1).find(y => y.type === 'work')).filter(Boolean).forEach(y => set.add(y)));
@@ -774,7 +752,8 @@ function tick() {
   }
   if (moved) { beep(1320, 0.35); save(); render(); }
   const left = (ses.endsAt - Date.now()) / 1000, st = steps[ses.idx], sec = Math.ceil(left);
-  if (sec <= 3 && sec >= 1 && lastBeep !== sec) { lastBeep = sec; beep(880, 0.1); }
+  const counting = voiceCues(st, left);
+  if (!counting && sec <= 3 && sec >= 1 && lastBeep !== sec) { lastBeep = sec; beep(880, 0.1); }
   const t = document.getElementById('t'), fg = document.getElementById('fg'), tt = document.getElementById('tt'), tl = document.getElementById('tl');
   if (t) t.textContent = fmt(left);
   if (fg) fg.style.strokeDashoffset = String(fg.dataset.c * (1 - Math.min(1, Math.max(0, left / st.time))));
@@ -1030,7 +1009,6 @@ function vStats() {
       return `<div class="r"><div class="e" style="background:${color(l.size)}">${esc(entryMark(l))}</div><div class="grow"><div>${esc(isOther(l) ? l.act : entryTitle(l))}${l.partial ? ' <span class="muted small">(teilweise)</span>' : ''}</div>
         <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}. · ${isOther(l) ? (isSport(l) ? 'Spielsport' : 'Training') : `${esc(entryLabel(l))} · ${l.min} Min`}</div></div></div>`;
     }).join('')}</div>` : '<p class="muted">Noch nichts in diesem Zeitraum. Das erste Training ist das wichtigste.</p>'}</div>
-    ${voiceSection()}
     <div class="section"><h3>Daten (nur auf diesem Gerät)</h3>
       <button class="btn" data-act="export">Backup exportieren</button>
       <label class="btn" for="imp" style="margin-top:10px">Backup importieren</label><input type="file" id="imp" accept="application/json,.json" hidden>
@@ -1173,8 +1151,6 @@ document.addEventListener('click', ev => {
       if (data.session) { ensureSteps(); const old = { steps, st: steps[data.session.idx] }; delete data.mods[wid]; remap(data.session, old); } else delete data.mods[wid];
       save(); render(); toast('Original wiederhergestellt', () => { data.mods[wid] = before; save(); render(); }); break;
     }
-    case 'voicepick': data.settings.voiceName = el.dataset.name; save(); unlockAudio(); if (!el.dataset.name) loadVoice(); render(); say(['Hallo, ich bin deine Stimme fürs Training.']); break;
-    case 'voicetest': { ev.stopPropagation(); const old = data.settings.voiceName; data.settings.voiceName = el.dataset.name; unlockAudio(); if (!el.dataset.name) loadVoice().then(() => { const o = data.settings.voiceName; data.settings.voiceName = ''; say(['Gut gemacht.']); data.settings.voiceName = o; }); else say(['Als Nächstes: Kniebeuge. Zehn Wiederholungen.']); data.settings.voiceName = old; break; }
     case 'export': exportData(); break;
     case 'reset': sheet(`<h2>Alle Daten löschen?</h2><p class="muted">Dein Verlauf wird von diesem Gerät entfernt.</p>
       <button class="btn primary" data-act="close-layer">Abbrechen</button><button class="btn" data-act="reset-yes">Löschen</button>`); break;

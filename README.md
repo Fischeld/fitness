@@ -30,7 +30,11 @@ Tab „Stats“ (`stats.js`): Gesamt-Level mit Titel (12 Titel von Rookie bis Ol
 - Nach jedem Workout: XP-Zähler, Level-Balken, Rang-Aufstiege, neue Erfolge, Konfetti und Fanfare.
 
 ## Sprachansagen
-Die App spielt Schnipsel aus `voice.wav` (16 kHz, funktioniert auch auf iPhone/iPad) (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Erzeugt mit Piper TTS (gratis, ohne Konto), Stimme de_DE-kerstin (weiblich). Alle nötigen Sätze liefert `voiceLines()` in der App. Fehlt ein Satz, spricht die Systemstimme.
+Eine einzige Stimme: ElevenLabs „Mary K. – Clear & Captivating“ (Modell Eleven v4, Stabilität 75 %). Die App spielt Schnipsel aus `voice.mp3` (Positionen in `voice.json`, Satz → [Start, Dauer] in Sekunden). Keine Systemstimmen mehr.
+- Countdown als Paket: Übungen ab 20 s bekommen „Zehn … eins“ ab 10 s Rest, kürzere Übungen und Pausen „Fünf … eins“ ab 5 s Rest (eine Aufnahme, auf 1 Zahl pro Sekunde ausgerichtet). Dabei kein Piepen.
+- Motivation: Übungen ab 40 s bekommen zur Halbzeit einen zufälligen Spruch (`MOTIVATION`).
+- Übungsnamen ohne Aufnahme (v. a. Gym/neuere Band-Übungen, um Credits zu sparen) werden übersprungen; die Pause sagt dann nur „Pause.“, der Start „Gleich geht es los.“.
+- Erzeugen: Sätze aus `voiceLines()` in ElevenLabs mit `[long pause]` zwischen den Zeilen eingeben, MP3 laden, an den Pausen schneiden. 1 Credit pro Zeichen.
 
 
 - **Übungen anpassen:** In der Vorschau oder im laufenden Workout „✎ Übungen anpassen“ → ⇄ tauschen oder ✕ löschen. Die Zeit wird neu berechnet. Änderungen bleiben pro Workout gespeichert (nur lokal), „↺ Original“ setzt zurück.
@@ -48,7 +52,7 @@ Körperteil-Ränge: bis Bronze zählen nur XP, ab Silber braucht jeder Aufstieg 
 Hauptteil ohne Aufwärmen: Small max. 3, Medium max. 5, Large 6–7 Übungen, dazu bis zu 3 Cooldown-Dehnungen. Die Hauptübungen haben dafür mehr Sätze, längere Pausen bzw. etwas mehr Wiederholungen (gleiche Dauer). Kettlebell-Varianten ersetzen ab dem KB-Datum die Übung (`kbAlt`) statt zusätzlich dazuzukommen. Neue Workout-Art **Tabata Core** (20 s / 10 s, 4 Blöcke × 8 Intervalle, ohne Sprünge).
 
 ## Stimmen
-Unter Aktivität → Stimme: eingebaute Kerstin-Aufnahme oder jede deutsche Systemstimme. Ist eine Premium-/erweiterte Stimme installiert (iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch), wird sie automatisch genommen.
+Die Stimmenauswahl unter Aktivität ist entfernt; es gibt nur noch die ElevenLabs-Stimme (an/aus über das Lautsprecher-Symbol im Training).
 
 ## Übungs-Animationen
 - Jede Übung hat eine Animation aus ChatGPT: `gifs/<id>.webp` = 3 Bewegungsphasen nebeneinander (je 340 × 170).
