@@ -63,6 +63,8 @@
       else if (p === 'cab2') s += `<line class="sk-prop" x1="12" y1="6" x2="12" y2="${L.G}"/><line class="sk-prop" x1="188" y1="6" x2="188" y2="${L.G}"/>` + ln([188, 30], J.w1, 'sk-band') + ln([12, 30], J.w2, 'sk-band');
       else if (p.kband) s += `<circle class="sk-prop-f" cx="${p.kband[0]}" cy="${p.kband[1]}" r="3"/>` + ln(p.kband, J.k1, 'sk-band');
       else if (p.trxb != null) s += ln([p.trxb, 0], J.t2, 'sk-strap') + `<circle class="sk-prop-f" cx="${p.trxb}" cy="2" r="3"/>`;
+      else if (p === 'sl') s += [J.t1, J.t2, J.f1, J.f2].slice(0, 2).map((t, i) => { const f = i ? J.f2 : J.f1; return `<ellipse class="sk-slider" cx="${((t[0] + f[0]) / 2).toFixed(1)}" cy="${(Math.max(t[1], f[1]) + 1.5).toFixed(1)}" rx="6" ry="2"/>`; }).join('');
+      else if (p === 'aw' || p === 'awh') s += (p === 'aw' ? [J.f1, J.f2, J.k1, J.k2] : [J.w1, J.w2, J.e1, J.e2]).slice(0, 2).map((a, i) => { const b = (p === 'aw' ? [J.k1, J.k2] : [J.e1, J.e2])[i], x = a[0] + (b[0] - a[0]) * 0.15, y = a[1] + (b[1] - a[1]) * 0.15; return `<circle class="sk-aw" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`; }).join('');
       else if (p.land) { const e = [J.w1[0] + (J.w1[0] - p.land[0]) * 0.15, J.w1[1] + (J.w1[1] - p.land[1]) * 0.15]; s += ln(p.land, e, 'sk-prop'); }
     }
     const far = J.front ? 'sk-near' : 'sk-far';

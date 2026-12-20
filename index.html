@@ -130,6 +130,8 @@
   .sk-head { fill: var(--bg); stroke: var(--text); stroke-width: 3.5; }
   .sk-db { fill: var(--accent); }
   .sk-band { stroke: #f472b6; stroke-width: 2.2; }
+  .sk-slider { fill: #3b82f6; stroke: #1d4ed8; stroke-width: 1; }
+  .sk-aw { fill: #9ca3af; stroke: #4b5563; stroke-width: 1.2; }
   .sk-strap { stroke: #fbbf24; stroke-width: 2.2; }
   .sk-kb { fill: #fb923c; }
   .sk-kbh { fill: none; stroke: #fb923c; stroke-width: 2.4; }
@@ -328,6 +330,12 @@
   .pchips2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .pchips2 span { background: color-mix(in srgb, var(--bg) 45%, transparent); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 700; }
   .pchips2 .xp { color: #ffb35d; }
+  .eqcard { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+  .eqcard > b { font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); }
+  .eqchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .eqchip { background: color-mix(in srgb, var(--accent, #60a5fa) 18%, transparent); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 700; }
+  .prevh { margin: 16px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); }
+  .pick .tiny { display: block; margin-top: 3px; }
   .blk h3 { display: flex; align-items: center; gap: 8px; }
   .blk h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
   .exrow { box-shadow: inset 0 0 0 1px var(--line); }
@@ -931,6 +939,8 @@ function vPreview() {
     <h1 style="margin-top:8px">${esc(w.focus || w.title)}</h1>
     <div class="pchips2"><span>⏱ ca. ${mins} Min${changed && mins !== orig ? ` <s>${orig}</s>` : ''}</span><span>📍 ${esc(w.where)}</span><span>💪 ${blocks.filter(b => !/Aufwärmen|Mobilisieren|Cooldown/.test(b.name)).reduce((a, b) => a + b.items.length, 0)} Hauptübungen</span><span class="xp">+≈ ${nf(workoutXp(ui.wid))} XP</span></div>
     <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div></div>
+    ${equipCard(blocks)}
+    <h3 class="prevh">Übungen im Überblick</h3>
     ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} werden hier Übungen automatisch durch ihre Kettlebell-Variante ersetzt.</p>` : ''}
     ${editBar(changed)}
     ${blocks.map(b => `<section class="blk ${b.superset ? 'ss' : ''}"><h3>${esc(b.name)}${(b.rounds || 1) > 1 ? ` · ${b.rounds} Runden` : ''}</h3>${b.superset ? '<p class="sshint">⇄ Beide direkt hintereinander, erst danach Pause</p>' : ''}${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
@@ -1032,13 +1042,27 @@ function closeLayer() { $layer.innerHTML = ''; }
 function showInfo(id) {
   const ex = plan.exercises[id]; if (!ex) return;
   sheet(`${sk(id, 'sk-info', true)}<h2>${esc(ex.name)}</h2>
+    ${(ex.eq || []).filter(k => EQ()[k]).length ? `<div class="eqchips" style="margin-top:8px">${eqChips(ex.eq.filter(k => EQ()[k]))}</div>` : ''}
     <h3 style="margin-top:14px">So geht's</h3><ol class="steps">${(ex.steps || []).map(s => `<li><span>${esc(s)}</span></li>`).join('')}</ol>
     ${ex.tip ? `<div class="tip"><b>Darauf achten:</b> ${esc(ex.tip)}</div>` : ''}${TRACK[id] ? `<button class="btn" data-act="perf" data-ex="${esc(id)}">📈 Leistung eintragen</button>` : ''}<button class="btn primary" data-act="close-layer">Verstanden</button>`);
+}
+/* Equipment: was braucht ein Workout (aus den Übungen, inkl. Kettlebell-Tausch) */
+const EQ = () => (plan.equipment && plan.equipment.items) || {};
+function equipOf(blocks) {
+  const seen = [];
+  for (const b of blocks) for (const x of b.items) for (const k of ((plan.exercises[x.ex] || {}).eq || [])) if (!seen.includes(k) && EQ()[k]) seen.push(k);
+  return seen;
+}
+const eqChips = keys => keys.map(k => `<span class="eqchip">${EQ()[k].emoji} ${esc(EQ()[k].name)}</span>`).join('');
+function equipCard(blocks) {
+  const keys = equipOf(blocks);
+  if (!keys.length) return `<div class="eqcard"><b>🧰 Du brauchst</b><span class="muted small">Nichts – nur eine Matte oder freien Boden.</span></div>`;
+  return `<div class="eqcard"><b>🧰 Du brauchst</b><div class="eqchips">${eqChips(keys)}</div>${keys.map(k => EQ()[k].desc ? `<div class="tiny muted">${EQ()[k].emoji} ${esc(EQ()[k].desc)}</div>` : '').join('')}</div>`;
 }
 function chooseWorkout() {
   const list = workoutList(ui.size), s = plan.sizes[ui.size];
   sheet(`<h2>Workout wählen</h2><p class="muted">${esc(s.label)} · ${esc(s.duration)}${MODES[ui.size] ? ` · ${whereLabel(ui.size)}` : ''}</p>
-    ${list.map(id => { const w = plan.workouts[id], c = catOf(w); return `<button class="pick ${id === ui.wid ? 'on' : ''}" data-pick="${esc(id)}"><span class="dot" style="background:${c.color}"></span><div class="grow"><b>${esc(w.title)}</b><span class="muted small">${esc(w.goal)}</span></div></button>`; }).join('')}
+    ${list.map(id => { const w = plan.workouts[id], c = catOf(w); const eq = equipOf(blocksOf(w, hasKB(), id)); return `<button class="pick ${id === ui.wid ? 'on' : ''}" data-pick="${esc(id)}"><span class="dot" style="background:${c.color}"></span><div class="grow"><b>${esc(w.title)}</b><span class="muted small">${esc(w.goal)}</span><span class="tiny muted">🧰 ${eq.length ? eq.map(k => EQ()[k].emoji + ' ' + esc(EQ()[k].name)).join(' · ') : 'Kein Equipment'}</span></div></button>`; }).join('')}
     <button class="link" data-act="close-layer">Abbrechen</button>`);
 }
 function askExit() {
@@ -1098,7 +1122,7 @@ document.addEventListener('click', ev => {
     case 'exit': askExit(); break;
     case 'quit': finish(false); break;
     case 'voice': data.settings.voice = !data.settings.voice; save(); if (!data.settings.voice) stopVoice(); else { spokenIdx = null; loadVoice(); } render(); break;
-    case 'mini': startSession(defaultWorkout('XS'), 'XS'); break;
+    case 'mini': ui.edit = false; ui.size = 'XS'; ui.wid = defaultWorkout('XS'); ui.view = 'preview'; render(); window.scrollTo(0, 0); break;
     case 'other': askOther(); break;
     case 'log-other': {
       const entry = { date: dkey(noon()), size: 'O', act: el.dataset.name, emoji: el.dataset.emoji };

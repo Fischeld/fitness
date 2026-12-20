@@ -18,7 +18,7 @@ Die App startet immer im Auswahlmenü.
 `build_plan.py` erzeugt `plan.json` (Übungen in `exercises.py` und `exercises2.py`).
 Größen: Mini (5 Min), Small (20 Min, Mixed oder Kettlebell `k-*`), Medium (Gym oder Zuhause), Large (Gym). Jedes Workout hat Kategorie, Fokus und „Wofür gut“.
 Ein Eintrag: `it("kniebeuge", 3, reps=12, rest=30, kb=it("kbgoblet", 3, reps=10))` – `kb` kommt ab `KB_FROM` (Kettlebells, 26.12.2026) automatisch als Zusatz direkt danach dazu, nichts wird ersetzt.
-Zuhause höchstens 2 laute Sprung-/Laufübungen pro Workout (`LOUD` in `build_plan.py`, Runden zählen mit); Hampelmann und Mountain Climber gelten als leise.
+Zuhause keine lauten Übungen (Springen, Laufen am Stand, Trampeln): `LOUD` in `build_plan.py`, `MAX_LOUD_HOME = 0`. Hampelmann wird zuhause zum Inchworm.
 Alles läuft auf Zeit: Wiederholungen bekommen ein Zeitfenster (3 s pro Wiederholung + 5 s, mindestens 20 s).
 
 ## Stats (ersetzt „Fortschritt“)
@@ -65,3 +65,10 @@ Unter Aktivität → Stimme: eingebaute Kerstin-Aufnahme oder jede deutsche Syst
 ## Gewichtstracker
 - Stats-Seite → Karte „Körpergewicht“: Eintrag pro Tag, Verlauf mit 7-Tage-Schnitt, Veränderung 30 Tage / seit Start, Liste mit Löschen.
 - Gespeichert in `data.bwlog` (nur lokal); der neueste Wert gilt auch als Körpergewicht für die Kraft-Ziele.
+
+## Equipment (Dez. 2026)
+- Neu: Gleitscheiben, Gewichtsmanschetten 0,5 kg, Tube-Expander mit Griffen, langes Powerband, Mini-Bänder, Stoff-Booty-Band. Übungen dazu in `exercises3.py`.
+- `EQUIP` (Name, Emoji, Hinweis) und `EQ` (Übung → Equipment) in `exercises3.py`; landet als `plan.equipment.items` und `eq` pro Übung in `plan.json`.
+- Vorschau vor jedem Workout (auch „Nur 5 Min“): Karte „Du brauchst“ plus „Übungen im Überblick“; die Workout-Auswahl zeigt das Equipment je Workout, die Übungsbeschreibung als Chip.
+- Neue Workouts: Small „Ganzkörper mit Bändern“ (`s-baender`), Mini „Po & Hüfte mit Bändern“ (`x-po`).
+- Skizzen-Requisiten: `sl` (Gleitscheiben), `aw`/`awh` (Manschetten an Knöchel/Handgelenk) in `sketch.js`.

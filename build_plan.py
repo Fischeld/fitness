@@ -7,6 +7,7 @@ Blöcke mit "rounds": n laufen als Zirkel n-mal durch.
 import json, math, sys
 sys.path.insert(0, ".")
 import exercises2  # noqa: F401  (registriert die zusätzlichen Übungen)
+import exercises3  # Neues Equipment: Gleitscheiben, Manschetten, Tube-Expander, Powerband, Mini-/Stoffbänder
 from exercises import E
 
 KB_FROM = "2026-12-26"
@@ -66,15 +67,15 @@ W_["s-sprung"] = W("Explosivkraft", "Sprungkraft",
 W_["s-schulter"] = W("Explosivkraft", "Schulter & Schlagarm",
   "Härterer Angriffsschlag und Aufschlag: schnelle Kraft in Schulter, Rücken und Rumpf, mit Schutz für die Rotatorenmanschette.",
   B("Aufwärmen", it("armkreisen", time=45, rest=10), it("scappull", 2, reps=6, rest=15), it("bander", reps=12, side=True, rest=15)),
-  B("Schnellkraft", it("plyopush", 3, reps=6, rest=30), it("trxpowerrow", 3, reps=8, rest=40, kb=it("kbclean", 3, reps=5, side=True, rest=40)),
+  B("Schnellkraft", it("explpush", 3, reps=8, rest=30), it("trxpowerrow", 3, reps=8, rest=40, kb=it("kbclean", 3, reps=5, side=True, rest=40)),
     it("bandthrow", 2, reps=10, side=True, rest=30), it("klimmzugexp", 3, reps=3, rest=40), it("russiantwist", 2, time=30, rest=20, kb=it("kbrussian", 2, time=30, rest=20))),
   B("Schulterschutz", it("trxy", 2, reps=10, rest=20, kb=it("kbhalo", 2, reps=6, rest=20)), it("pecstretch", time=30, side=True, rest=0)),
 )
 W_["s-speed"] = W("Explosivkraft", "Schnelligkeit & Antritt",
   "Schneller erster Schritt, schnelle Füße und Richtungswechsel für Abwehr und Annahme.",
-  B("Aufwärmen", it("hampelmann", time=45, rest=10), it("amarch", time=30, rest=15), it("worldsgreatest", reps=3, side=True, rest=10)),
-  B("Antritt", it("quickfeet", 4, time=15, rest=25), it("kneedrive", 3, reps=5, side=True, rest=30), it("shuffle", 3, time=20, rest=30),
-    it("skaterstep", 3, time=20, rest=30), it("monsterwalk", 2, time=30, rest=20)),
+  B("Aufwärmen", it("hampelmann", time=45, rest=10), it("bootyabduct", reps=8, side=True, rest=15), it("worldsgreatest", reps=3, side=True, rest=10)),
+  B("Antritt", it("sliderclimber", 4, time=15, rest=25), it("awkneedrive", 3, reps=5, side=True, rest=30), it("tubewoodchop", 3, time=20, rest=30),
+    it("sliderlateral", 3, time=20, rest=30), it("monsterwalk", 2, time=30, rest=20)),
   B("Hüftkraft", it("glutebridge", 2, reps=15, rest=20, kb=it("kbswing", 2, reps=15, rest=30)),
     it("sidelunge", 2, reps=6, side=True, rest=20, kb=it("kbcossack", 2, reps=5, side=True, rest=20)), it("balance", time=30, side=True, rest=0)),
 )
@@ -82,7 +83,7 @@ W_["s-huefte"] = W("BodyHealth", "Hüfte/Pelvis & Rücken",
   "Weniger Hohlkreuz und Rückenspannung: Becken kontrollieren, Po und tiefe Rumpfmuskeln stärken, Hüfte beweglich machen.",
   B("Mobilisieren", it("catcow", reps=8, rest=10), it("pelvictilt", reps=10, rest=10), it("hip9090", time=45, rest=10)),
   B("Stabilität", it("birddog", 2, reps=6, side=True, rest=20), it("deadbug", 2, reps=8, side=True, rest=20),
-    it("glutebridge", 3, reps=15, rest=20, kb=it("kbdeadlift", 3, reps=10, rest=30)), it("clamshell", 2, reps=12, side=True, rest=15),
+    it("bootybridge", 3, reps=15, rest=20, kb=it("kbdeadlift", 3, reps=10, rest=30)), it("clamshell", 2, reps=12, side=True, rest=15),
     it("sideplank", time=30, side=True, rest=15), it("bandrdl", 2, reps=12, rest=20, kb=it("kbslrdl", 2, reps=6, side=True, rest=20))),
   B("Entspannen", it("hipflexor", time=40, side=True, rest=10), it("childpose", time=45, rest=0)),
 )
@@ -91,12 +92,12 @@ W_["s-schulterhealth"] = W("BodyHealth", "Schulter & Nacken",
   B("Aufwärmen", it("armkreisen", time=45, rest=10), it("chintuck", reps=10, rest=10), it("wallangel", reps=10, rest=10)),
   B("Schulter stärken", it("scappull", 2, reps=8, rest=20), it("bander", 3, reps=12, side=True, rest=20), it("trxy", 2, reps=10, rest=20),
     it("trxfacepull", 3, reps=12, rest=20, kb=it("kbbottomsup", 2, reps=6, side=True, rest=30)), it("scappush", 2, reps=10, rest=20),
-    it("pronetyw", 2, reps=6, rest=20, kb=it("kbhalo", 2, reps=6, rest=20))),
+    it("awytw", 2, reps=6, rest=20, kb=it("kbhalo", 2, reps=6, rest=20))),
   B("Dehnen", it("deadhang", time=30, rest=10), it("pecstretch", time=30, side=True, rest=5), it("crossbody", time=30, side=True, rest=0)),
 )
 W_["s-knie"] = W("BodyHealth", "Knie & Schienbein",
   "Stabile Knie bei Landungen und weniger Shin Splints: Schienbein, Waden und seitliche Hüfte kräftigen.",
-  B("Aufwärmen", it("hampelmann", time=45, rest=10), it("heelwalk", time=30, rest=10), it("calfraise", reps=12, rest=15)),
+  B("Aufwärmen", it("hampelmann", time=45, rest=10), it("awtib", reps=12, rest=10), it("calfraise", reps=12, rest=15)),
   B("Kniestabilität", it("spanishsquat", 3, time=30, rest=30), it("stepdown", 2, reps=8, side=True, rest=20), it("monsterwalk", 2, reps=12, rest=15),
     it("wallsit", 2, time=40, rest=20, kb=it("kbgoblet", 2, reps=10, rest=30)), it("balance", time=30, side=True, rest=15)),
   B("Schienbein & Waden", it("tibraise", 3, reps=15, rest=15), it("soleusraise", 2, reps=12, rest=15, kb=it("kbcalf", 2, reps=10, side=True, rest=15)),
@@ -130,17 +131,25 @@ W_["s-beine"] = W("Looks", "Beine & Po",
   "Straffe, kräftige Beine und ein runder Po, nebenbei mehr Sprungkraft.",
   B("Aufwärmen", it("hampelmann", time=45, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("monsterwalk", reps=12, rest=15)),
   B("Muskelaufbau", it("bandsquat", 3, reps=15, rest=30, kb=it("kbgoblet", 3, reps=12, rest=30)), it("hipthrustbw", 3, reps=12, rest=30),
-    it("trxlunge", 2, reps=10, side=True, rest=30, kb=it("kblunge", 2, reps=8, side=True, rest=30)), it("sidelunge", 2, reps=8, side=True, rest=20),
+    it("sliderlunge", 2, reps=10, side=True, rest=30, kb=it("kblunge", 2, reps=8, side=True, rest=30)), it("sidelunge", 2, reps=8, side=True, rest=20),
     it("stepup", 2, reps=10, side=True, rest=20, kb=it("kbstepup", 2, reps=8, side=True, rest=20))),
   B("Abschluss", it("slbridge", reps=10, side=True, rest=10), it("hipflexor", time=30, side=True, rest=0)),
 )
 W_["s-cardio"] = W("Kondition", "Fettverbrennung",
   "Kalorien verbrennen und Ausdauer für lange Ballwechsel: Intervalle mit kurzen Pausen.",
-  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("amarch", time=30, rest=10), it("worldsgreatest", reps=3, side=True, rest=15)),
-  B("Zirkel (3 Runden)", it("stepburpee", time=30, rest=15), it("mountainclimber", time=30, rest=15), it("skaterstep", time=30, rest=15),
+  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("bootyabduct", reps=8, side=True, rest=10), it("worldsgreatest", reps=3, side=True, rest=15)),
+  B("Zirkel (3 Runden)", it("sliderburpee", time=30, rest=15), it("sliderclimber", time=30, rest=15), it("sliderlateral", time=30, rest=15),
     it("squattoe", time=30, rest=15, kb=it("kbswing", time=30, rest=15)), it("shouldertap", time=30, rest=15),
     it("bearcrawl", time=30, rest=40, kb=it("kbgoblet", time=30, rest=40)), rounds=3),
   B("Abschluss", it("calfstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)),
+)
+
+W_["s-baender"] = W("Looks", "Ganzkörper mit Bändern",
+  "Brust, Rücken und Po mit Tube-Expander und Powerband: Muskelaufbau ganz leise, ideal für abends.",
+  B("Aufwärmen", it("inchworm", reps=5, rest=10), it("pullapart", reps=15, rest=10), it("monsterwalk", reps=12, rest=15)),
+  B("Muskelaufbau", it("tubepress", 3, reps=12, rest=30), it("tuberow", 3, reps=12, rest=30), it("pbdeadlift", 3, reps=12, rest=30),
+    it("bootykick", 2, reps=12, side=True, rest=20), it("tubewoodchop", 2, reps=10, side=True, rest=20)),
+  B("Abschluss", it("pecstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)),
 )
 
 # =====================================================================
@@ -185,7 +194,7 @@ W_["k-zirkel"] = W("Kondition", "Kettlebell-Zirkel",
   "Fettverbrennung und Ausdauer: schneller Ganzkörper-Zirkel mit der Kettlebell.",
   B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=3, side=True, rest=10), it("kbdeadlift", reps=10, rest=20)),
   B("Zirkel (3 Runden)", it("kbswing", time=30, rest=15), it("kbgoblet", time=30, rest=15), it("kbrussian", time=30, rest=15),
-    it("kblunge", time=30, rest=15), it("mountainclimber", time=30, rest=15), it("kbdeadlift", time=30, rest=40), rounds=3),
+    it("kblunge", time=30, rest=15), it("sliderclimber", time=30, rest=15), it("kbdeadlift", time=30, rest=40), rounds=3),
   B("Abschluss", it("calfstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)),
 )
 
@@ -219,6 +228,12 @@ W_["x-knie"] = W("BodyHealth", "Knie & Schienbein kurz",
     it("monsterwalk", reps=12, rest=5), it("balance", time=25, side=True, rest=0)),
 )
 
+W_["x-po"] = W("Looks", "Po & Hüfte mit Bändern",
+  "Fünf Minuten mit Stoffband, Mini-Band und Manschetten: runder Po und stabile Knie, komplett leise.",
+  B("Mini", it("bootyabduct", reps=10, side=True, rest=5), it("bootykick", reps=10, side=True, rest=5), it("bootybridge", reps=15, rest=5),
+    it("awsideleg", reps=10, side=True, rest=0)),
+)
+
 # =====================================================================
 # MEDIUM ZUHAUSE: ca. 45 Min
 # =====================================================================
@@ -247,17 +262,17 @@ W_["mh-health"] = W("BodyHealth", "Schulter, Hüfte & Knie",
   B("Mobilisieren", it("catcow", reps=8, rest=10), it("hip9090", time=45, rest=10), it("openbook", reps=5, side=True, rest=10), it("wallangel", reps=10, rest=10)),
   B("Schulter", it("scappull", 3, reps=8, rest=20), it("bander", 3, reps=12, side=True, rest=20), it("trxy", 3, reps=10, rest=20),
     it("scappush", 2, reps=12, rest=20, kb=it("kbtgu", 3, reps=2, side=True, rest=40)), it("trxfacepull", 3, reps=12, rest=20, kb=it("kbbottomsup", 3, reps=6, side=True, rest=30))),
-  B("Hüfte & Rücken", it("birddog", 2, reps=8, side=True, rest=20), it("glutebridge", 3, reps=15, rest=20, kb=it("kbswing", 3, reps=15, rest=40)),
+  B("Hüfte & Rücken", it("birddog", 2, reps=8, side=True, rest=20), it("bootybridge", 3, reps=15, rest=20, kb=it("kbswing", 3, reps=15, rest=40)),
     it("copenhagen", 2, time=20, side=True, rest=20), it("clamshell", 2, reps=15, side=True, rest=15), it("sideplank", 2, time=30, side=True, rest=15)),
   B("Knie & Schienbein", it("spanishsquat", 3, time=30, rest=30), it("stepdown", 3, reps=8, side=True, rest=20), it("tibraise", 3, reps=15, rest=15),
     it("soleusraise", 2, reps=15, rest=15, kb=it("kbsuitcase", 2, time=40, side=True, rest=20)), it("calfstretch", time=30, side=True, rest=0)),
 )
 W_["mh-beine"] = W("Looks", "Beine, Po & Core",
   "Kräftige Beine, runder Po und ein fester Bauch, mit Extra-Kraft für den Absprung.",
-  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=4, side=True, rest=10), it("monsterwalk", 2, reps=12, rest=15)),
+  B("Aufwärmen", it("hampelmann", time=60, rest=10), it("worldsgreatest", reps=4, side=True, rest=10), it("bootyabduct", 2, reps=10, side=True, rest=15)),
   B("Beine & Po", it("bandsquat", 4, reps=15, rest=45, kb=it("kbgoblet", 4, reps=12, rest=45)), it("hipthrustbw", 4, reps=12, rest=45),
-    it("trxlunge", 3, reps=10, side=True, rest=40, kb=it("kblunge", 3, reps=8, side=True, rest=40)),
-    it("stepup", 3, reps=10, side=True, rest=30, kb=it("kbstepup", 3, reps=8, side=True, rest=30)), it("nordic", 3, reps=4, rest=60),
+    it("sliderlunge", 3, reps=10, side=True, rest=40, kb=it("kblunge", 3, reps=8, side=True, rest=40)),
+    it("stepup", 3, reps=10, side=True, rest=30, kb=it("kbstepup", 3, reps=8, side=True, rest=30)), it("sliderhamcurl", 3, reps=8, rest=45),
     it("sidelunge", 2, reps=8, side=True, rest=30, kb=it("kbcossack", 2, reps=6, side=True, rest=30))),
   B("Core", it("trxknee", 3, reps=10, rest=30), it("hollow", 3, time=25, rest=20), it("russiantwist", 2, time=30, rest=20, kb=it("kbrussian", 2, time=30, rest=20)),
     it("hipflexor", time=30, side=True, rest=0)),
@@ -349,12 +364,12 @@ LEGACY = {"S1": "Beine & Sprungkraft", "S2": "Oberkörper & Haltung", "S3": "Kon
 
 
 # ---------- Kettlebell-Zusätze begrenzen, damit Small bei ca. 20 Min bleibt ----------
-# Sprung- und Laufübungen sind laut (Nachbarn unten): zuhause höchstens 2 pro Workout (Runden zählen mit).
-# Hampelmann und Mountain Climber gelten als leise genug.
-LOUD = {"pogo", "singlepogo", "squatjump", "tuckjump", "splitjump", "blockjump", "approachjump", "dropstick", "lateralhop",
+# Sprung-, Lauf- und Trampelübungen sind laut (Nachbarn unten): zuhause gar keine (Dez. 2026).
+LOUD = {"hampelmann", "amarch", "quickfeet", "skaterstep", "stepburpee", "mountainclimber", "heelwalk", "kneedrive", "bearcrawl",
+        "pogo", "singlepogo", "squatjump", "tuckjump", "splitjump", "blockjump", "approachjump", "dropstick", "lateralhop",
         "skater", "lateralbound", "broadjump", "boxjump", "trxjump", "plyopush", "highknees", "askip", "quickfeet", "wallsprint",
         "shuffle", "burpees", "plankjack", "sprint", "jumpsquatdb", "depthjump", "medslam", "hurdlehop", "bounding"}
-MAX_LOUD_HOME = 2
+MAX_LOUD_HOME = 0
 # Sprünge gehören ins Gym: zuhause gar keine (Hampelmann zählt als Aufwärmen, nicht als Sprung)
 JUMPS = {"pogo", "singlepogo", "squatjump", "tuckjump", "splitjump", "blockjump", "approachjump", "dropstick", "lateralhop", "skater",
          "lateralbound", "broadjump", "boxjump", "trxjump", "depthjump", "hurdlehop", "bounding", "jumpsquatdb", "burpees", "plankjack"}
@@ -409,9 +424,9 @@ AREAS = ["Beine & Po", "Hüfte & unterer Rücken", "Knie & Schienbein", "Core", 
 _A = dict(B="Beine & Po", H="Hüfte & unterer Rücken", K="Knie & Schienbein", C="Core", R="Oberer Rücken", S="Schultern", A="Brust & Arme", X="Ausdauer")
 WORKOUT_AREAS = {
     "s-sprung": "BK", "s-schulter": "SRC", "s-speed": "BK", "s-huefte": "HC", "s-schulterhealth": "SR", "s-knie": "KB",
-    "s-arme": "A", "s-ruecken": "RS", "s-core": "C", "s-beine": "B", "s-cardio": "XB",
+    "s-arme": "A", "s-ruecken": "RS", "s-core": "C", "s-beine": "B", "s-cardio": "XB", "s-baender": "ARB",
     "k-power": "BH", "k-schulter": "SR", "k-huefte": "HB", "k-oberkoerper": "AR", "k-beine": "B", "k-zirkel": "XB",
-    "x-haltung": "RS", "x-ruecken": "HC", "x-core": "C", "x-knie": "K", "x-fuss": "K",
+    "x-haltung": "RS", "x-ruecken": "HC", "x-core": "C", "x-knie": "K", "x-fuss": "K", "x-po": "BK",
     "mh-explosiv": "BSK", "mh-oberkoerper": "ARS", "mh-health": "SHK", "mh-beine": "BC",
     "m-sprung": "BK", "m-schulter": "SRC", "m-maxkraft": "BH", "m-brust": "A", "m-ruecken": "RS", "m-sprint": "XBC",
     "l-athletik": "BSCX", "l-looks": "ARBC",
@@ -430,7 +445,7 @@ SLIM = {
     "s-huefte": ["clamshell", "sideplank"], "s-schulterhealth": ["scappush", "crossbody"], "s-knie": ["balance"],
     "s-arme": ["declinepush", "bandcurl"], "s-ruecken": ["trxwiderow", "superman"], "s-core": ["bicycle", "trxpike"],
     "s-beine": ["sidelunge"], "s-cardio": ["shouldertap"],
-    "k-schulter": ["kbpullover"], "k-huefte": ["kbslrdl"], "k-oberkoerper": ["diamondpush"], "k-zirkel": ["mountainclimber"],
+    "k-schulter": ["kbpullover"], "k-huefte": ["kbslrdl"], "k-oberkoerper": ["diamondpush"], "k-zirkel": ["sliderclimber"],
     "mh-explosiv": ["kneedrive", "bandthrow", "bander"], "mh-oberkoerper": ["declinepush", "bandlateral"],
     "mh-health": ["wallangel", "scappush", "clamshell", "soleusraise"], "mh-beine": ["stepup", "sidelunge", "russiantwist"],
     "m-schulter": ["medwall"], "m-ruecken": ["landmine"],
@@ -450,9 +465,11 @@ for k, w in W_.items():
             if x.get("kbOnly") and skip_kb: old_keys[key] = None; continue
             skip_kb = False
             if x["ex"] == "hampelmann" and w_where_home(k):
+                # Dez. 2026: statt A-Marsch (Laufen am Stand) leise Inchworms – Nachbarn unten.
+                # In s-speed/s-cardio stand früher ein eigener A-Marsch daneben, dort fällt der Hampelmann weg (Positionen bleiben gleich).
                 changed = True
-                if any(y["ex"] == "amarch" for y in b["items"]): old_keys[key] = None; continue
-                x = {**x, "ex": "amarch"}
+                if k in ("s-speed", "s-cardio"): old_keys[key] = None; continue
+                x = {**x, "ex": "inchworm"}
             if x["ex"] in drop and not x.get("kbOnly"): old_keys[key] = None; skip_kb = True; continue
             old_keys[key] = (len(new_blocks), len(items)); items.append(dict(x))
         if items: new_blocks.append({**b, "items": items})
@@ -480,16 +497,17 @@ WARM_BLOCKS = {"Aufwärmen", "Mobilisieren"}
 STRETCH = {"calfstretch", "hipflexor", "pecstretch", "childpose", "crossbody", "hip9090", "openbook", "toestretch", "deadhang", "catcow"}
 KEEP = {
     "s-sprung": (["squattoe", "trxpistol", "tibraise"], ["calfstretch", "hipflexor"]),
-    "s-schulter": (["plyopush", "trxpowerrow", "klimmzugexp"], ["pecstretch", "crossbody"]),
-    "s-speed": (["quickfeet", "kneedrive", "skaterstep"], ["hipflexor", "calfstretch"]),
-    "s-huefte": (["glutebridge", "birddog", "deadbug"], ["hipflexor", "childpose"]),
-    "s-schulterhealth": (["bander", "trxfacepull", "pronetyw"], ["deadhang", "pecstretch"]),
+    "s-schulter": (["explpush", "trxpowerrow", "klimmzugexp"], ["pecstretch", "crossbody"]),
+    "s-speed": (["sliderclimber", "awkneedrive", "sliderlateral"], ["hipflexor", "calfstretch"]),
+    "s-huefte": (["bootybridge", "birddog", "deadbug"], ["hipflexor", "childpose"]),
+    "s-schulterhealth": (["bander", "trxfacepull", "awytw"], ["deadhang", "pecstretch"]),
     "s-knie": (["spanishsquat", "stepdown", "tibraise"], ["calfstretch", "hipflexor"]),
     "s-arme": (["chinup", "trxpress", "trxbiceps"], ["pecstretch", "crossbody"]),
     "s-ruecken": (["klimmzug", "trxrow", "bandlateral"], ["deadhang", "childpose"]),
     "s-core": (["hanglegraise", "hollow", "russiantwist"], ["childpose", "hipflexor"]),
-    "s-beine": (["bandsquat", "hipthrustbw", "trxlunge"], ["hipflexor", "calfstretch"]),
-    "s-cardio": (["stepburpee", "mountainclimber", "skaterstep"], ["calfstretch", "hipflexor"]),
+    "s-beine": (["bandsquat", "hipthrustbw", "sliderlunge"], ["hipflexor", "calfstretch"]),
+    "s-baender": (["tubepress", "tuberow", "pbdeadlift"], ["pecstretch", "hipflexor"]),
+    "s-cardio": (["sliderburpee", "sliderclimber", "sliderlateral"], ["calfstretch", "hipflexor"]),
     "k-power": (["kbswing", "kbclean", "kbgoblet"], ["calfstretch", "hipflexor"]),
     "k-schulter": (["kbtgu", "kbrow", "scappush"], ["pecstretch", "crossbody"]),
     "k-huefte": (["kbdeadlift", "kbcossack", "copenhagen"], ["hipflexor", "childpose"]),
@@ -498,8 +516,8 @@ KEEP = {
     "k-zirkel": (["kbswing", "kbgoblet", "kbrussian"], ["calfstretch", "hipflexor"]),
     "mh-explosiv": (["squattoe", "explpush", "trxpowerrow", "trxpistol", "nordic"], ["calfstretch", "hipflexor"]),
     "mh-oberkoerper": (["klimmzug", "trxpress", "trxrow", "trxtriceps", "trxfacepull"], ["pecstretch", "deadhang"]),
-    "mh-health": (["bander", "trxfacepull", "glutebridge", "copenhagen", "spanishsquat"], ["calfstretch", "hip9090", "pecstretch"]),
-    "mh-beine": (["bandsquat", "hipthrustbw", "trxlunge", "nordic", "hollow"], ["hipflexor", "calfstretch"]),
+    "mh-health": (["bander", "trxfacepull", "bootybridge", "copenhagen", "spanishsquat"], ["calfstretch", "hip9090", "pecstretch"]),
+    "mh-beine": (["bandsquat", "hipthrustbw", "sliderlunge", "sliderhamcurl", "hollow"], ["hipflexor", "calfstretch"]),
     "m-sprung": (["depthjump", "boxjump", "backsquat", "hipthrust", "seatedcalf"], ["calfstretch", "hipflexor"]),
     "m-schulter": (["medslam", "landminepp", "weightedpull", "facepull", "cableer"], ["pecstretch", "crossbody"]),
     "m-maxkraft": (["trapdl", "legpress", "nordic", "backext", "pallof"], ["hipflexor", "calfstretch"]),
@@ -518,7 +536,7 @@ SUPERSET_PAIRS = [
     ("inclinedb", "chestrow"), ("inclinedb", "latpull"), ("inclinedb", "row"), ("inclinedb", "klimmzug"), ("inclinedb", "chinup"),
     ("landminepp", "weightedpull"), ("landminepp", "latpull"), ("landminepp", "chinup"), ("landminepp", "klimmzug"),
     ("liegestuetz", "klimmzug"), ("liegestuetz", "chinup"), ("liegestuetz", "trxrow"), ("liegestuetz", "kbrow"),
-    ("trxpress", "trxrow"), ("trxpress", "klimmzug"), ("kbfloorpress", "kbrow"), ("kbfloorpress", "trxrow"), ("kbbottomsup", "kbrow"),
+    ("trxpress", "trxrow"), ("tubepress", "tuberow"), ("trxpress", "klimmzug"), ("kbfloorpress", "kbrow"), ("kbfloorpress", "trxrow"), ("kbbottomsup", "kbrow"),
     ("tricepspush", "ezcurl"), ("trxtriceps", "trxbiceps"), ("tricepspush", "trxbiceps"), ("trxtriceps", "ezcurl"),
 ]
 SS_SWITCH = 15  # Sekunden Wechsel von A zu B
@@ -640,14 +658,14 @@ def TB(name, a, b): return B(name, it(a, time=20, rest=10), it(b, time=20, rest=
 W_["t-core"] = W("Tabata", "Core vorne",
   "Klassisches Tabata für den Bauch: 20 Sekunden Vollgas, 10 Sekunden Pause, 8 Intervalle pro Block. Ohne Sprünge.",
   B("Aufwärmen", it("catcow", time=30, rest=5), it("deadbug", time=40, rest=5), it("plank", time=30, rest=15)),
-  TB("Tabata 1", "mountainclimber", "hollow"), TB("Tabata 2", "bicycle", "reversecrunch"),
-  TB("Tabata 3", "shouldertap", "deadbug"), TB("Tabata 4", "russiantwist", "plank"),
+  TB("Tabata 1", "sliderclimber", "hollow"), TB("Tabata 2", "bicycle", "reversecrunch"),
+  TB("Tabata 3", "slidertuck", "deadbug"), TB("Tabata 4", "russiantwist", "plank"),
   B("Cooldown", it("childpose", time=45, rest=5), it("hipflexor", time=30, side=True, rest=5), it("catcow", time=30, rest=0)))
 W_["t-core2"] = W("Tabata", "Core seitlich & Rotation",
   "Tabata mit Fokus auf schräge Bauchmuskeln und Rumpfstabilität: 20/10, 8 Intervalle pro Block.",
   B("Aufwärmen", it("catcow", time=30, rest=5), it("birddog", time=40, rest=5), it("deadbug", time=30, rest=15)),
-  TB("Tabata 1", "russiantwist", "mountainclimber"), TB("Tabata 2", "bicycle", "hollow"),
-  TB("Tabata 3", "shouldertap", "reversecrunch"), TB("Tabata 4", "deadbug", "plank"),
+  TB("Tabata 1", "tubewoodchop", "sliderclimber"), TB("Tabata 2", "bicycle", "hollow"),
+  TB("Tabata 3", "sliderpike", "reversecrunch"), TB("Tabata 4", "deadbug", "plank"),
   B("Cooldown", it("childpose", time=45, rest=5), it("hipflexor", time=30, side=True, rest=5), it("catcow", time=30, rest=0)))
 WORKOUT_AREAS["t-core"] = "CX"; WORKOUT_AREAS["t-core2"] = "CX"
 for k in ("t-core", "t-core2"): W_[k]["areas"] = [_A[c] for c in WORKOUT_AREAS[k]]
@@ -676,6 +694,9 @@ import stats_map
 for k in used:
     if k not in stats_map.MAP: errors.append(f"{k}: keine Körperteile/Fähigkeiten in stats_map.py")
     else: E[k]["mu"], E[k]["at"] = stats_map.parse(stats_map.MAP[k])
+for k in E:  # Equipment pro Übung (Anzeige "Du brauchst" in der Vorschau)
+    eq = exercises3.equip_of(k)
+    if eq: E[k]["eq"] = eq
 import os
 for k in E:  # Übungs-Animation aus ChatGPT (gifs/<id>.webp: 3 Phasen nebeneinander)
     if os.path.exists(f"gifs/{k}.webp"): E[k]["gif"] = 1
@@ -688,7 +709,7 @@ plan = {
     "workouts": W_,
     "cats": CATS,
     "areas": AREAS,
-    "equipment": {"kb": {"from": KB_FROM, "name": "Kettlebells"}},
+    "equipment": {"kb": {"from": KB_FROM, "name": "Kettlebells"}, "items": exercises3.EQUIP},
     "timing": TIMING,
     "legacy": LEGACY,
     "schedule": {"1": ["Volleyball"], "2": ["Volleyball"], "4": ["Tennis"], "5": ["Volleyball"]},
