@@ -234,6 +234,17 @@ W_["x-po"] = W("Looks", "Po & Hüfte mit Bändern",
     it("awsideleg", reps=10, side=True, rest=0)),
 )
 
+W_["x-slider"] = W("Looks", "Core mit Gleitscheiben",
+  "Fünf Minuten Bauch und Rumpf mit Gleitscheiben, Manschetten und Tube-Expander, ganz leise.",
+  B("Mini", it("sliderreach", reps=6, side=True, rest=5), it("sliderbodysaw", reps=8, rest=5), it("awflutter", time=25, rest=5),
+    it("tubepallof", reps=8, side=True, rest=0)),
+)
+W_["x-beine"] = W("Looks", "Beine & Po leise",
+  "Fünf Minuten Beine und Po mit Powerband, Gleitscheibe und Manschetten, ohne Trampeln.",
+  B("Mini", it("pbsquat", reps=12, rest=5), it("slidercurtsy", reps=6, side=True, rest=5), it("pbgoodmorning", reps=12, rest=5),
+    it("awfirehydrant", reps=8, side=True, rest=0)),
+)
+
 # =====================================================================
 # MEDIUM ZUHAUSE: ca. 45 Min
 # =====================================================================
@@ -276,6 +287,15 @@ W_["mh-beine"] = W("Looks", "Beine, Po & Core",
     it("sidelunge", 2, reps=8, side=True, rest=30, kb=it("kbcossack", 2, reps=6, side=True, rest=30))),
   B("Core", it("trxknee", 3, reps=10, rest=30), it("hollow", 3, time=25, rest=20), it("russiantwist", 2, time=30, rest=20, kb=it("kbrussian", 2, time=30, rest=20)),
     it("hipflexor", time=30, side=True, rest=0)),
+)
+
+W_["mh-baender"] = W("Looks", "Ganzkörper mit Bändern & Slidern",
+  "Die lange leise Einheit: Beine, Rücken, Arme und Bauch mit Powerband, Tube-Expander und Gleitscheiben.",
+  B("Aufwärmen", it("inchworm", reps=5, rest=10), it("pullapart", 2, reps=15, rest=10), it("awfirehydrant", reps=10, side=True, rest=15)),
+  B("Kraft", it("pbsquat", 4, reps=12, rest=60), it("pbpullup", 4, reps=6, rest=75), it("slidercurtsy", 4, reps=8, side=True, rest=45)),
+  B("Arme", it("pbpushdown", 4, reps=12, rest=45), it("tubecurl", 4, reps=12, rest=45)),
+  B("Bauch", it("sliderbodysaw", 4, reps=8, rest=45), it("tubepallof", 3, reps=10, side=True, rest=30)),
+  B("Abschluss", it("pecstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)),
 )
 
 # =====================================================================
@@ -426,8 +446,8 @@ WORKOUT_AREAS = {
     "s-sprung": "BK", "s-schulter": "SRC", "s-speed": "BK", "s-huefte": "HC", "s-schulterhealth": "SR", "s-knie": "KB",
     "s-arme": "A", "s-ruecken": "RS", "s-core": "C", "s-beine": "B", "s-cardio": "XB", "s-baender": "ARB",
     "k-power": "BH", "k-schulter": "SR", "k-huefte": "HB", "k-oberkoerper": "AR", "k-beine": "B", "k-zirkel": "XB",
-    "x-haltung": "RS", "x-ruecken": "HC", "x-core": "C", "x-knie": "K", "x-fuss": "K", "x-po": "BK",
-    "mh-explosiv": "BSK", "mh-oberkoerper": "ARS", "mh-health": "SHK", "mh-beine": "BC",
+    "x-haltung": "RS", "x-ruecken": "HC", "x-core": "C", "x-knie": "K", "x-fuss": "K", "x-po": "BK", "x-slider": "C", "x-beine": "B",
+    "mh-explosiv": "BSK", "mh-oberkoerper": "ARS", "mh-health": "SHK", "mh-beine": "BC", "mh-baender": "BRAC",
     "m-sprung": "BK", "m-schulter": "SRC", "m-maxkraft": "BH", "m-brust": "A", "m-ruecken": "RS", "m-sprint": "XBC",
     "l-athletik": "BSCX", "l-looks": "ARBC",
 }
@@ -518,6 +538,7 @@ KEEP = {
     "mh-oberkoerper": (["klimmzug", "trxpress", "trxrow", "trxtriceps", "trxfacepull"], ["pecstretch", "deadhang"]),
     "mh-health": (["bander", "trxfacepull", "bootybridge", "copenhagen", "spanishsquat"], ["calfstretch", "hip9090", "pecstretch"]),
     "mh-beine": (["bandsquat", "hipthrustbw", "sliderlunge", "sliderhamcurl", "hollow"], ["hipflexor", "calfstretch"]),
+    "mh-baender": (["pbsquat", "pbpullup", "pbpushdown", "tubecurl", "sliderbodysaw"], ["pecstretch", "hipflexor"]),
     "m-sprung": (["depthjump", "boxjump", "backsquat", "hipthrust", "seatedcalf"], ["calfstretch", "hipflexor"]),
     "m-schulter": (["medslam", "landminepp", "weightedpull", "facepull", "cableer"], ["pecstretch", "crossbody"]),
     "m-maxkraft": (["trapdl", "legpress", "nordic", "backext", "pallof"], ["hipflexor", "calfstretch"]),
@@ -536,7 +557,7 @@ SUPERSET_PAIRS = [
     ("inclinedb", "chestrow"), ("inclinedb", "latpull"), ("inclinedb", "row"), ("inclinedb", "klimmzug"), ("inclinedb", "chinup"),
     ("landminepp", "weightedpull"), ("landminepp", "latpull"), ("landminepp", "chinup"), ("landminepp", "klimmzug"),
     ("liegestuetz", "klimmzug"), ("liegestuetz", "chinup"), ("liegestuetz", "trxrow"), ("liegestuetz", "kbrow"),
-    ("trxpress", "trxrow"), ("tubepress", "tuberow"), ("trxpress", "klimmzug"), ("kbfloorpress", "kbrow"), ("kbfloorpress", "trxrow"), ("kbbottomsup", "kbrow"),
+    ("trxpress", "trxrow"), ("tubepress", "tuberow"), ("pbpushdown", "tubecurl"), ("trxpress", "klimmzug"), ("kbfloorpress", "kbrow"), ("kbfloorpress", "trxrow"), ("kbbottomsup", "kbrow"),
     ("tricepspush", "ezcurl"), ("trxtriceps", "trxbiceps"), ("tricepspush", "trxbiceps"), ("trxtriceps", "ezcurl"),
 ]
 SS_SWITCH = 15  # Sekunden Wechsel von A zu B
@@ -700,6 +721,7 @@ for k in E:  # Equipment pro Übung (Anzeige "Du brauchst" in der Vorschau)
 import os
 for k in E:  # Übungs-Animation aus ChatGPT (gifs/<id>.webp: 3 Phasen nebeneinander)
     if os.path.exists(f"gifs/{k}.webp"): E[k]["gif"] = 1
+    if os.path.exists(f"anim/{k}.gif") and os.path.exists(f"anim/{k}.png"): E[k]["g3"] = 1  # 3D-GIF nach GIF-Standard (README)
 if errors:
     print("\n".join(errors)); sys.exit(1)
 plan = {

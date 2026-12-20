@@ -72,3 +72,12 @@ Unter Aktivität → Stimme: eingebaute Kerstin-Aufnahme oder jede deutsche Syst
 - Vorschau vor jedem Workout (auch „Nur 5 Min“): Karte „Du brauchst“ plus „Übungen im Überblick“; die Workout-Auswahl zeigt das Equipment je Workout, die Übungsbeschreibung als Chip.
 - Neue Workouts: Small „Ganzkörper mit Bändern“ (`s-baender`), Mini „Po & Hüfte mit Bändern“ (`x-po`).
 - Skizzen-Requisiten: `sl` (Gleitscheiben), `aw`/`awh` (Manschetten an Knöchel/Handgelenk) in `sketch.js`.
+
+## GIF-Standard für Übungsanimationen (ab 20.12.2026, gilt für alle neuen GIFs)
+Gerendert aus einem echten 3D-Modell mit Skelett (nicht KI-generiert), damit alles Unbewegte pixelgenau gleich bleibt.
+- Stil: realistische, athletische männliche 3D-Figur, grau und matt, weiche Beleuchtung, immer dasselbe Modell. Hintergrund #000000, dünne graue Bodenlinie, Geräte in Grautönen. Keine Texte, Pfeile, Wasserzeichen oder Farbmarkierungen.
+- Animation: 640 × 320 px, genau 14 Frames à 200 ms, Endlosschleife, eine Wiederholung: Frame 1 Start, 2–7 hin (mit Ease), 8 Endposition, 9–14 zurück, nahtlos zu Frame 1.
+- Stabilität: nur die arbeitenden Körperteile und Geräte bewegen sich; Kontaktpunkte (Füße/Hände am Boden, Hände am Griff) sind fest verankert. Keine Kopf-, Atem- oder Körperverschiebung, kein Clipping.
+- Kamera fest, seitlich oder Dreiviertel (Front, wenn verständlicher), Figur mittig, 85–90 % der Bildhöhe, Abstand zu allen Rändern auch in der Endposition.
+- Dateien: `anim/<übungs-id>.gif` plus Standbild der Endposition `anim/<übungs-id>.png`. `build_plan.py` setzt dann `"g3": 1`; die App zeigt in Listen das Standbild und in Beschreibung/Training das GIF. Vorrang vor den alten `gifs/*.webp`.
+- Vor dem Einchecken jedes GIF prüfen: Anatomie, ungewollte Bewegung, Proportionen, Clipping, Loop-Übergang.

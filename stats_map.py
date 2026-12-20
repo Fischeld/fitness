@@ -3,6 +3,17 @@
 # Körperteile: brust schulter rotator obrueck lat unrueck bizeps trizeps unterarm bauch seite po huefte quad beinbeuger waden schienbein fuss
 # Fähigkeiten: max explo hyper ausdauer kondi speed stabil mobil prehab
 MAP = {
+    "tubecurl": "bizeps3 unterarm1 | hyper2",
+    "pbpushdown": "trizeps3 | hyper2",
+    "pbpullup": "lat3 bizeps2 obrueck1 | hyper2 max1",
+    "pbsquat": "quad3 po2 | hyper2 max1",
+    "pbgoodmorning": "beinbeuger3 unrueck2 po1 | hyper1 prehab1",
+    "tubepallof": "seite3 bauch1 | stabil3",
+    "sliderbodysaw": "bauch3 schulter1 | stabil3",
+    "sliderreach": "bauch2 schulter2 seite1 | stabil3",
+    "slidercurtsy": "po3 huefte2 quad2 | stabil2 hyper1",
+    "awfirehydrant": "po2 huefte3 | prehab2 stabil1",
+    "awflutter": "bauch3 huefte2 | ausdauer2",
     "inchworm": "beinbeuger2 schulter1 bauch1 | mobil2 stabil1",
     "sliderclimber": "bauch2 huefte2 schulter1 | kondi3 stabil1",
     "sliderlateral": "huefte3 quad2 po2 | stabil2 speed1 kondi1",

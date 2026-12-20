@@ -107,6 +107,53 @@ ex("pbdeadlift", "Kreuzheben mit Powerband", "Hüfte nach hinten, Rücken gerade
    "Rücken bleibt gerade. Stärkt Po, Beinbeuger und unteren Rücken.",
    like("kbdeadlift", p=[{"tband": [100, 127], "both": 1}]))
 
+
+# ---------------- Weitere Übungen (Dez. 2026, Runde 2) ----------------
+ex("tubecurl", "Bizeps-Curl mit Tube-Expander", "Ellbogen am Körper, langsam ablassen.",
+   ["Mittig auf den Tube-Expander stellen, Griffe mit Untergriff.", "Hände zu den Schultern beugen, Ellbogen bleiben am Körper.", "3 Sekunden langsam ablassen."],
+   "Nicht mit dem Oberkörper schwingen. Schwerer: breiter stehen.",
+   like("bandcurl"))
+ex("pbpushdown", "Trizepsdrücken mit Powerband", "Ellbogen fest an der Seite, Hände nach unten strecken.",
+   ["Powerband über die Klimmzugstange hängen, Schlaufe mit beiden Händen greifen.", "Ellbogen an den Körper, Unterarme waagrecht.", "Hände nach unten strecken, bis die Arme gestreckt sind, langsam zurück."],
+   "Nur die Unterarme bewegen sich. Gut für den Schlagarm.",
+   A(P(l1=(10, -5), l2=(-10, -5), a1=(5, 100), a2=(5, 100)), P(l1=(10, -5), l2=(-10, -5), a1=(5, 8), a2=(5, 8)), p=[{"tband": [112, 12], "both": 1}], per=2.2))
+ex("pbpullup", "Klimmzug mit Powerband-Hilfe", "Knie oder Fuß in die Schlaufe, sauber hochziehen.",
+   ["Powerband an der Stange befestigen, ein Knie oder einen Fuß in die Schlaufe.", "Aus dem gestreckten Hang die Brust zur Stange ziehen.", "Langsam ganz ablassen."],
+   "Mehr saubere Wiederholungen als ohne Band. Nicht mit den Beinen schwingen.",
+   like("klimmzug", p=["bar", {"loop": 1}]))
+ex("pbsquat", "Kniebeuge mit Powerband", "Band unter den Füßen, Schlaufe auf den Schultern.",
+   ["Mittig auf das Powerband stellen, die Schlaufe hinter dem Nacken über die Schultern legen.", "Hüfte nach hinten-unten setzen, bis die Oberschenkel waagrecht sind.", "Gegen das Band kraftvoll hochdrücken."],
+   "Oben wird es am schwersten. Brust aufrecht, Knie zeigen über die Zehen.",
+   like("kniebeuge", p=[{"tband": [100, 127], "both": 1}]))
+ex("pbgoodmorning", "Good Morning mit Powerband", "Rücken gerade, Hüfte weit nach hinten.",
+   ["Mittig auf das Powerband stellen, Schlaufe hinter dem Nacken.", "Knie leicht gebeugt, mit geradem Rücken aus der Hüfte nach vorn neigen.", "Po anspannen und aufrichten."],
+   "Rücken bleibt gerade. Stärkt Beinbeuger und unteren Rücken gegen Hohlkreuz.",
+   like("bandrdl"))
+ex("tubepallof", "Pallof Press mit Tube-Expander", "Arme nach vorn strecken, Rumpf dreht nicht mit.",
+   ["Tube-Expander seitlich in der Tür auf Brusthöhe einklemmen, beide Hände an einen Griff.", "Seitlich zur Tür stellen, Griff vor die Brust.", "Arme nach vorn strecken, 2 Sekunden halten, zurück. Seite wechseln."],
+   "Der Rumpf hält gegen den Zug. Stabilität für Schlag und Landung.",
+   like("pallof", p=[{"tband": [25, 80]}]))
+ex("sliderbodysaw", "Body Saw mit Gleitscheiben", "Unterarmstütz, Körper vor und zurück schieben.",
+   ["Unterarmstütz, Füße auf den Gleitscheiben.", "Mit den Unterarmen den Körper langsam nach hinten schieben.", "Wieder nach vorn ziehen, Hüfte bleibt in einer Linie."],
+   "Kein Hohlkreuz. Je weiter nach hinten, desto schwerer.",
+   A(P(b=103, l1=(-78, -78), l2=(-78, -78), a1=(0, 90), a2=(0, 90)), P(x=112, b=103, l1=(-78, -78), l2=(-78, -78), a1=(-30, 75), a2=(-30, 75)), p=["sl"], per=3))
+ex("sliderreach", "Plank mit Arm-Gleiten", "Hoher Stütz, eine Hand gleitet nach vorn.",
+   ["Hoher Stütz, unter jeder Hand eine Gleitscheibe.", "Eine Hand langsam nach vorn gleiten lassen, Hüfte bleibt ruhig.", "Zurückziehen, Seite wechseln."],
+   "Füße etwas breiter für mehr Stabilität. Stärkt Bauch und Schultern.",
+   A(P(**PLANK | dict(a1=(0, 0), a2=(0, 0))), P(**PLANK | dict(a1=(55, 70), a2=(0, 0))), per=2.6))
+ex("slidercurtsy", "Hofknicks-Ausfallschritt mit Gleitscheibe", "Fuß gleitet diagonal hinter das Standbein.",
+   ["Gleitscheibe unter einen Fuß, Gewicht auf dem anderen Bein.", "Fuß diagonal hinter das Standbein gleiten lassen und tief gehen.", "Über das Standbein hochdrücken. Seite wechseln."],
+   "Knie des Standbeins zeigt nach vorn. Trainiert die seitliche Hüfte und den Po.",
+   like("reverselunge", p=["sl"]))
+ex("awfirehydrant", "Fire Hydrant mit Manschetten", "Vierfüßler, Knie zur Seite heben.",
+   ["Manschetten an die Knöchel, Vierfüßlerstand.", "Ein Bein angewinkelt zur Seite heben, bis der Oberschenkel waagrecht ist.", "Langsam senken. Seite wechseln."],
+   "Becken bleibt gerade, nicht zur Seite kippen. Stärkt die seitliche Hüfte.",
+   A(P(**QUAD), P(**QUAD | dict(l2=(-40, -100))), p=["aw"], per=2.2))
+ex("awflutter", "Flutter Kicks mit Manschetten", "Rücken am Boden, Beine wechseln klein und schnell.",
+   ["Manschetten an die Knöchel, Rückenlage, Hände unter dem Po.", "Gestreckte Beine knapp über dem Boden abheben.", "Abwechselnd klein auf und ab bewegen."],
+   "Unterer Rücken bleibt am Boden. Zu schwer? Beine höher halten.",
+   A(P(x=100, b=-90, l1=(100, 100), l2=(80, 80), a1=(-95, -95), a2=(-95, -95)), P(x=100, b=-90, l1=(80, 80), l2=(100, 100), a1=(-95, -95), a2=(-95, -95)), p=["aw"], per=0.8))
+
 # Welches Equipment braucht welche Übung (nur Zuhause-Übungen; Gym-Geräte stehen im Namen)
 EQ = {
     "inchworm": [],
@@ -114,7 +161,9 @@ EQ = {
     "sliderhamcurl": ["sliders"], "slidertuck": ["sliders"], "sliderpike": ["sliders"],
     "awkneedrive": ["ankle"], "awsideleg": ["ankle"], "awytw": ["ankle"], "awtib": ["ankle", "chair"],
     "bootybridge": ["bootyband"], "bootyabduct": ["bootyband"], "bootykick": ["miniband"],
-    "tuberow": ["tube"], "tubepress": ["tube"], "tubewoodchop": ["tube"], "pbdeadlift": ["powerband"],
+    "tuberow": ["tube"], "tubecurl": ["tube"], "pbpushdown": ["powerband", "bar"], "pbpullup": ["powerband", "bar"],
+    "pbsquat": ["powerband"], "pbgoodmorning": ["powerband"], "tubepallof": ["tube"], "sliderbodysaw": ["sliders"], "sliderreach": ["sliders"],
+    "slidercurtsy": ["sliders"], "awfirehydrant": ["ankle"], "awflutter": ["ankle"], "tubepress": ["tube"], "tubewoodchop": ["tube"], "pbdeadlift": ["powerband"],
     # bestehende Band-Übungen: welches Band passt jetzt am besten
     "bander": ["tube"], "pullapart": ["theraband"], "bandfacepull": ["tube"], "bandthrow": ["tube"], "bandpress": ["tube"],
     "bandcurl": ["tube"], "bandlateral": ["tube"], "bandscaption": ["theraband"], "bandrdl": ["powerband"],
