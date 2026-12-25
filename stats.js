@@ -253,7 +253,7 @@ function atRow(k, s) {
 }
 // Welches Workout bringt einem Körperteil/einer Fähigkeit am meisten XP?
 function bestWorkouts(kind, k, n = 3) {
-  const kb = hasKB(), sizes = { XS: 'XS', S: 'S', M: 'M', L: 'L' }, out = [];
+  const kb = hasKB(), sizes = { XS: 'XS', S: 'S', M: 'M', L: 'L', T: 'T', K: 'K' }, out = [];
   for (const [sz, s] of Object.entries(plan.sizes)) {
     const list = [...(s.workouts || []), ...(sz === 'M' ? s.home || [] : []), ...(sz === 'S' && kb ? s.kb || [] : [])];
     for (const wid of list) {

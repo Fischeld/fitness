@@ -312,7 +312,7 @@
   .gall summary { font-weight: 700; font-size: 14px; cursor: pointer; }
   .gall-r { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
   .bwrow { display: block; width: 100%; text-align: left; margin-top: 10px; font-size: 15px; }
-  :root { --T: #f43f5e; }
+  :root { --T: #f43f5e; --K: #22d3ee; }
   .home-top { align-items: flex-start; }
   .lvbadge { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 4px 12px 4px 4px; flex: none; }
   .lvbadge span { display: flex; flex-direction: column; line-height: 1.1; }
@@ -495,7 +495,7 @@ const hasKbItems = w => w.blocks.some(b => b.items.some(x => x.kbOnly || x.kbAlt
 const kbDateText = () => { const d = new Date(kbFrom() + 'T12:00:00'); return `${d.getDate()}. ${MON_S[d.getMonth()]}`; };
 const minutesOf = w => hasKB() && w.minutesKB ? w.minutesKB : w.minutes;
 const stepAmount = st => st.reps && !st.timed ? `${st.reps} Wdh.${st.perSide ? ' pro Seite' : ''}` : st.time >= 60 ? `${Math.round(st.time / 60)} Min` : `${st.time} s`;
-const amount = x => `${x.sets > 1 ? x.sets + ' × ' : ''}${x.reps ? x.reps + ' Wdh.' : x.time >= 60 ? Math.round(x.time / 60) + ' Min' : x.time + ' s'}${x.side ? ' pro Seite' : ''}`;
+const amount = x => `${x.sets > 1 ? x.sets + ' × ' : ''}${x.reps ? x.reps + ' Wdh.' : x.time >= 60 ? Math.round(x.time / 60) + ' Min' : x.time + ' s'}${x.side ? ' pro Seite' : ''}${x.alt ? ' · Seite wechselt pro Runde' : ''}`;
 const sk = (id, cls = '', play = false) => {
   const ex = plan.exercises[id];
   // 3D-GIF (640×320, 14 Frames): spielt nur, wenn play gesetzt ist; sonst Standbild der Endposition
@@ -607,7 +607,7 @@ function buildSteps(wid, kb, raw) {
           out.push({ ...base, side: 'Links', time: x.time, timed: true });
           out.push({ type: 'rest', time: t.switch, switchSide: true, g, key: x.key, round: r, set: s });
           out.push({ ...base, side: 'Rechts', time: x.time, timed: true, auto: true });
-        } else out.push({ ...base, time: workDur(x), timed: !!x.time, perSide: !!x.side });
+        } else out.push({ ...base, time: workDur(x), timed: !!x.time, perSide: !!x.side, side: x.alt ? ((r + s) % 2 ? 'Rechts' : 'Links') : undefined }); // alt: Seite wechselt pro Runde bzw. Satz
         if (x.rest) out.push({ type: 'rest', time: x.rest, g, key: x.key, round: r, set: s, ssSwitch });
       }
       groups[g].last = out.length - 1;
@@ -821,11 +821,11 @@ function vHome() {
   }
   const card = sz => {
     const s = plan.sizes[sz], dw = plan.workouts[defaultWorkout(sz)], cat = catOf(dw);
-    return `<button class="size sz-${sz} ${workouts.length ? 'dim' : ''}" data-size="${sz}" style="--c:${color(sz)}"><div class="badge" style="background:${color(sz)}">${sz === 'T' ? '⏱' : sz}</div>
+    return `<button class="size sz-${sz} ${workouts.length ? 'dim' : ''}" data-size="${sz}" style="--c:${color(sz)}"><div class="badge" style="background:${color(sz)}">${sz === 'T' ? '⏱' : sz === 'K' ? '🔔' : sz}</div>
       <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)}</span></b><span class="muted small">${cat.emoji} ${esc(dw.title)}${MODES[sz] ? ` · ${whereLabel(sz)}` : ''}</span>
       <span class="xpest">+≈ ${nf(workoutXp(defaultWorkout(sz)))} XP</span></div><div class="chev">›</div></button>`;
   };
-  html += `<div class="cards">${SIZES.map(card).join('')}${plan.sizes.T ? card('T') : ''}</div>
+  html += `<div class="cards">${SIZES.map(card).join('')}${['T', 'K'].filter(sz => plan.sizes[sz]).map(card).join('')}</div>
   <div class="extras"><button class="chip" data-act="mini">⚡ Nur 5 Min</button><button class="chip" data-act="other">+ Anderes Training</button></div>`;
   $app.innerHTML = html;
 }
@@ -926,7 +926,7 @@ function vPreview() {
     ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} werden hier Übungen automatisch durch ihre Kettlebell-Variante ersetzt.</p>` : ''}
     ${editBar(changed)}
     ${blocks.map(b => `<section class="blk ${b.superset ? 'ss' : ''}"><h3>${esc(b.name)}${(b.rounds || 1) > 1 ? ` · ${b.rounds} Runden` : ''}</h3>${b.superset ? '<p class="sshint">⇄ Beide direkt hintereinander, erst danach Pause</p>' : ''}${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
-    <button class="link" data-act="choose">Anderes Workout wählen</button>
+    ${workoutList(sz).length > 1 ? '<button class="link" data-act="choose">Anderes Workout wählen</button>' : ''}
     <div class="sticky"><button class="btn primary" data-act="start">Los geht's</button></div>`;
 }
 
