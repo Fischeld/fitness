@@ -8,6 +8,7 @@ import json, math, sys
 sys.path.insert(0, ".")
 import exercises2  # noqa: F401  (registriert die zusätzlichen Übungen)
 import exercises3  # Neues Equipment: Gleitscheiben, Manschetten, Tube-Expander, Powerband, Mini-/Stoffbänder
+import exercises4  # noqa: F401  (Kettlebell-Abläufe)
 from exercises import E
 
 KB_FROM = "2026-12-26"
@@ -703,40 +704,44 @@ def KB(key, short, cats, focus, goal, areas, *blocks):
 def SS(name, rounds, a, b): return {**B(name, a, b, rounds=rounds), "superset": True}
 
 KB("kb-zirkel", "Zirkel", ["Kondition", "Looks"], "Ganzkörper-Zirkel",
-  "Fettverbrennung und Muskeln für den ganzen Körper. Du machst jede Übung einmal und gehst das Programm 3-mal durch, so ruht ein Muskel, während der nächste arbeitet.",
+  "Fettverbrennung und Muskeln für den ganzen Körper. Fünf Abläufe mit mehreren Bewegungen am Stück, das Programm gehst du 3-mal durch.",
   "BARCX",
   B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kbhalo", reps=6, rest=10), it("kbdeadlift", reps=10, rest=20)),
-  B("Zirkel", it("kbswing", time=30, rest=30), it("kbfloorpress", time=40, rest=20), it("kbgoblet", time=40, rest=20),
-    it("kbrow", time=25, side=True, rest=20), it("kbrussian", time=30, rest=20), it("kblunge", time=40, rest=60), rounds=3),
+  B("Zirkel", it("kbswingflow", time=30, side=True, rest=30), it("kbbridgepress", time=30, side=True, rest=20), it("kbslrow", time=30, side=True, rest=20),
+    it("kbplankpull", time=30, rest=20), it("kbflow", time=30, side=True, rest=60), rounds=3),
   B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
 KB("kb-sprung", "Sprungkraft", ["Explosivkraft", "Kondition"], "Sprungkraft & Swings",
-  "Explosive Hüfte für Absprung und Antritt, ohne zu springen. Erst Cleans, solange du frisch bist, dann Swing-Intervalle 30 s an, 30 s Pause.",
+  "Explosive Hüfte für Absprung und Antritt, ohne zu springen. Erst Doppel-Cleans mit Kniebeuge (beide Kettlebells, 28 kg), solange du frisch bist, dann Swings mit 16 kg und ein Bein-Ablauf.",
   "BHX",
   B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kniebeuge", reps=10, rest=10), it("kbdeadlift", reps=10, rest=30)),
-  B("Schnellkraft", it("kbclean", 3, reps=5, side=True, rest=60)),
-  B("Swing-Intervalle", it("kbswing", time=30, rest=30), rounds=10),
-  B("Sprungbasis", it("kbgoblet", time=30, rest=20), it("kbcalf", time=25, side=True, rest=40), rounds=2),
+  B("Schnellkraft", it("kbdblclean", 4, reps=5, rest=75, dur=35)),
+  B("Swing-Intervalle", it("kbswing", time=30, rest=30), rounds=8),
+  B("Sprungbasis", it("kbflow", time=30, side=True, rest=20), it("kbcalf", time=25, side=True, rest=40), rounds=2),
   B("Cooldown", it("calfstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)))
 KB("kb-ober", "Oberkörper", ["Looks", "Maximalkraft"], "Brust, Rücken & Arme",
-  "Mehr Kraft und Muskeln am Oberkörper. Drücken und Ziehen laufen als Paar: Ein Muskel ruht, während der Gegenspieler arbeitet. Kein Drücken über Kopf.",
+  "Mehr Kraft und Muskeln am Oberkörper. Drücken in der Brücke und ein Zug-Ablauf laufen als Paar, so arbeitet der Rumpf immer mit. Kein Drücken über Kopf.",
   "ARC",
   B("Aufwärmen", it("armkreisen", time=30, rest=10), it("kbhalo", reps=6, rest=10), it("liegestuetz", reps=8, rest=30)),
-  SS("Supersatz 1", 4, it("kbfloorpress", reps=8, rest=15), it("kbrow", reps=8, side=True, rest=75)),
+  SS("Supersatz 1", 4, it("kbbridgepress", reps=6, side=True, rest=15, dur=60), it("kbdrc", reps=4, side=True, rest=75, dur=65)),
   SS("Supersatz 2", 3, it("kbcurl", reps=8, side=True, rest=15), it("diamondpush", reps=8, rest=60)),
   B("Cooldown", it("pecstretch", time=30, side=True, rest=5), it("crossbody", time=30, side=True, rest=0)))
 KB("kb-beine", "Beine & Po", ["Maximalkraft", "Looks"], "Beine & Po schwer",
-  "Kraft und Form für Beine und Po. Hier bleiben die Sätze am Stück mit langer Pause, damit du eine schwere Kettlebell sauber bewegen kannst.",
+  "Kraft und Form für Beine und Po. Beide Kettlebells zusammen und einbeinige Abläufe machen 12 und 16 kg fordernd. Sätze am Stück mit langer Pause.",
   "BH",
   B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kniebeuge", reps=10, rest=10), it("kbdeadlift", reps=8, rest=30)),
-  B("Kraft", it("kbgoblet", 4, reps=8, rest=90), it("kbslrdl", 3, reps=6, side=True, rest=75), it("kblunge", 3, reps=10, rest=75)),
+  B("Kraft", it("kbdblclean", 4, reps=6, rest=90, dur=40), it("kbslrow", 3, reps=5, side=True, rest=75, dur=65), it("kbflow", 3, reps=4, side=True, rest=75, dur=70)),
   B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
 KB("kb-health", "Health", ["BodyHealth"], "Schulter, Hüfte & Rumpf",
   "Stabile Schultern, bewegliche Hüfte und ein Rumpf, der gegenhält. Leichtes Gewicht, langsam und sauber, nie bis zur Erschöpfung.",
   "SHC",
   B("Mobilisieren", it("catcow", reps=8, rest=10), it("kbhalo", reps=6, rest=20)),
-  B("Get-ups", it("kbtgu", 4, reps=2, side=True, rest=45)),
-  B("Zirkel", it("kbcossack", reps=8, rest=30), it("kbsuitcase", time=30, side=True, rest=30), it("kbslrdl", reps=5, side=True, rest=45), rounds=3),
+  B("Get-ups", it("kbgetup", 4, reps=1, side=True, rest=45, dur=80)),
+  B("Zirkel", it("kbcossack", reps=8, rest=30), it("kbsuitcase", time=30, side=True, rest=30), it("kbplankpull", time=30, rest=45), rounds=3),
   B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("pecstretch", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
+# v7: Hauptteil auf Abläufe umgestellt. Eigene Anpassungen an ersetzten Positionen entfallen.
+REMAP67 = {k: {p: None for p in ps} for k, ps in {
+    "kb-zirkel": ["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"], "kb-sprung": ["1.0", "3.0"], "kb-ober": ["1.0", "1.1"],
+    "kb-beine": ["1.0", "1.1", "1.2"], "kb-health": ["1.0", "2.2"]}.items()}
 SIZES["K"] = {"label": "Kettlebell", "duration": "20–30 Min", "where": "Zuhause", "workouts": ["kb-zirkel", "kb-ober", "kb-sprung", "kb-beine", "kb-health"]}
 # waren am 26.12.2026 kurz online, nur noch für alte Log-Einträge
 LEGACY["tk-ganz"] = "Tabata – Ganzkörper (KB)"
@@ -775,8 +780,8 @@ for k in E:  # Übungs-Animation aus ChatGPT (gifs/<id>.webp: 3 Phasen nebeneina
 if errors:
     print("\n".join(errors)); sys.exit(1)
 plan = {
-    "version": 6,
-    "remaps": [{"from": 4, "to": 5, "mods": REMAP2}, {"from": 5, "to": 6, "mods": REMAP56}],
+    "version": 7,
+    "remaps": [{"from": 4, "to": 5, "mods": REMAP2}, {"from": 5, "to": 6, "mods": REMAP56}, {"from": 6, "to": 7, "mods": REMAP67}],
     "sizes": SIZES,
     "workouts": W_,
     "cats": CATS,

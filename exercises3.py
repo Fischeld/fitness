@@ -18,6 +18,7 @@ EQUIP = {
     "trx": {"name": "TRX", "emoji": "🔗", "desc": ""},
     "bar": {"name": "Klimmzugstange", "emoji": "🪜", "desc": ""},
     "kb": {"name": "Kettlebell", "emoji": "🔔", "desc": ""},
+    "kb2": {"name": "Beide Kettlebells", "emoji": "🔔", "desc": "12 und 16 kg gleichzeitig."},
     "chair": {"name": "Stuhl, Sofa oder Stufe", "emoji": "🪑", "desc": ""},
 }
 
@@ -171,6 +172,7 @@ EQ = {
     "klimmzug": ["bar"], "chinup": ["bar"], "negklimmzug": ["bar"], "klimmzugexp": ["bar"], "scappull": ["bar"],
     "hanglegraise": ["bar"], "deadhang": ["bar"],
     "copenhagen": ["chair"], "stepup": ["chair"], "stepdown": ["chair"], "nordic": ["chair"],
+    "kbcalf": ["kb", "chair"], "kbstepup": ["kb", "chair"], "kbdblclean": ["kb2"],
 }
 
 # Texte bestehender Übungen an das neue Equipment anpassen

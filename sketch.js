@@ -38,8 +38,13 @@
   const ln = (a, b, cls) => `<line class="${cls}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
   const poly = (pts, cls) => `<polyline class="${cls}" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`;
 
+  // Abläufe (anim.S = Posenliste): t läuft 0–1 einmal durch alle Posen, in jeder Pose kurz stehen bleiben
+  function flowPose(S, t) {
+    const q = (t % 1) * S.length, i = Math.floor(q), u = Math.max(0, (q - i - 0.25) / 0.75);
+    return lerp(S[i], S[(i + 1) % S.length], u * u * (3 - 2 * u));
+  }
   function inner(anim, t) {
-    const J = solve(lerp(anim.A, anim.B || anim.A, t), anim.an || 'g');
+    const J = solve(anim.S ? flowPose(anim.S, t) : lerp(anim.A, anim.B || anim.A, t), anim.an || 'g');
     let s = `<line class="sk-floor" x1="0" y1="${L.G}" x2="200" y2="${L.G}"/>`;
     for (const p of anim.p || []) {
       if (p === 'bar') s += `<line class="sk-prop" x1="45" y1="${L.BAR}" x2="155" y2="${L.BAR}"/><line class="sk-prop thin" x1="50" y1="${L.BAR}" x2="50" y2="${L.G}"/><line class="sk-prop thin" x1="150" y1="${L.BAR}" x2="150" y2="${L.G}"/>`;
@@ -82,7 +87,7 @@
       if (!el.isConnected) { live.delete(el); continue; }
       const a = el.__anim, per = (a.per || 2.4) * 1000;
       const ph = ((now + (el.__off || 0)) % per) / per;
-      el.innerHTML = inner(a, (1 - Math.cos(ph * 2 * Math.PI)) / 2);
+      el.innerHTML = inner(a, a.S ? ph : (1 - Math.cos(ph * 2 * Math.PI)) / 2);
     }
     if (live.size) requestAnimationFrame(loop); else running = false;
   }
@@ -94,7 +99,7 @@
       if (!ex || !ex.anim) { el.innerHTML = ''; return; }
       el.__anim = ex.anim;
       if (el.dataset.play) { live.add(el); if (!running) { running = true; requestAnimationFrame(loop); } }
-      else el.innerHTML = inner(ex.anim, 0.85);
+      else el.innerHTML = inner(ex.anim, ex.anim.S ? ex.anim.still / ex.anim.S.length : 0.85);
     });
   }
 

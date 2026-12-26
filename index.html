@@ -1037,7 +1037,7 @@ const EQ = () => (plan.equipment && plan.equipment.items) || {};
 function equipOf(blocks) {
   const seen = [];
   for (const b of blocks) for (const x of b.items) for (const k of ((plan.exercises[x.ex] || {}).eq || [])) if (!seen.includes(k) && EQ()[k]) seen.push(k);
-  return seen;
+  return seen.includes('kb2') ? seen.filter(k => k !== 'kb') : seen;
 }
 const eqChips = keys => keys.map(k => `<span class="eqchip">${EQ()[k].emoji} ${esc(EQ()[k].name)}</span>`).join('');
 function equipCard(blocks) {

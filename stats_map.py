@@ -3,6 +3,14 @@
 # Körperteile: brust schulter rotator obrueck lat unrueck bizeps trizeps unterarm bauch seite po huefte quad beinbeuger waden schienbein fuss
 # Fähigkeiten: max explo hyper ausdauer kondi speed stabil mobil prehab
 MAP = {
+    "kbflow": "po2 quad3 beinbeuger1 bauch1 obrueck1 | hyper1 stabil2 explo1 kondi1",
+    "kbswingflow": "po3 quad2 beinbeuger2 unterarm1 | explo3 kondi2",
+    "kbdrc": "lat2 obrueck2 po2 beinbeuger1 unterarm1 | hyper1 explo2 max1",
+    "kbdblclean": "quad3 po3 beinbeuger1 obrueck1 bauch1 | max2 explo3",
+    "kbslrow": "beinbeuger3 po2 lat2 fuss1 | stabil3 max1",
+    "kbplankpull": "bauch3 seite2 schulter1 lat1 | stabil3",
+    "kbbridgepress": "brust3 trizeps2 po1 bauch1 | hyper2 stabil1",
+    "kbgetup": "schulter2 rotator2 bauch2 po1 quad1 seite1 | stabil3 mobil1 prehab1",
     "tubecurl": "bizeps3 unterarm1 | hyper2",
     "pbpushdown": "trizeps3 | hyper2",
     "pbpullup": "lat3 bizeps2 obrueck1 | hyper2 max1",

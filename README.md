@@ -52,7 +52,8 @@ Körperteil-Ränge: bis Bronze zählen nur XP, ab Silber braucht jeder Aufstieg 
 Hauptteil ohne Aufwärmen: Small max. 3, Medium max. 5, Large 6–7 Übungen, dazu bis zu 3 Cooldown-Dehnungen. Die Hauptübungen haben dafür mehr Sätze, längere Pausen bzw. etwas mehr Wiederholungen (gleiche Dauer). Kettlebell-Varianten ersetzen ab dem KB-Datum die Übung (`kbAlt`) statt zusätzlich dazuzukommen. Neue Workout-Art **Tabata Core** (20 s / 10 s, 4 Blöcke × 8 Intervalle, ohne Sprünge).
 
 **Kettlebell** (Größe `K`, `kb-*`): oberste Karte auf der Startseite, 5 Workouts mit 20–30 Min, nur Kettlebell. `cats` = mehrere Kategorien pro Workout (Stats teilen den Bonus auf), `short` = Name im Umschalter der Vorschau.
-- Zirkel (3 Runden, Muskelgruppen im Wechsel), Oberkörper (Drücken/Ziehen als Supersatz), Sprungkraft (Cleans, dann Swings 10 × 30/30 s), Beine & Po (Sätze am Stück, 75–90 s Pause), Health (Get-ups, langsamer Zirkel).
+- Zirkel (3 Runden), Oberkörper (Drücken/Ziehen als Supersatz), Sprungkraft (Doppel-Cleans, dann Swings 8 × 30/30 s), Beine & Po (Sätze am Stück, 75–90 s Pause), Health (Get-ups, langsamer Zirkel).
+- Plan v7: Elias hat 12 und 16 kg, für einfache Übungen zu leicht. Deshalb Abläufe mit mehreren Bewegungen am Stück (`exercises4.py`). Skizze dafür: `anim.S` = Posenliste, `still` = Standbild.
 - Grundlagen: [Swings 12 × 30/30 s verbesserten Maximal- und Sprungkraft](https://www.ideafit.com/kettlebells-improve-strength-power), [Supersätze: ähnlicher Zuwachs in weniger Zeit](https://pmc.ncbi.nlm.nih.gov/articles/PMC12011898/), [40/20-Intervalle, YouTube Nourish Move Love](https://www.nourishmovelove.com/beginner-kettlebell-workout-20-minutes/), [Get-ups einzeln mit Pause, Simple & Sinister](https://liftvault.com/programs/strength/simple-sinister-kettlebell-program-spreadsheet-pavel/).
 
 ## Stimmen
