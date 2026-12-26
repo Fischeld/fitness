@@ -692,24 +692,20 @@ WORKOUT_AREAS["t-core"] = "CX"; WORKOUT_AREAS["t-core2"] = "CX"
 for k in ("t-core", "t-core2"): W_[k]["areas"] = [_A[c] for c in WORKOUT_AREAS[k]]
 SIZES["T"] = {"label": "Tabata Core", "duration": "20 Min", "where": "Überall", "workouts": ["t-core", "t-core2"]}
 
-# ---------- Tabata Kettlebell: gleicher Aufbau wie Tabata Core, aber nur mit der Kettlebell ----------
-# Pro Block bleiben beide Übungen im Stand oder am Boden, damit 10 s zum Umgreifen reichen.
-# alt=True: einarmige Übung, die Seite wechselt mit jeder Runde (Links, Rechts, Links, Rechts).
-W_["tk-ganz"] = W("Tabata", "Ganzkörper (KB)",
-  "Tabata nur mit der Kettlebell: 20 Sekunden Arbeit, 10 Sekunden Pause, 8 Intervalle pro Block. Kraft und Kondition für den ganzen Körper, ohne Sprünge.",
-  B("Aufwärmen", it("kniebeuge", time=30, rest=5), it("kbhalo", time=30, rest=5), it("kbdeadlift", time=40, rest=15)),
-  TB("Tabata 1", "kbswing", "kbgoblet"), TB("Tabata 2", "kbfloorpress", "kbrussian"),
-  TB("Tabata 3", "kbrow", "kblunge"), TB("Tabata 4", "kbdeadlift", "kbcossack"),
-  B("Cooldown", it("childpose", time=45, rest=5), it("hipflexor", time=30, side=True, rest=5), it("catcow", time=30, rest=0)))
-for b in W_["tk-ganz"]["blocks"]:
-    for x in b["items"]:
-        if x["ex"] == "kbrow": x["alt"] = True
-WORKOUT_AREAS["tk-ganz"] = "BARCX"
-W_["tk-ganz"]["areas"] = [_A[c] for c in WORKOUT_AREAS["tk-ganz"]]
-SIZES["K"] = {"label": "Tabata Kettlebell", "duration": "20 Min", "where": "Zuhause", "workouts": ["tk-ganz"]}
+# ---------- Kettlebell: eigene Karte auf der Startseite, normales Krafttraining (Sätze, Wiederholungen, Pausen) ----------
+W_["kb-ganz"] = W("Komplett", "Ganzkörper mit Kettlebell",
+  "Krafttraining nur mit der Kettlebell: Beine, Po, Brust, Rücken und Rumpf in einer Einheit. Ruhige Sätze mit echten Pausen, ohne Sprünge.",
+  B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kbhalo", reps=6, rest=15), it("kbdeadlift", reps=10, rest=30)),
+  B("Hauptteil", it("kbswing", 3, reps=12, rest=60), it("kbgoblet", 3, reps=10, rest=60), it("kbfloorpress", 3, reps=10, rest=60),
+    it("kbrow", 3, reps=10, side=True, rest=60)),
+  B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("pecstretch", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
+WORKOUT_AREAS["kb-ganz"] = "BARC"
+W_["kb-ganz"]["areas"] = [_A[c] for c in WORKOUT_AREAS["kb-ganz"]]
+SIZES["K"] = {"label": "Kettlebell", "duration": "30 Min", "where": "Zuhause", "workouts": ["kb-ganz"]}
+LEGACY["tk-ganz"] = "Tabata – Ganzkörper (KB)"  # war am 26.12.2026 kurz online, nur noch für alte Log-Einträge
 
 for k, w in W_.items():
-    w["where"] = {"x": "Überall", "t": "Überall", "tk": "Zuhause", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
+    w["where"] = {"x": "Überall", "t": "Überall", "kb": "Zuhause", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]
     has_kb = any(x.get("kbOnly") or x.get("kbAlt") for b in w["blocks"] for x in b["items"])
     for b in w["blocks"]:
         for x in b["items"]:

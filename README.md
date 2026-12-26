@@ -51,7 +51,7 @@ Körperteil-Ränge: bis Bronze zählen nur XP, ab Silber braucht jeder Aufstieg 
 ## Plan v5 (Dez. 2026)
 Hauptteil ohne Aufwärmen: Small max. 3, Medium max. 5, Large 6–7 Übungen, dazu bis zu 3 Cooldown-Dehnungen. Die Hauptübungen haben dafür mehr Sätze, längere Pausen bzw. etwas mehr Wiederholungen (gleiche Dauer). Kettlebell-Varianten ersetzen ab dem KB-Datum die Übung (`kbAlt`) statt zusätzlich dazuzukommen. Neue Workout-Art **Tabata Core** (20 s / 10 s, 4 Blöcke × 8 Intervalle, ohne Sprünge).
 
-**Tabata Kettlebell** (Größe `K`, Workout `tk-ganz`): gleicher Aufbau, aber nur mit der Kettlebell. `alt` an einer Übung heißt: einarmig, die Seite wechselt mit jeder Runde.
+**Kettlebell** (Größe `K`, Workout `kb-ganz`): eigene Karte auf der Startseite, normales Krafttraining nur mit der Kettlebell (4 Hauptübungen, 3 Sätze, 60 s Pause).
 
 ## Stimmen
 Die Stimmenauswahl unter Aktivität ist entfernt; es gibt nur noch die ElevenLabs-Stimme (an/aus über das Lautsprecher-Symbol im Training).

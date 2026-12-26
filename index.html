@@ -495,7 +495,7 @@ const hasKbItems = w => w.blocks.some(b => b.items.some(x => x.kbOnly || x.kbAlt
 const kbDateText = () => { const d = new Date(kbFrom() + 'T12:00:00'); return `${d.getDate()}. ${MON_S[d.getMonth()]}`; };
 const minutesOf = w => hasKB() && w.minutesKB ? w.minutesKB : w.minutes;
 const stepAmount = st => st.reps && !st.timed ? `${st.reps} Wdh.${st.perSide ? ' pro Seite' : ''}` : st.time >= 60 ? `${Math.round(st.time / 60)} Min` : `${st.time} s`;
-const amount = x => `${x.sets > 1 ? x.sets + ' × ' : ''}${x.reps ? x.reps + ' Wdh.' : x.time >= 60 ? Math.round(x.time / 60) + ' Min' : x.time + ' s'}${x.side ? ' pro Seite' : ''}${x.alt ? ' · Seite wechselt pro Runde' : ''}`;
+const amount = x => `${x.sets > 1 ? x.sets + ' × ' : ''}${x.reps ? x.reps + ' Wdh.' : x.time >= 60 ? Math.round(x.time / 60) + ' Min' : x.time + ' s'}${x.side ? ' pro Seite' : ''}`;
 const sk = (id, cls = '', play = false) => {
   const ex = plan.exercises[id];
   // 3D-GIF (640×320, 14 Frames): spielt nur, wenn play gesetzt ist; sonst Standbild der Endposition
@@ -607,7 +607,7 @@ function buildSteps(wid, kb, raw) {
           out.push({ ...base, side: 'Links', time: x.time, timed: true });
           out.push({ type: 'rest', time: t.switch, switchSide: true, g, key: x.key, round: r, set: s });
           out.push({ ...base, side: 'Rechts', time: x.time, timed: true, auto: true });
-        } else out.push({ ...base, time: workDur(x), timed: !!x.time, perSide: !!x.side, side: x.alt ? ((r + s) % 2 ? 'Rechts' : 'Links') : undefined }); // alt: Seite wechselt pro Runde bzw. Satz
+        } else out.push({ ...base, time: workDur(x), timed: !!x.time, perSide: !!x.side });
         if (x.rest) out.push({ type: 'rest', time: x.rest, g, key: x.key, round: r, set: s, ssSwitch });
       }
       groups[g].last = out.length - 1;
