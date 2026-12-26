@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline-fähig.
 // Strategie "Network first": online immer die neueste Version, offline aus dem Cache.
-const CACHE = 'fitness-v33';
+const CACHE = 'fitness-v34';
 const FILES = ['./', 'index.html', 'plan.json', 'sketch.js', 'stats.js', 'ranks.webp', 'titles.webp', 'body.webp', 'manifest.json', 'icon-180.png', 'icon-512.png', 'voice.json', 'voice.mp3'];
 
 self.addEventListener('install', e => {

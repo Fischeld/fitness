@@ -17,6 +17,12 @@ const ATTRS = [
 const MU_NAME = Object.fromEntries(MUSCLES.map(m => [m[0], m[1]]));
 const AT_NAME = Object.fromEntries(ATTRS.map(a => [a[0], a[1]]));
 const CAT_ATTR = { Explosivkraft: 'explo', Maximalkraft: 'max', Looks: 'hyper', Kondition: 'kondi', BodyHealth: 'prehab', Tabata: 'kondi' };
+// Fähigkeits-Bonus der Kategorie; bei Workouts mit mehreren Kategorien (cats) gleichmäßig aufgeteilt
+function catAttrs(w) {
+  const l = (w ? w.cats || [w.cat] : []).map(c => CAT_ATTR[c]).filter(Boolean), r = {};
+  for (const a of l) r[a] = (r[a] || 0) + 1.5 / l.length;
+  return r;
+}
 const SPORT_XP = {
   Volleyball: { sec: 1500, mu: { waden: 3, quad: 2, po: 2, schulter: 2, rotator: 1, bauch: 1, seite: 1, fuss: 1, unterarm: 1 }, at: { explo: 3, speed: 2, kondi: 2, stabil: 1 } },
   Tennis: { sec: 1500, mu: { waden: 2, quad: 2, seite: 2, schulter: 2, unterarm: 2, rotator: 1, fuss: 1 }, at: { speed: 3, kondi: 2, explo: 1, stabil: 1 } },
@@ -82,17 +88,17 @@ function logXp(l) {
     r.total = xp; addW(r.mu, s.mu, xp); addW(r.at, s.at, xp);
   } else {
     const w = plan.workouts[l.wid];
-    if (!w) { r.total = (l.min || 10) * 60 * XP_PER_SEC * 0.5; addW(r.at, { ausdauer: 1 }, r.total); }
+    if (!w && !l.ex) { r.total = (l.min || 10) * 60 * XP_PER_SEC * 0.5; addW(r.at, { ausdauer: 1 }, r.total); }
     else {
       let secs = l.ex;
       if (!secs) { const all = workSecs(l.wid, hasKB(new Date(l.date + 'T12:00:00'))), f = l.partial ? 0.6 : 1; secs = {}; for (const k in all) secs[k] = all[k] * f; }
-      const mult = l.partial ? 1 : FULL_BONUS, catA = CAT_ATTR[w.cat];
+      const mult = l.partial ? 1 : FULL_BONUS, catA = catAttrs(w);
       for (const id in secs) {
         const ex = plan.exercises[id]; if (!ex) continue;
         const xp = secs[id] * XP_PER_SEC * mult;
         r.total += xp; r.ex[id] = (r.ex[id] || 0) + xp;
         addW(r.mu, ex.mu || { bauch: 1 }, xp);
-        const at = { ...(ex.at || {}) }; if (catA) at[catA] = (at[catA] || 0) + 1.5;
+        const at = { ...(ex.at || {}) }; for (const c in catA) at[c] = (at[c] || 0) + catA[c];
         addW(r.at, at, xp);
       }
     }
@@ -262,7 +268,7 @@ function bestWorkouts(kind, k, n = 3) {
       for (const id in secs) {
         const ex = plan.exercises[id]; if (!ex) continue;
         let wts = kind === 'mu' ? ex.mu : { ...(ex.at || {}) };
-        if (kind === 'at' && CAT_ATTR[w.cat]) wts[CAT_ATTR[w.cat]] = (wts[CAT_ATTR[w.cat]] || 0) + 1.5;
+        if (kind === 'at') { const c = catAttrs(w); for (const a in c) wts[a] = (wts[a] || 0) + c[a]; }
         const sum = Object.values(wts || {}).reduce((a, b) => a + b, 0) || 1;
         xp += secs[id] * XP_PER_SEC * FULL_BONUS * ((wts || {})[k] || 0) / sum;
       }

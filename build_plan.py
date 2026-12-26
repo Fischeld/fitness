@@ -692,17 +692,55 @@ WORKOUT_AREAS["t-core"] = "CX"; WORKOUT_AREAS["t-core2"] = "CX"
 for k in ("t-core", "t-core2"): W_[k]["areas"] = [_A[c] for c in WORKOUT_AREAS[k]]
 SIZES["T"] = {"label": "Tabata Core", "duration": "20 Min", "where": "Überall", "workouts": ["t-core", "t-core2"]}
 
-# ---------- Kettlebell: eigene Karte auf der Startseite, normales Krafttraining (Sätze, Wiederholungen, Pausen) ----------
-W_["kb-ganz"] = W("Komplett", "Ganzkörper mit Kettlebell",
-  "Krafttraining nur mit der Kettlebell: Beine, Po, Brust, Rücken und Rumpf in einer Einheit. Ruhige Sätze mit echten Pausen, ohne Sprünge.",
-  B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kbhalo", reps=6, rest=15), it("kbdeadlift", reps=10, rest=30)),
-  B("Hauptteil", it("kbswing", 3, reps=12, rest=60), it("kbgoblet", 3, reps=10, rest=60), it("kbfloorpress", 3, reps=10, rest=60),
-    it("kbrow", 3, reps=10, side=True, rest=60)),
+# ---------- Kettlebell: oberste Karte auf der Startseite, 5 Workouts (20–30 Min), je 1–2 Kategorien ----------
+# Aufbau (Recherche 26.12.2026, Quellen im README): Explosives zuerst (frisch), Zirkel wechseln Hüfte/Drücken/Beine/Ziehen/Rumpf,
+# Kraft bekommt Sätze am Stück bzw. Gegenspieler-Paare mit längerer Pause, Technik/Health läuft langsam.
+def KB(key, short, cats, focus, goal, areas, *blocks):
+    w = W(cats[0], focus, goal, *blocks)
+    w["cats"], w["short"], w["title"] = cats, short, f"{' + '.join(cats)} – {focus}"
+    WORKOUT_AREAS[key] = areas; w["areas"] = [_A[c] for c in areas]
+    W_[key] = w
+def SS(name, rounds, a, b): return {**B(name, a, b, rounds=rounds), "superset": True}
+
+KB("kb-zirkel", "Zirkel", ["Kondition", "Looks"], "Ganzkörper-Zirkel",
+  "Fettverbrennung und Muskeln für den ganzen Körper. Du machst jede Übung einmal und gehst das Programm 3-mal durch, so ruht ein Muskel, während der nächste arbeitet.",
+  "BARCX",
+  B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kbhalo", reps=6, rest=10), it("kbdeadlift", reps=10, rest=20)),
+  B("Zirkel", it("kbswing", time=30, rest=30), it("kbfloorpress", time=40, rest=20), it("kbgoblet", time=40, rest=20),
+    it("kbrow", time=25, side=True, rest=20), it("kbrussian", time=30, rest=20), it("kblunge", time=40, rest=60), rounds=3),
+  B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
+KB("kb-sprung", "Sprungkraft", ["Explosivkraft", "Kondition"], "Sprungkraft & Swings",
+  "Explosive Hüfte für Absprung und Antritt, ohne zu springen. Erst Cleans, solange du frisch bist, dann Swing-Intervalle 30 s an, 30 s Pause.",
+  "BHX",
+  B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kniebeuge", reps=10, rest=10), it("kbdeadlift", reps=10, rest=30)),
+  B("Schnellkraft", it("kbclean", 3, reps=5, side=True, rest=60)),
+  B("Swing-Intervalle", it("kbswing", time=30, rest=30), rounds=10),
+  B("Sprungbasis", it("kbgoblet", time=30, rest=20), it("kbcalf", time=25, side=True, rest=40), rounds=2),
+  B("Cooldown", it("calfstretch", time=30, side=True, rest=5), it("hipflexor", time=30, side=True, rest=0)))
+KB("kb-ober", "Oberkörper", ["Looks", "Maximalkraft"], "Brust, Rücken & Arme",
+  "Mehr Kraft und Muskeln am Oberkörper. Drücken und Ziehen laufen als Paar: Ein Muskel ruht, während der Gegenspieler arbeitet. Kein Drücken über Kopf.",
+  "ARC",
+  B("Aufwärmen", it("armkreisen", time=30, rest=10), it("kbhalo", reps=6, rest=10), it("liegestuetz", reps=8, rest=30)),
+  SS("Supersatz 1", 4, it("kbfloorpress", reps=8, rest=15), it("kbrow", reps=8, side=True, rest=75)),
+  SS("Supersatz 2", 3, it("kbcurl", reps=8, side=True, rest=15), it("diamondpush", reps=8, rest=60)),
+  B("Cooldown", it("pecstretch", time=30, side=True, rest=5), it("crossbody", time=30, side=True, rest=0)))
+KB("kb-beine", "Beine & Po", ["Maximalkraft", "Looks"], "Beine & Po schwer",
+  "Kraft und Form für Beine und Po. Hier bleiben die Sätze am Stück mit langer Pause, damit du eine schwere Kettlebell sauber bewegen kannst.",
+  "BH",
+  B("Aufwärmen", it("worldsgreatest", reps=3, side=True, rest=10), it("kniebeuge", reps=10, rest=10), it("kbdeadlift", reps=8, rest=30)),
+  B("Kraft", it("kbgoblet", 4, reps=8, rest=90), it("kbslrdl", 3, reps=6, side=True, rest=75), it("kblunge", 3, reps=10, rest=75)),
+  B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
+KB("kb-health", "Health", ["BodyHealth"], "Schulter, Hüfte & Rumpf",
+  "Stabile Schultern, bewegliche Hüfte und ein Rumpf, der gegenhält. Leichtes Gewicht, langsam und sauber, nie bis zur Erschöpfung.",
+  "SHC",
+  B("Mobilisieren", it("catcow", reps=8, rest=10), it("kbhalo", reps=6, rest=20)),
+  B("Get-ups", it("kbtgu", 4, reps=2, side=True, rest=45)),
+  B("Zirkel", it("kbcossack", reps=8, rest=30), it("kbsuitcase", time=30, side=True, rest=30), it("kbslrdl", reps=5, side=True, rest=45), rounds=3),
   B("Cooldown", it("hipflexor", time=30, side=True, rest=5), it("pecstretch", time=30, side=True, rest=5), it("childpose", time=45, rest=0)))
-WORKOUT_AREAS["kb-ganz"] = "BARC"
-W_["kb-ganz"]["areas"] = [_A[c] for c in WORKOUT_AREAS["kb-ganz"]]
-SIZES["K"] = {"label": "Kettlebell", "duration": "30 Min", "where": "Zuhause", "workouts": ["kb-ganz"]}
-LEGACY["tk-ganz"] = "Tabata – Ganzkörper (KB)"  # war am 26.12.2026 kurz online, nur noch für alte Log-Einträge
+SIZES["K"] = {"label": "Kettlebell", "duration": "20–30 Min", "where": "Zuhause", "workouts": ["kb-zirkel", "kb-ober", "kb-sprung", "kb-beine", "kb-health"]}
+# waren am 26.12.2026 kurz online, nur noch für alte Log-Einträge
+LEGACY["tk-ganz"] = "Tabata – Ganzkörper (KB)"
+LEGACY["kb-ganz"] = "Komplett – Ganzkörper mit Kettlebell"
 
 for k, w in W_.items():
     w["where"] = {"x": "Überall", "t": "Überall", "kb": "Zuhause", "s": "Zuhause", "k": "Zuhause", "mh": "Zuhause", "m": "Gym", "l": "Gym"}[k.split("-")[0]]

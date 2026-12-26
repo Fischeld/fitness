@@ -73,6 +73,10 @@
   /* Vorschau */
   .pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-weight: 700; font-size: 14px; color: var(--on-accent); }
   .seg { display: flex; background: var(--card); border-radius: 14px; padding: 4px; margin-top: 14px; }
+  .catpills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+  .wchips button { padding: 11px 14px; border-radius: 999px; background: var(--card); color: var(--muted); font-weight: 700; font-size: 15px; }
+  .wchips button.on { background: var(--accent); color: var(--on-accent); }
   .seg button { flex: 1; text-align: center; padding: 10px; border-radius: 11px; font-weight: 700; font-size: 15px; color: var(--muted); }
   .seg button.on { background: var(--card2); color: var(--text); }
   .blk { margin-top: 18px; }
@@ -825,7 +829,7 @@ function vHome() {
       <div class="grow"><b>${esc(s.label)} <span class="muted" style="font-weight:500;font-size:15px">· ${esc(s.duration)}</span></b><span class="muted small">${cat.emoji} ${esc(dw.title)}${MODES[sz] ? ` · ${whereLabel(sz)}` : ''}</span>
       <span class="xpest">+≈ ${nf(workoutXp(defaultWorkout(sz)))} XP</span></div><div class="chev">›</div></button>`;
   };
-  html += `<div class="cards">${SIZES.map(card).join('')}${['T', 'K'].filter(sz => plan.sizes[sz]).map(card).join('')}</div>
+  html += `<div class="cards">${['K', ...SIZES, 'T'].filter(sz => plan.sizes[sz]).map(card).join('')}</div>
   <div class="extras"><button class="chip" data-act="mini">⚡ Nur 5 Min</button><button class="chip" data-act="other">+ Anderes Training</button></div>`;
   $app.innerHTML = html;
 }
@@ -917,7 +921,8 @@ function vPreview() {
   $app.innerHTML = `<div class="top"><button class="icon-btn" data-go="home" aria-label="Zurück">${icon.back}</button><span class="pill" style="background:${color(sz)}">${esc(s.label)} · ${esc(s.duration)}</span><div style="width:44px"></div></div>
     ${MODES[sz] ? `<div class="seg">${MODES[sz].map(([k, n]) => `<button data-act="where" data-where="${k}" class="${whereOf(sz) === k ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
     ${sz === 'S' && whereOf('S') === 'kb' && !kb ? `<p class="note">🔔 Für diese Workouts brauchst du die Kettlebells (ab ${kbDateText()}).</p>` : ''}
-    <div class="prevhero" style="--c:${cat.color}"><span class="catpill" style="background:color-mix(in srgb, ${cat.color} 22%, transparent);color:${cat.color}">${cat.emoji} ${esc(w.cat)}</span>
+    ${sz === 'K' ? `<div class="wchips">${s.workouts.map(id => `<button data-pick="${esc(id)}" class="${id === ui.wid ? 'on' : ''}">${esc(plan.workouts[id].short)}</button>`).join('')}</div>` : ''}
+    <div class="prevhero" style="--c:${cat.color}"><div class="catpills">${(w.cats || [w.cat]).map(c => { const k = catOf({ cat: c }); return `<span class="catpill" style="background:color-mix(in srgb, ${k.color} 22%, transparent);color:${k.color}">${k.emoji} ${esc(c)}</span>`; }).join('')}</div>
     <h1 style="margin-top:8px">${esc(w.focus || w.title)}</h1>
     <div class="pchips2"><span>⏱ ca. ${mins} Min${changed && mins !== orig ? ` <s>${orig}</s>` : ''}</span><span>📍 ${esc(w.where)}</span><span>💪 ${blocks.filter(b => !/Aufwärmen|Mobilisieren|Cooldown/.test(b.name)).reduce((a, b) => a + b.items.length, 0)} Hauptübungen</span><span class="xp">+≈ ${nf(workoutXp(ui.wid))} XP</span></div>
     <div class="goal"><b>Wofür gut</b>${esc(w.goal)}</div></div>
@@ -926,7 +931,7 @@ function vPreview() {
     ${!kb && hasKbItems(w) ? `<p class="note">🔔 Ab ${kbDateText()} werden hier Übungen automatisch durch ihre Kettlebell-Variante ersetzt.</p>` : ''}
     ${editBar(changed)}
     ${blocks.map(b => `<section class="blk ${b.superset ? 'ss' : ''}"><h3>${esc(b.name)}${(b.rounds || 1) > 1 ? ` · ${b.rounds} Runden` : ''}</h3>${b.superset ? '<p class="sshint">⇄ Beide direkt hintereinander, erst danach Pause</p>' : ''}${b.items.map(x => exRow(x.ex, amount(x), x.key, '', x.isKB, x.swapped, ui.edit)).join('')}</section>`).join('')}
-    ${workoutList(sz).length > 1 ? '<button class="link" data-act="choose">Anderes Workout wählen</button>' : ''}
+    ${sz !== 'K' ? '<button class="link" data-act="choose">Anderes Workout wählen</button>' : ''}
     <div class="sticky"><button class="btn primary" data-act="start">Los geht's</button></div>`;
 }
 
