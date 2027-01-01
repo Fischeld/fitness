@@ -1,6 +1,8 @@
 # Fitness
 
-Web-App: https://fischeld.github.io/fitness/
+Live: https://fischeld.github.io/fitness/
+
+Training mit Plan, geführten Workouts, Stats und Scriptable-Widget. Statische PWA.
 
 ## iPhone
 Adresse in Safari öffnen → Teilen → "Zum Home-Bildschirm" → Hinzufügen. Immer über dieses Icon öffnen.
@@ -94,3 +96,6 @@ Gerendert aus einem echten 3D-Modell mit Skelett (nicht KI-generiert), damit all
 ## Workout rückgängig machen
 - Über „↺ Rückgängig“ auf der Startseite und auf der Abschluss-Seite, durch Antippen in „Woche“ oder über ✕ in Aktivität → Einheiten (auch ältere Einträge und Spielsport).
 - Entfernt den Eintrag samt XP, Serie, Rängen und Erfolgen (`undoEntry` in `index.html`). Sätze, die im Workout eingetragen wurden, gehen mit: Eintrag und Satz tragen dieselbe `sid` (erst ab Cache v36). 5 s lang lässt sich das Entfernen zurücknehmen.
+
+## Deploy
+Push auf `main` → GitHub Pages. Bei jeder Änderung in `sw.js` die Cache-Version (`fitness-vNN`) hochzählen.
