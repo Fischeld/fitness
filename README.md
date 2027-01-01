@@ -90,3 +90,7 @@ Gerendert aus einem echten 3D-Modell mit Skelett (nicht KI-generiert), damit all
 - Kamera fest, seitlich oder Dreiviertel (Front, wenn verständlicher), Figur mittig, 85–90 % der Bildhöhe, Abstand zu allen Rändern auch in der Endposition.
 - Dateien: `anim/<übungs-id>.gif` plus Standbild der Endposition `anim/<übungs-id>.png`. `build_plan.py` setzt dann `"g3": 1`; die App zeigt in Listen das Standbild und in Beschreibung/Training das GIF. Vorrang vor den alten `gifs/*.webp`.
 - Vor dem Einchecken jedes GIF prüfen: Anatomie, ungewollte Bewegung, Proportionen, Clipping, Loop-Übergang.
+
+## Workout rückgängig machen
+- Über „↺ Rückgängig“ auf der Startseite und auf der Abschluss-Seite, durch Antippen in „Woche“ oder über ✕ in Aktivität → Einheiten (auch ältere Einträge und Spielsport).
+- Entfernt den Eintrag samt XP, Serie, Rängen und Erfolgen (`undoEntry` in `index.html`). Sätze, die im Workout eingetragen wurden, gehen mit: Eintrag und Satz tragen dieselbe `sid` (erst ab Cache v36). 5 s lang lässt sich das Entfernen zurücknehmen.
