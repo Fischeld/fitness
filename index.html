@@ -240,6 +240,9 @@
   .day.today .d b { color: var(--S); }
   .day .items { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 38px; }
   .mini { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: var(--card2); font-size: 14px; font-weight: 600; }
+  button.mini { color: var(--text); text-align: left; touch-action: manipulation; }
+  .mini .x { color: var(--muted); font-size: 13px; }
+  .undo-btn { margin-left: auto; flex: none; padding: 10px 14px; border-radius: 12px; background: var(--card2); color: var(--text); font-weight: 600; font-size: 14px; touch-action: manipulation; }
   .mini .badge { width: 26px; height: 26px; border-radius: 9px; font-size: 12px; }
 
   /* Aktivität */
@@ -724,7 +727,7 @@ function startSession(wid, sz) {
   const kb = hasKB();
   steps = buildSteps(wid, kb); steps.wid = wid; steps.kb = kb; steps.sig = modSig(wid);
   const now = Date.now();
-  data.session = { wid, size: sz, kb, idx: 0, startedAt: now, endsAt: now + steps[0].time * 1000, pausedAt: null };
+  data.session = { wid, size: sz, kb, idx: 0, startedAt: now, startedAt0: now, endsAt: now + steps[0].time * 1000, pausedAt: null };
   spokenIdx = null;
   document.getElementById('toastbox').innerHTML = '';
   save(); ui.view = 'session'; render(); window.scrollTo(0, 0);
@@ -780,7 +783,7 @@ function finish(complete) {
   if (complete || ratio >= 0.5) {
     const ex = {};
     steps.slice(0, complete ? steps.length : ses.idx).forEach(st => { if (st.type === 'work' && st.ex) ex[st.ex] = (ex[st.ex] || 0) + st.time; });
-    data.log.push({ date: dkey(noon()), size: ses.size, wid: ses.wid, min: Math.max(1, Math.round((end - ses.startedAt) / 60000)), partial: !complete || undefined, ex });
+    data.log.push({ date: dkey(noon()), size: ses.size, wid: ses.wid, min: Math.max(1, Math.round((end - ses.startedAt) / 60000)), partial: !complete || undefined, ex, sid: ses.startedAt0 || undefined });
     ui.result = { size: ses.size, wid: ses.wid, partial: !complete };
     ui.view = 'done';
   } else ui.view = 'home';
@@ -818,7 +821,7 @@ function vHome() {
       ${lvBar(pl, 'linear-gradient(90deg,#ffd75e,#ff5d8f)')}<div class="tiny muted">noch ${nf(pl.need)} XP bis Level ${pl.lv + 1} · 🔥 ${st.streak.cur} Wochen-Serie</div></div></div>`;
   if (workouts.length) {
     const l = workouts[workouts.length - 1];
-    html += `<div class="done-card"><div style="font-size:26px">✓</div><div>${esc(entryLabel(l))}<span>${esc(entryTitle(l))}</span></div></div>`;
+    html += `<div class="done-card"><div style="font-size:26px">✓</div><div>${esc(entryLabel(l))}<span>${esc(entryTitle(l))}</span></div><button class="undo-btn" data-act="entry-del" data-i="${data.log.indexOf(l)}">↺ Rückgängig</button></div>`;
   }
   if (sportsToday.length) {
     html += sportsToday.map(sp => `<div class="sport-today"><div class="e">${plan.sports[sp]}</div><div class="grow"><b>${esc(sp)}</b><div class="muted small">Heute im Plan · +${nf((SPORT_XP[sp] || SPORT_XP.Sonstiges).sec * XP_PER_SEC)} XP</div></div>${tickBtn(k, sp).replace(`${plan.sports[sp]} ${esc(sp)}`, attended(k, sp) ? 'Dabei' : 'War dabei')}</div>`).join('');
@@ -981,12 +984,12 @@ function vWeek() {
     const d = addDays(m, i), k = dkey(d), future = d > t, sched = scheduleOf(d);
     const logs = logsOn(k), workouts = logs.filter(l => !isOther(l)), extras = logs.filter(l => isOther(l) && !sched.includes(l.act));
     let items = sched.map(sp => tickBtn(k, sp, future)).join('');
-    items += workouts.map(l => `<span class="mini"><span class="badge" style="background:${color(l.size)}">${l.size}</span>${esc(entryTitle(l))}</span>`).join('');
-    items += extras.map(l => `<span class="mini"><span class="badge" style="background:${color('O')}">${esc(l.emoji)}</span>${esc(l.act)}</span>`).join('');
+    items += workouts.map(l => `<button class="mini" data-act="entry-del" data-i="${data.log.indexOf(l)}"><span class="badge" style="background:${color(l.size)}">${l.size}</span>${esc(entryTitle(l))}<span class="x">✕</span></button>`).join('');
+    items += extras.map(l => `<button class="mini" data-act="entry-del" data-i="${data.log.indexOf(l)}"><span class="badge" style="background:${color('O')}">${esc(l.emoji)}</span>${esc(l.act)}<span class="x">✕</span></button>`).join('');
     if (!items) items = `<span class="muted small">${future ? 'Frei' : 'Pause'}</span>`;
     html += `<div class="day ${k === dkey(t) ? 'today' : ''}"><div class="d"><b>${WDS[d.getDay()]}</b><span class="muted small">${d.getDate()}.${d.getMonth() + 1}.</span></div><div class="items">${items}</div></div>`;
   }
-  html += `</div><p class="muted small" style="margin-top:14px">Tippe auf ein Training, wenn du dabei warst. Workouts erscheinen hier automatisch.</p>`;
+  html += `</div><p class="muted small" style="margin-top:14px">Tippe auf ein Training, wenn du dabei warst. Workouts erscheinen hier automatisch; antippen, um eines rückgängig zu machen.</p>`;
   $app.innerHTML = html;
 }
 
@@ -1012,7 +1015,7 @@ function vStats() {
     <div class="section"><h3>Einheiten</h3>${list.length ? `<div class="card rows">${list.map(l => {
       const d = new Date(l.date + 'T12:00:00');
       return `<div class="r"><div class="e" style="background:${color(l.size)}">${esc(entryMark(l))}</div><div class="grow"><div>${esc(isOther(l) ? l.act : entryTitle(l))}${l.partial ? ' <span class="muted small">(teilweise)</span>' : ''}</div>
-        <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}. · ${isOther(l) ? (isSport(l) ? 'Spielsport' : 'Training') : `${esc(entryLabel(l))} · ${l.min} Min`}</div></div></div>`;
+        <div class="muted small">${WDS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}. · ${isOther(l) ? (isSport(l) ? 'Spielsport' : 'Training') : `${esc(entryLabel(l))} · ${l.min} Min`}</div></div><button class="ebtn del" data-act="entry-del" data-i="${data.log.indexOf(l)}" aria-label="Rückgängig machen">✕</button></div>`;
     }).join('')}</div>` : '<p class="muted">Noch nichts in diesem Zeitraum. Das erste Training ist das wichtigste.</p>'}</div>
     <div class="section"><h3>Daten (nur auf diesem Gerät)</h3>
       <button class="btn" data-act="export">Backup exportieren</button>
@@ -1061,6 +1064,30 @@ function askOther() {
   sheet(`<h2>Was hast du gemacht?</h2><p class="muted">Zählt für heute.</p>
     <div class="acts">${ACTIVITIES.map(([n, e]) => `<button class="btn" data-act="log-other" data-name="${n}" data-emoji="${e}"><span>${e}</span>${n}</button>`).join('')}</div>
     <button class="link" data-act="close-layer">Abbrechen</button>`);
+}
+/* Workout oder Training rückgängig machen: Eintrag samt XP, Rängen und im Workout eingetragenen Sätzen entfernen */
+function askUndoEntry(i) {
+  const l = data.log[i]; if (!l) return;
+  const d = new Date(l.date + 'T12:00:00'), sets = entrySets(l).length, other = isOther(l);
+  sheet(`<h2>${other ? 'Training' : 'Workout'} rückgängig machen?</h2><p class="muted"><b style="color:var(--text)">${esc(other ? l.act : entryTitle(l) || entryLabel(l))}</b><br>${WD[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}${other ? '' : ` · ${esc(entryLabel(l))} · ${l.min} Min`}</p>
+    <p class="muted">Der Eintrag und seine ${nf(logXp(l).total)} XP werden entfernt${sets ? `, ebenso ${sets === 1 ? 'der Satz, den' : `die ${sets} Sätze, die`} du dabei eingetragen hast` : ''}.</p>
+    <button class="btn primary" data-act="entry-del-yes" data-i="${i}">Rückgängig machen</button><button class="btn" data-act="close-layer">Behalten</button>`);
+}
+const entrySets = l => l.sid ? Object.values(data.perf || {}).flat().filter(p => p.sid === l.sid) : [];
+function undoEntry(i) {
+  const l = data.log[i]; if (!l) return;
+  const seen = data.seen, perf = data.perf;
+  data.log.splice(i, 1);
+  if (l.sid && perf) data.perf = Object.fromEntries(Object.entries(perf).map(([k, v]) => [k, v.filter(p => p.sid !== l.sid)]));
+  statsMemo.key = null;
+  // Gesehene Ränge mit absenken, damit ein erneuter Aufstieg wieder gefeiert wird
+  if (seen) {
+    const n = seenSnap(computeStats()), low = (a = {}, b) => Object.fromEntries(Object.keys(b).map(k => [k, Math.min(a[k] || 0, b[k])]));
+    data.seen = { pl: Math.min(seen.pl || 0, n.pl), m: low(seen.m, n.m), a: low(seen.a, n.a), ach: (seen.ach || []).filter(x => n.ach.includes(x)) };
+  }
+  if (ui.view === 'done') { ui.view = 'home'; ui.result = null; document.documentElement.style.removeProperty('--accent'); window.scrollTo(0, 0); }
+  save(); closeLayer(); render();
+  toast(isOther(l) ? 'Training entfernt' : 'Workout entfernt', () => { data.log.splice(Math.min(i, data.log.length), 0, l); data.perf = perf; data.seen = seen; statsMemo.key = null; save(); render(); });
 }
 let toastTimer = null, undoFn = null;
 function toast(text, undo) {
@@ -1156,6 +1183,8 @@ document.addEventListener('click', ev => {
       if (data.session) { ensureSteps(); const old = { steps, st: steps[data.session.idx] }; delete data.mods[wid]; remap(data.session, old); } else delete data.mods[wid];
       save(); render(); toast('Original wiederhergestellt', () => { data.mods[wid] = before; save(); render(); }); break;
     }
+    case 'entry-del': askUndoEntry(+el.dataset.i); break;
+    case 'entry-del-yes': undoEntry(+el.dataset.i); break;
     case 'export': exportData(); break;
     case 'reset': sheet(`<h2>Alle Daten löschen?</h2><p class="muted">Dein Verlauf wird von diesem Gerät entfernt.</p>
       <button class="btn primary" data-act="close-layer">Abbrechen</button><button class="btn" data-act="reset-yes">Löschen</button>`); break;

@@ -449,7 +449,7 @@ function vDoneStats() {
       ${bar(g.b, g.a, rankColor(g.a.lv))}<div class="tiny muted"><span style="color:${rankText(g.a.lv)}">${rankName(g.a.lv)}</span>${g.a.maxed ? '' : ` · noch ${nf(g.a.need)} bis ${rankName(g.a.lv + 1)}`}</div></div></button>`).join('')}</div></div>` : ''}
     ${agains.length ? `<div class="section"><h3>Fähigkeiten</h3><div class="chips2">${agains.map(a => `<span class="chip3">${a.e} ${esc(a.n)} <b>+${nf(a.xp)}</b></span>`).join('')}</div></div>` : ''}
     <div class="section"><div class="card streakcard">🔥 <b>${after.streak.cur} ${after.streak.cur === 1 ? 'Woche' : 'Wochen'}</b> Serie · diese Woche ${after.streak.thisWeek}/${after.streak.wpw}</div></div>
-    <button class="btn primary" data-go="home" style="margin-top:20px">Weiter</button><button class="link" data-tab="progress">Alle Stats ansehen</button></div>`;
+    <button class="btn primary" data-go="home" style="margin-top:20px">Weiter</button><button class="link" data-tab="progress">Alle Stats ansehen</button><button class="link" style="padding-top:4px" data-act="entry-del" data-i="${data.log.length - 1}">↺ Workout rückgängig machen</button></div>`;
   if (!r.animated) {
     r.animated = true;
     countUp(document.getElementById('xpcount'), 1100);
@@ -577,7 +577,7 @@ function perfDefaults(ex, reps) {
 }
 function addPerf(ex, entry) {
   data.perf = data.perf || {};
-  (data.perf[ex] = data.perf[ex] || []).push({ d: dkey(noon()), ...entry });
+  (data.perf[ex] = data.perf[ex] || []).push({ d: dkey(noon()), ...entry, ...(data.session && data.session.startedAt0 ? { sid: data.session.startedAt0 } : {}) }); // sid: gehört zu diesem Workout
   if (data.perf[ex].length > 200) data.perf[ex] = data.perf[ex].slice(-200);
   save();
 }
